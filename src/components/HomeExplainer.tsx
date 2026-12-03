@@ -100,6 +100,7 @@ export default function HomeExplainer() {
           <StatTile
             label="School districts"
             value={<CountUp value={districtCount(year)} kind="plain" />}
+            note="Of Washington's 295 — two tiny districts report no enrollment"
           />
           <StatTile
             label="Average per student"

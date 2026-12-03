@@ -50,7 +50,7 @@ export function statewideContext(schoolYear: string): ContextStatewide {
   return {
     schoolYear: year,
     // School districts proper, charters and tribal compacts excluded, to match
-    // the "School districts" tile (293 in 2024-25). record.districts counts
+    // the "School districts" tile (293 of 295 in 2024-25; see districtCount). record.districts counts
     // every reporting entity (315) and would contradict the page.
     districtCount: districtCount(year),
     headcount: record.enrollment,

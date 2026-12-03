@@ -60,7 +60,7 @@ export function statewideSection(value: unknown): string | null {
     lines.push(
       `Students: ${commas(headcount)} October headcount` +
         (fundingEnrollment !== null ? `, ${commas(fundingEnrollment)} funding FTE` : '') +
-        (districtCount !== null ? `, across ${commas(districtCount)} districts` : '') +
+        (districtCount !== null ? `, across ${commas(districtCount)} of Washington's 295 school districts (two tiny ones report no enrollment) plus charter and tribal compact schools` : '') +
         '.'
     );
   }

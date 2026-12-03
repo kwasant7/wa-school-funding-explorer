@@ -103,8 +103,10 @@ import { isSchoolDistrict } from '@/lib/entity';
 /**
  * School districts proper in a year - charters and tribal compact schools
  * excluded. statewide.districts counts every reporting entity - 315 rather
- * than 293 in 2024-25. (Washington is usually said to have 295 districts;
- * two appear in neither the enrollment nor the F-196 data this site uses.)
+ * than 293 in 2024-25. Washington has 295 districts: Star (11054) and Shaw
+ * Island (28010) file F-196 reports, but data.wa.gov's enrollment data has no
+ * district row for Star and reports Shaw Island as 0 students, so
+ * fetch-data.mjs (which starts from enrollment) leaves both out.
  */
 export function districtCount(year: string): number {
   return yearData(year).districts.filter(isSchoolDistrict).length;

@@ -289,7 +289,11 @@ function DistrictOverview({
       <h2 className="font-semibold">Statewide</h2>
       <div className="mt-2 grid lg:grid-cols-[1fr,22rem] gap-4 items-stretch">
         <div className="grid grid-cols-2 gap-3">
-          <StatTile label={`School districts (${year})`} value={String(districtCount(year))} />
+          <StatTile
+            label={`School districts (${year})`}
+            value={String(districtCount(year))}
+            note="Of Washington's 295 — two tiny districts report no enrollment"
+          />
           <StatTile
             label="Students statewide"
             value={fmtInt(Math.round(s.fundingEnrollment))}
