@@ -9,6 +9,11 @@ import {
 import levyData from '@/data/levy.json';
 import districtsJson from '@/data/districts.json';
 import { RESERVE_BENCHMARK_PCT } from '@/lib/reserves';
+import {
+  COST_GAPS_FORMULA,
+  COST_GAPS_SAFETY_NET_URL,
+  COST_GAPS_YEAR,
+} from '@/lib/cost-gaps';
 
 const LEA = levyData.assumptions;
 
@@ -454,6 +459,51 @@ export default function SourcesPage() {
             transportation excludes buses bought through the Transportation
             Vehicle Fund. Script:{' '}
             <code className="text-ink">scripts/build-program-spending.mjs</code>.
+          </p>
+        </div>
+
+        <div className="mt-4 card p-5 text-sm text-ink-secondary space-y-2">
+          <h3 className="text-base font-bold text-ink">
+            Utilities &amp; insurance, substitute pay, and the special education
+            safety net
+          </h3>
+          <p>
+            Three further comparisons, for {COST_GAPS_YEAR} only, appear on the
+            MSOC, special education and substitute teacher pages, in each
+            district&apos;s &ldquo;Beyond the Big 3&rdquo; block (on its own page
+            and in the District Explorer), and in the Policy Simulator&apos;s
+            substitute-teacher lever and MSOC card. Utilities and
+            insurance spending is F-196 activities 65 and 68 across all
+            programs, from the expenditure CSV above; its funding is the
+            utilities part of every MSOC rate in the apportionment workbook
+            ({money2(COST_GAPS_FORMULA.utilitiesPerStudent)} per
+            general-education student) plus the same allowance for
+            alternative-learning students. Substitute spending is certificated
+            temporary salaries (NCES object 120) in the teaching activity, from
+            the{' '}
+            <Ext href="https://ospi.k12.wa.us/safs-data-files">
+              expenditure detail file
+            </Ext>
+            ; its funding is the workbook&apos;s substitute allocation,{' '}
+            {COST_GAPS_FORMULA.substituteDays} days at{' '}
+            {money2(COST_GAPS_FORMULA.substituteRatePerDay)} per funded
+            certificated position. Safety-net applications and awards are read
+            from OSPI&apos;s{' '}
+            <Ext href={COST_GAPS_SAFETY_NET_URL}>
+              {COST_GAPS_YEAR} Safety Net Application Summary
+            </Ext>
+            ; a district absent from it did not apply.
+          </p>
+          <p>
+            AESD publishes similar comparisons, cited in the December 2026
+            complaint by Lake Washington, Tacoma and Yakima against the state,
+            but not its definitions. Checked against the complaint&apos;s
+            figures, the safety-net counts and substitute funding match for all
+            three districts; utilities and insurance are within $0.4M on both
+            sides; substitute spending matches for two and runs $1.2M higher for
+            Yakima, where temporary staff who are not substitutes appear to be
+            included. Script:{' '}
+            <code className="text-ink">scripts/build-cost-gaps.py</code>.
           </p>
         </div>
 

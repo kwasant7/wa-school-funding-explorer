@@ -22,6 +22,7 @@ import {
 import { assistantSnapshot } from '@/lib/assistant/store';
 import { LATEST, YEARS, yearData, districtCount } from '@/lib/data';
 import { oversightFor } from '@/data/oversight';
+import { COST_GAPS_YEAR, costGapsFor } from '@/lib/cost-gaps';
 import { fundBalanceChange } from '@/lib/reserves';
 import { groupStatus, withheldByOspi } from '@/lib/privacy';
 
@@ -82,6 +83,7 @@ export function districtContext(
   const record = yearData(year).districts.find((district) => district.code === code);
   if (!record) return null;
   const oversight = oversightFor(code);
+  const costGaps = costGapsFor(code);
   return {
     code: record.code,
     name: record.name,
@@ -114,6 +116,20 @@ export function districtContext(
       highlyCapablePct: groupPct(record.demo.highlyCapable, record.enrollment),
     },
     oversight: oversight ? `${oversight.level}: ${oversight.detail}` : null,
+    // One year only, so it carries its own label rather than the year in view.
+    costGaps: costGaps
+      ? {
+          schoolYear: COST_GAPS_YEAR,
+          utilitiesInsurance: costGaps.utilitiesInsurance,
+          substitutes: costGaps.substitutes,
+          safetyNet: {
+            studentsRequested: costGaps.safetyNet.hniRequested,
+            studentsApproved: costGaps.safetyNet.hniAwarded,
+            requested: costGaps.safetyNet.hniRequestAmount + costGaps.safetyNet.ciRequestAmount,
+            awarded: costGaps.safetyNet.hniAwardAmount + costGaps.safetyNet.ciAwardAmount,
+          },
+        }
+      : null,
   };
 }
 

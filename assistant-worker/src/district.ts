@@ -210,6 +210,56 @@ export function districtSection(
   const oversight = typeof d.oversight === 'string' ? d.oversight : null;
   if (oversight) lines.push(`State financial oversight: ${oversight}.`);
 
+  /*
+    Two fixed-rate formula lines and the safety net, which the site holds for
+    one school year only - so the year is read from the block itself, not from
+    the district's year in view, and stated in the sentence.
+  */
+  const costGaps = record(d.costGaps);
+  if (costGaps) {
+    const costYear = typeof costGaps.schoolYear === 'string' ? costGaps.schoolYear : year;
+    const pair = (label: string, value: unknown, fundedLabel: string): string | null => {
+      const p = record(value);
+      const spent = p ? num(p.spent) : null;
+      const funded = p ? num(p.funded) : null;
+      if (spent === null || funded === null) return null;
+      return `${label}: spent ${bigDollars(spent)} against ${bigDollars(funded)} ${fundedLabel}`;
+    };
+    const parts = [
+      pair(
+        'Utilities and insurance',
+        costGaps.utilitiesInsurance,
+        "from the utilities part of the formula's MSOC rate (a slice of MSOC, not money on top of it)"
+      ),
+      pair(
+        'Substitute and other temporary teacher pay',
+        costGaps.substitutes,
+        'of formula substitute allowance (a few days of cover per funded teacher)'
+      ),
+    ].filter(Boolean);
+    if (parts.length > 0) {
+      lines.push(
+        `Two fixed-rate formula lines for ${costYear}, this website's own reading of OSPI's F-196 ` +
+          `rather than AESD figures. ${parts.join('. ')}.`
+      );
+    }
+
+    const safetyNet = record(costGaps.safetyNet);
+    const requested = safetyNet ? num(safetyNet.studentsRequested) : null;
+    if (requested !== null) {
+      const approved = safetyNet ? num(safetyNet.studentsApproved) : null;
+      const awarded = safetyNet ? num(safetyNet.awarded) : null;
+      lines.push(
+        requested > 0
+          ? `Special education safety net, ${costYear}: applied for ${commas(requested)} high-cost ` +
+              `students${approved === null ? '' : `, ${commas(approved)} approved`}` +
+              `${awarded === null ? '' : `, ${bigDollars(awarded)} awarded`}.`
+          : `Special education safety net, ${costYear}: filed no application (zero means it did ` +
+              'not apply, not that it was turned down).'
+      );
+    }
+  }
+
   if (lines.length === 0) return null;
 
   /*

@@ -2,7 +2,10 @@
 Builds src/data/cost-gaps.json: three 2024-25 cost-vs-funding measures per
 district that the Lake Washington / Tacoma / Yakima complaint (King Co.
 26-2-38226-3 SEA, Dec. 2, 2026) cites from AESD, recomputed here for every
-district from OSPI's own files. Not yet shown on the site.
+district from OSPI's own files. Shown on /msoc-funding (utilities),
+/special-education-funding (safety net), /substitute-teacher-funding, each
+district page ("Beyond the Big 3") and in the assistant's district context, all
+through src/lib/cost-gaps.ts.
 
   utilitiesInsurance
     spent   F-196 general-fund expenditures, activity 65 (utilities) +
@@ -28,6 +31,11 @@ district from OSPI's own files. Not yet shown on the site.
     first run). Only applicants are listed; a district absent from the PDF
     applied for nothing and gets zeros. hni = High Need Individual, ci =
     Community Impact.
+
+  formula
+    The workbook's State Constants the funded figures rest on: the regular
+    per-student MSOC utilities rate (M2), substitute days (116X) and the
+    substitute daily rate (132X), so the pages quote the workbook.
 
 Checked against the complaint (2024-25, $M, complaint -> this script):
   substitutes funded   LWSD 0.9 -> 0.93, Tacoma 0.81 -> 0.82, Yakima 0.442 -> 0.45
@@ -136,7 +144,16 @@ def funded_from_workbook():
     constants = book['State Constants'].iter_rows(values_only=True)
     header = next(constants)
     values = next(constants)
-    rate = next(values[i] for i, h in enumerate(header) if isinstance(h, str) and h.startswith('M2\n'))
+
+    def constant(item):
+        return next(values[i] for i, h in enumerate(header) if isinstance(h, str) and h.startswith(item + '\n'))
+
+    rate = constant('M2')  # MSOC Utilities-Reg, per student
+    formula = {
+        'utilitiesPerStudent': rate,
+        'substituteDays': constant('116X'),
+        'substituteRatePerDay': constant('132X'),
+    }
 
     ale = {}
     rows = book['Header'].iter_rows(values_only=True)
@@ -148,8 +165,8 @@ def funded_from_workbook():
 
     funded_util = {c: v + ale.get(c, 0) * rate for c, v in utilities.items()}
     funded_subs = {c: subs.get(c, 0) + tk_subs.get(c, 0) for c in set(subs) | set(tk_subs)}
-    print(f'utilities columns: {util_cols}; ALE rate ${rate}')
-    return funded_util, funded_subs
+    print(f'utilities columns: {util_cols}; formula constants {formula}')
+    return funded_util, funded_subs, formula
 
 
 MONEY = r'(-?\$[\d,]+)'
@@ -193,7 +210,7 @@ def main():
     codes = sorted(d['code'] for d in site['districts'])
 
     spent_util, spent_subs = spent_from_f196()
-    funded_util, funded_subs = funded_from_workbook()
+    funded_util, funded_subs, formula = funded_from_workbook()
     sn = safety_net()
     zero_sn = {k: 0 for k in next(iter(sn.values()))}
 
@@ -219,6 +236,10 @@ def main():
             'apportionment workbook (Extract Final), OSPI 2024-25 Safety Net Application '
             'Summary; definitions in scripts/build-cost-gaps.py'
         ),
+        # The rates the funded figures are built from, so the pages quote the
+        # workbook rather than restating a literal that goes stale.
+        'formula': formula,
+        'safetyNetUrl': SAFETY_NET_URL,
         'districts': districts,
     }
     with open(OUT, 'w', encoding='utf-8') as handle:

@@ -64,6 +64,12 @@ const DISTRICT = {
     highlyCapablePct: 9.8,
   },
   oversight: null,
+  costGaps: {
+    schoolYear: '2024-25',
+    utilitiesInsurance: { spent: 16_413_669, funded: 11_662_009 },
+    substitutes: { spent: 4_671_266, funded: 817_964 },
+    safetyNet: { studentsRequested: 180, studentsApproved: 180, requested: 7_000_000, awarded: 6_500_000 },
+  },
 };
 
 const valid = {
@@ -495,5 +501,43 @@ describe('question disambiguation', () => {
     assert.equal(phraseNotes('explain the prototypical school model'), null);
     // A bare mention of FTE is not a request for dollars.
     assert.equal(phraseNotes('what does funding FTE mean'), null);
+  });
+});
+
+/*
+  The two fixed-rate lines and the safety net come for one school year only,
+  so the sentences carry that year themselves, and a zero application count
+  is spelled out as "did not apply" - the figure most likely to be misread.
+*/
+describe('district cost gaps', () => {
+  it('states utilities, substitutes and the safety net with their own year', () => {
+    const text = districtSection(DISTRICT, 'primary') ?? '';
+    assert.match(text, /formula lines for 2024-25/);
+    assert.match(text, /Utilities and insurance: spent \$16\.4 million/);
+    assert.match(text, /Substitute and other temporary teacher pay: spent \$4\.7 million/);
+    assert.match(text, /safety net, 2024-25: applied for 180 high-cost students, 180 approved/);
+    assert.match(text, /this website's own reading of OSPI's F-196/);
+  });
+
+  it('says a non-applicant did not apply rather than received nothing', () => {
+    const text =
+      districtSection(
+        {
+          ...DISTRICT,
+          costGaps: {
+            ...DISTRICT.costGaps,
+            safetyNet: { studentsRequested: 0, studentsApproved: 0, requested: 0, awarded: 0 },
+          },
+        },
+        'primary'
+      ) ?? '';
+    assert.match(text, /filed no application/);
+    assert.doesNotMatch(text, /applied for 0/);
+  });
+
+  it('leaves the lines out when the block is absent', () => {
+    const text = districtSection({ ...DISTRICT, costGaps: null }, 'primary') ?? '';
+    assert.doesNotMatch(text, /safety net/);
+    assert.doesNotMatch(text, /Utilities and insurance/);
   });
 });

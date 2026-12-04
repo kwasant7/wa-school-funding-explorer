@@ -11,6 +11,12 @@ import { programGap, rankedByGap, STATEWIDE } from '@/lib/topic-stats';
 import { fmtInt, fmtMoney, fmtMoneyFull } from '@/lib/format';
 import { LATEST } from '@/lib/years';
 import districtsJson from '@/data/districts.json';
+import {
+  COST_GAPS_SAFETY_NET_URL,
+  COST_GAPS_YEAR,
+  rankedBySafetyNet,
+  safetyNetTotals,
+} from '@/lib/cost-gaps';
 
 const TITLE = 'Special Education Funding in Washington | K12Funding.org';
 const H1 = 'Special education funding in Washington';
@@ -32,6 +38,8 @@ export default function SpecialEducationFundingPage() {
     (n, d) => n + d.demo.sped,
     0
   );
+  const safetyNet = safetyNetTotals();
+  const topSafetyNet = rankedBySafetyNet({ limit: 8 });
 
   return (
     <TopicPage
@@ -162,6 +170,96 @@ export default function SpecialEducationFundingPage() {
             caption="Large Washington districts with the largest per-student special education gap"
           />
         </div>
+      </TopicSection>
+
+      <TopicSection id="safety-net" title="The special education safety net">
+        <p>
+          When one student&apos;s services cost far more than the formula
+          provides, a district can apply to OSPI&apos;s special education
+          safety net (RCW 28A.150.392) for the cost above a threshold the state
+          sets each year. An award covers only documented costs above that
+          threshold, so it never pays the whole bill, and a state oversight
+          committee reviews each application student by student.
+        </p>
+        <div className="not-prose mt-4 grid sm:grid-cols-3 gap-3">
+          <div className="card p-4">
+            <div className="stat-label">Districts that applied</div>
+            <div className="text-2xl font-semibold">
+              {safetyNet.applicants} of {safetyNet.entities}
+            </div>
+            <p className="mt-1 text-xs text-ink-muted">
+              {COST_GAPS_YEAR}; the rest filed nothing
+            </p>
+          </div>
+          <div className="card p-4">
+            <div className="stat-label">Students applied for</div>
+            <div className="text-2xl font-semibold">{fmtInt(safetyNet.hniRequested)}</div>
+            <p className="mt-1 text-xs text-ink-muted">
+              {fmtInt(safetyNet.hniAwarded)} approved
+            </p>
+          </div>
+          <div className="card p-4">
+            <div className="stat-label">Awarded</div>
+            <div className="text-2xl font-semibold">
+              {fmtMoneyFull(safetyNet.hniAwardAmount)}
+            </div>
+            <p className="mt-1 text-xs text-ink-muted">
+              of {fmtMoneyFull(safetyNet.hniRequestAmount)} requested, plus{' '}
+              {fmtMoney(safetyNet.ciAwardAmount)} in community-impact awards
+            </p>
+          </div>
+        </div>
+        <p>
+          Those awards arrive as state special education revenue, so they are
+          already counted on the funding side of the comparison above; the gap
+          there is what remains after them. The districts that applied for the
+          most students:
+        </p>
+        <div className="not-prose mt-4 overflow-x-auto">
+          <table className="w-full text-sm">
+            <caption className="sr-only">
+              Washington districts with the most special education safety-net
+              applications, {COST_GAPS_YEAR}
+            </caption>
+            <thead>
+              <tr className="border-b border-line text-left">
+                <th scope="col" className="py-2 pr-4 font-semibold">District</th>
+                <th scope="col" className="py-2 pr-4 font-semibold text-right">Students applied for</th>
+                <th scope="col" className="py-2 pr-4 font-semibold text-right">Approved</th>
+                <th scope="col" className="py-2 font-semibold text-right">Awarded</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topSafetyNet.map((r) => (
+                <tr key={r.code} className="border-b border-line/60">
+                  <th scope="row" className="py-2 pr-4 text-left font-medium">
+                    <Link href={r.href} className="text-accent hover:underline">
+                      {r.name}
+                    </Link>
+                  </th>
+                  <td className="py-2 pr-4 text-right tabular-nums">{fmtInt(r.hniRequested)}</td>
+                  <td className="py-2 pr-4 text-right tabular-nums">{fmtInt(r.hniAwarded)}</td>
+                  <td className="py-2 text-right tabular-nums">{fmtMoneyFull(r.hniAwardAmount)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-sm text-ink-muted">
+          Source: OSPI&apos;s{' '}
+          <a
+            href={COST_GAPS_SAFETY_NET_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent hover:underline"
+          >
+            {COST_GAPS_YEAR} Safety Net Application Summary ↗
+          </a>
+          . A district absent from that summary filed no application, so a
+          zero on its page means it did not apply, not that it was turned down.
+          Each district&apos;s own applications, approvals and award are on its
+          page.
+        </p>
       </TopicSection>
 
       <TopicSection id="caveats" title="How to read these numbers">

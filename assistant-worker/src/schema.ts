@@ -82,6 +82,7 @@ const ACTION_SCHEMA = {
         'spedMultiplier',
         'msoc',
         'transportation',
+        'substituteDays',
         'povertyBonus',
         null,
       ],

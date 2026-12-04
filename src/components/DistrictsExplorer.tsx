@@ -19,7 +19,17 @@ import spendingJson from '@/data/spending.json';
 import { isSchoolDistrict } from '@/lib/entity';
 import regionalizationJson from '@/data/regionalization.json';
 import districtsJson from '@/data/districts.json';
-import { alignPair, fmtInt, fmtMoney, fmtMoneyFull, fmtMoneyOnGrid, fmtSignedMoney, pct } from '@/lib/format';
+import { alignPair, fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtMoneyOnGrid, fmtSignedMoney, pct } from '@/lib/format';
+import {
+  COST_GAPS_FORMULA,
+  COST_GAPS_YEAR,
+  appliedToSafetyNet,
+  costGapStudents,
+  costGapsFor,
+  hasMeasure,
+  safetyNetSentence,
+  type CostGapPair,
+} from '@/lib/cost-gaps';
 import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
 import { initialDistrictCode, writeSelectedDistrict } from '@/lib/selected-district';
 import {
@@ -610,6 +620,87 @@ function Big3Gap({
   );
 }
 
+/**
+ * Two more fixed-rate lines beside the Big 3, and the special education
+ * safety net, from this site's own reading of OSPI's F-196 and apportionment
+ * files rather than AESD's dashboard - which is why they get a card of their
+ * own under the Big 3 and never join its total. Utilities and insurance are
+ * a part of the MSOC line above, so adding them in would count them twice.
+ */
+function BeyondBig3Card({ district: d }: { district: District }) {
+  const r = costGapsFor(d.code);
+  if (!r) return null;
+
+  // Same divisor as the Big 3 card's per-student figure.
+  const students = costGapStudents(d.code, d.fundingEnrollment);
+  const perStudent = (pair: CostGapPair) => {
+    const gap = students > 0 ? (pair.spent - pair.funded) / students : 0;
+    return Math.round(gap) === 0 ? '' : ` · ${fmtSignedMoney(gap)} per student`;
+  };
+  const rows: { key: string; title: string; detail: string; pair: CostGapPair }[] = [];
+  if (hasMeasure(r.utilitiesInsurance)) {
+    rows.push({
+      key: 'utilities',
+      title: 'Utilities & insurance',
+      detail: `Inside the MSOC line above${perStudent(r.utilitiesInsurance)}`,
+      pair: r.utilitiesInsurance,
+    });
+  }
+  if (hasMeasure(r.substitutes)) {
+    rows.push({
+      key: 'substitutes',
+      title: 'Substitute & other temporary teacher pay',
+      detail: `${COST_GAPS_FORMULA.substituteDays} funded days per teacher at ${fmtMoneyCents(COST_GAPS_FORMULA.substituteRatePerDay)}${perStudent(r.substitutes)}`,
+      pair: r.substitutes,
+    });
+  }
+  const applied = appliedToSafetyNet(r.safetyNet);
+  // Nothing on either side and no application: the card would only say zero.
+  if (rows.length === 0 && !applied) return null;
+
+  return (
+    <div className="mt-4 card p-5">
+      <h2 className="font-semibold">Beyond the Big 3 ({COST_GAPS_YEAR})</h2>
+      <p className="mt-0.5 text-sm text-ink-secondary">
+        Two more costs the formula funds at a fixed rate, and the fund a district
+        can turn to for its most expensive special education students. These are
+        this site&apos;s own readings of OSPI&apos;s files, not AESD&apos;s
+        figures, and they are not added to the Big 3 total above.
+      </p>
+
+      {rows.length > 0 && (
+        <div className="mt-5 grid gap-6 sm:grid-cols-2 sm:gap-4">
+          {rows.map((row) => (
+            <Big3Gap
+              key={row.key}
+              title={row.title}
+              detail={row.detail}
+              cost={row.pair.spent}
+              funding={row.pair.funded}
+            />
+          ))}
+        </div>
+      )}
+
+      <p className="mt-5 text-sm text-ink-secondary">
+        {safetyNetSentence(d.name, COST_GAPS_YEAR, r.safetyNet)}
+      </p>
+      <p className="mt-3 text-xs text-ink-muted">
+        Temporary teacher pay can include staff who are not substitutes. Read
+        more on{' '}
+        <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
+          substitute teacher funding
+        </Link>{' '}
+        and{' '}
+        <Link href="/msoc-funding#utilities-insurance" className="text-accent hover:underline">
+          utilities inside MSOC
+        </Link>
+        .
+      </p>
+    </div>
+  );
+}
+
 function Big3Card({ district: d }: { district: District }) {
   const big3 = BIG3[d.code];
   if (!big3) return null;
@@ -1159,6 +1250,7 @@ function DistrictDetail({
       </p>
 
       <Big3Card district={d} />
+      <BeyondBig3Card district={d} />
 
       {/*
         The page used to end on two grey caveats. Someone who has just read that

@@ -26,7 +26,16 @@ import {
   validateResponse,
   validateSources,
 } from '@/lib/assistant/validation';
-import { clampControlValue, isSimulatorControlId } from '@/lib/simulator-config';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { COST_GAPS_FORMULA } from '@/lib/cost-gaps';
+import {
+  SIMULATOR_CONTROLS,
+  clampControlValue,
+  isSimulatorControlId,
+  simulatorControl,
+} from '@/lib/simulator-config';
 import { assistantSource, ASSISTANT_SOURCES } from '@/lib/assistant/knowledge';
 import { starterKeyForPath } from '@/lib/assistant/i18n';
 import { requestsAction, shouldAutoRun } from '@/lib/assistant/intent';
@@ -146,6 +155,28 @@ describe('simulator control bounds', () => {
   it('rejects unknown control ids', () => {
     assert.equal(isSimulatorControlId('teacherPay'), false);
     assert.equal(isSimulatorControlId('spedMultiplier'), true);
+  });
+
+  it('starts the substitute lever at the workbook allowance and will not cut it', () => {
+    const control = simulatorControl('substituteDays')!;
+    assert.equal(control.kind, 'days');
+    assert.equal(control.baseline, COST_GAPS_FORMULA.substituteDays);
+    assert.deepEqual(clampControlValue('substituteDays', 2), {
+      value: COST_GAPS_FORMULA.substituteDays,
+      clamped: true,
+    });
+  });
+
+  /*
+    The Worker validates set_simulator_control against its own enum, which it
+    cannot import from here. A control the site knows and the Worker does not
+    is one the assistant silently refuses to move.
+  */
+  it('is mirrored control for control in the Worker schema', () => {
+    const schema = readFileSync(path.join(process.cwd(), 'assistant-worker/src/schema.ts'), 'utf8');
+    for (const control of SIMULATOR_CONTROLS) {
+      assert.ok(schema.includes(`'${control.id}'`), `${control.id} missing from the Worker schema`);
+    }
   });
 });
 

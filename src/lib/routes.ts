@@ -23,6 +23,7 @@ export const STATIC_ROUTES = [
   { path: '/school-levies-and-lea/', priority: 0.8 },
   { path: '/msoc-funding/', priority: 0.7 },
   { path: '/school-transportation-funding/', priority: 0.7 },
+  { path: '/substitute-teacher-funding/', priority: 0.7 },
   { path: '/lea/', priority: 0.7 },
   { path: '/simulator/', priority: 0.7 },
   { path: '/take-action/', priority: 0.7 },

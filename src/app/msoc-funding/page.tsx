@@ -8,9 +8,15 @@ import {
 } from '@/components/topic/TopicPage';
 import { pageMetadata } from '@/lib/site-metadata';
 import { programGap, rankedByGap, STATEWIDE } from '@/lib/topic-stats';
-import { fmtMoney, fmtMoneyFull } from '@/lib/format';
+import { fmtMoney, fmtMoneyCents, fmtMoneyFull } from '@/lib/format';
 import { LATEST } from '@/lib/years';
 import { MSOC } from '@/lib/prototypical-model';
+import {
+  COST_GAPS_FORMULA,
+  COST_GAPS_YEAR,
+  costGapTotals,
+  rankedByCostGap,
+} from '@/lib/cost-gaps';
 
 const TITLE = 'MSOC Funding in Washington Schools | K12Funding.org';
 const H1 = 'MSOC: materials, supplies and operating costs';
@@ -40,6 +46,9 @@ export default function MsocFundingPage() {
   const gap = programGap('msoc');
   const topSmall = rankedByGap('msoc', { limit: 8 });
   const topLarge = rankedByGap('msoc', { limit: 8, minFte: 10000 });
+  const utilities = costGapTotals('utilitiesInsurance');
+  const utilitiesSmall = rankedByCostGap('utilitiesInsurance', { limit: 8 });
+  const utilitiesLarge = rankedByCostGap('utilitiesInsurance', { limit: 8, minFte: 10000 });
 
   return (
     <TopicPage
@@ -81,6 +90,11 @@ export default function MsocFundingPage() {
           href: '/special-education-funding',
           title: 'Special education funding',
           blurb: 'The other program with a published statewide gap.',
+        },
+        {
+          href: '/substitute-teacher-funding',
+          title: 'Substitute teacher funding',
+          blurb: 'Another fixed-rate allowance, compared the same way.',
         },
         {
           href: '/sources',
@@ -161,6 +175,63 @@ export default function MsocFundingPage() {
             caption="Large Washington districts with the largest per-student MSOC gap"
           />
         </div>
+      </TopicSection>
+
+      <TopicSection id="utilities-insurance" title="Inside MSOC: utilities and insurance">
+        <p>
+          MSOC is paid as one rate, but OSPI builds that rate from parts, and
+          the part for heat, power, water, sewer, garbage and insurance was{' '}
+          <strong className="text-ink">
+            {fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent)}
+          </strong>{' '}
+          per general-education student in {COST_GAPS_YEAR}. These are the
+          costs a district can least adjust: a building is heated and insured
+          whether 200 or 600 students sit in it.
+        </p>
+        <div className="not-prose">
+          <GapSummary
+            program="utilities and insurance"
+            allocated={utilities.allocated}
+            spent={utilities.spent}
+            gap={utilities.gap}
+            districtsAbove={utilities.districtsAbove}
+            districtsCompared={utilities.districtsCompared}
+            costNote="F-196 utilities and insurance, all programs"
+          />
+        </div>
+        <p>
+          Statewide, districts spent {fmtMoney(utilities.spent)} on utilities
+          and insurance in {COST_GAPS_YEAR} against {fmtMoney(utilities.allocated)}{' '}
+          the formula set aside for them, and{' '}
+          <strong className="text-ink">{utilities.districtsAbove}</strong> of{' '}
+          {utilities.districtsCompared} spent more than their allowance. Ranked
+          by the per-student difference:
+        </p>
+        <div className="not-prose">
+          <GapTable
+            rows={utilitiesSmall}
+            caption="Washington districts with the largest per-student utilities and insurance gap"
+          />
+        </div>
+        <p className="pt-4">
+          Among districts with more than 10,000 funded students:
+        </p>
+        <div className="not-prose">
+          <GapTable
+            rows={utilitiesLarge}
+            caption="Large Washington districts with the largest per-student utilities and insurance gap"
+          />
+        </div>
+        <p className="text-sm text-ink-muted">
+          Spending is F-196 activities 65 (utilities) and 68 (insurance) across
+          every program. Funding is the utilities part of each MSOC rate in
+          OSPI&apos;s apportionment workbook, plus the same allowance for
+          alternative-learning students - a slice of the MSOC funding above,
+          not money on top of it. AESD publishes a similar comparison without
+          its definitions, so these are this site&apos;s figures, not
+          AESD&apos;s. SB 6310, which died in its first committee, would have
+          funded these two costs on local actuals instead of a flat rate.
+        </p>
       </TopicSection>
 
       <TopicSection id="caveats" title="How to read these numbers">

@@ -69,6 +69,11 @@ export default function PrototypicalModelPage() {
           blurb: 'The non-staff half of the formula.',
         },
         {
+          href: '/substitute-teacher-funding',
+          title: 'Substitute teacher funding',
+          blurb: 'The days of cover each funded position carries, against what districts pay.',
+        },
+        {
           href: '/special-education-funding',
           title: 'Special education funding',
           blurb: 'The multiplier that sits on top of this model.',
@@ -132,7 +137,12 @@ export default function PrototypicalModelPage() {
           the state budget. That figure is multiplied by the district&apos;s{' '}
           <strong className="text-ink">regionalization factor</strong>, an
           uplift set off local housing values that pays more per position where
-          hiring costs more (RCW 28A.150.412). Benefits are added on top.
+          hiring costs more (RCW 28A.150.412). Benefits are added on top, and
+          each certificated position carries a small allowance for{' '}
+          <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
+            substitute days
+          </Link>
+          .
         </p>
 
         <h3 className="text-base font-bold text-ink">5. Add the money that is not staff</h3>

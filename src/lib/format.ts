@@ -16,6 +16,15 @@ export function fmtMoneyFull(n: number): string {
   return `${sign}$${Math.round(Math.abs(n)).toLocaleString('en-US')}`;
 }
 
+/** A rate quoted to the cent, such as a daily substitute rate: "$151.86". */
+export function fmtMoneyCents(n: number): string {
+  const sign = n < 0 ? '−' : '';
+  return `${sign}$${Math.abs(n).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
 export function fmtSignedMoney(n: number): string {
   if (Math.round(n) === 0) return 'no change';
   return `${n > 0 ? '+' : '−'}${fmtMoney(Math.abs(n)).replace('−', '')}`;

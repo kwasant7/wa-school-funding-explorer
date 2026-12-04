@@ -7,9 +7,18 @@ import levyData from '@/data/levy.json';
 import spendingData from '@/data/spending.json';
 import allocationData from '@/data/allocation.json';
 import DistrictCombobox from '@/components/DistrictCombobox';
-import { fmtInt, fmtMoney, fmtMoneyFull, fmtSignedMoney } from '@/lib/format';
+import { fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtSignedMoney } from '@/lib/format';
 import { groupCount, withheldByOspi } from '@/lib/privacy';
 import { big3For } from '@/lib/big3';
+import {
+  COST_GAPS_FORMULA,
+  COST_GAPS_YEAR,
+  costGapTotals,
+  costGapsFor,
+  hasMeasure,
+  substituteDayEquivalent,
+  substituteNewMoney,
+} from '@/lib/cost-gaps';
 import {
   BASELINE_TRANSPORTATION_PER_STUDENT,
   simulatorControl,
@@ -157,6 +166,12 @@ function actualSpendPerUnit(leverId: LeverId, record: DistrictRecord): number | 
       return aesd && record.enrollment > 0
         ? aesd.transportation.cost / record.enrollment
         : null;
+    }
+    case 'substituteDays': {
+      // Temporary certificated teaching pay in the formula's own unit: the
+      // substitute days per funded position it would take to cover it.
+      const pair = costGapsFor(code)?.substitutes;
+      return pair ? substituteDayEquivalent(pair) : null;
     }
     default:
       return null;
@@ -349,6 +364,13 @@ function leverImpactFor(
           (values.transportation - BASELINE_TRANSPORTATION_PER_STUDENT) *
           r.enrollment,
       };
+    case 'substituteDays': {
+      // The allowance is linear in days, so the plan scales this district's
+      // own allowance - the same approach as the special education lever.
+      const pair = costGapsFor(r.code)?.substitutes;
+      if (!pair) return { newMoney: 0 };
+      return { newMoney: substituteNewMoney(pair, values.substituteDays) };
+    }
     default:
       return null;
   }
@@ -366,6 +388,22 @@ const BASELINE_ELL_PER_STUDENT = 1_800;
 
 /** Today's excess-cost multiplier, the figure a district's allocation embeds. */
 const SPED_BASELINE_MULTIPLIER = simulatorControl('spedMultiplier')!.baseline;
+
+/*
+  Today's substitute allowance - days per funded certificated position and the
+  daily rate - comes from the apportionment workbook's State Constants through
+  cost-gaps.json, so the card quotes the budget's figures rather than a copy.
+  The statewide day-equivalent (what districts actually paid, expressed in the
+  slider's own unit) is a tick on the slider, so its scale means something
+  before a district is picked.
+*/
+const SUB_DAYS = COST_GAPS_FORMULA.substituteDays;
+const SUB_RATE = COST_GAPS_FORMULA.substituteRatePerDay;
+const SUB_STATEWIDE = costGapTotals('substitutes');
+const SUB_STATEWIDE_DAYS =
+  SUB_STATEWIDE.allocated > 0
+    ? (SUB_DAYS * SUB_STATEWIDE.spent) / SUB_STATEWIDE.allocated
+    : SUB_DAYS;
 
 const LEVERS = [
   {
@@ -717,6 +755,67 @@ const LEVERS = [
     markers: [],
   },
   {
+    id: 'substituteDays',
+    group: 'School operations',
+    icon: 'substitute',
+    color: '#0e7490',
+    label: 'Substitute teachers',
+    sliderLabel: 'Substitute days per funded teacher',
+    description: 'Cover for sick leave, training days and long-term absences.',
+    bill: (
+      <>
+        Set each year in the state operating budget and carried into OSPI&apos;s
+        apportionment workbook: {SUB_DAYS} days per certificated position at{' '}
+        {fmtMoneyCents(SUB_RATE)} a day in {COST_GAPS_YEAR}.
+      </>
+    ),
+    note: (
+      <>
+        The prototypical school model generates certificated instructional
+        positions - teachers, librarians, counselors - and the budget adds{' '}
+        <strong className="text-ink">{SUB_DAYS} substitute days</strong> for each
+        one at a daily rate it sets, as part of the basic education allocation.
+        Nothing ties those days to sick leave, training or the long-term
+        absences a year brings: statewide, districts paid about{' '}
+        <strong className="text-ink">
+          {Math.round(SUB_STATEWIDE.spent / SUB_STATEWIDE.allocated)} times
+        </strong>{' '}
+        the allowance for temporary certificated teaching staff in{' '}
+        {COST_GAPS_YEAR}. The slider raises the number of funded days, and each
+        district&apos;s cost is its own allowance scaled up.
+        {/*
+          Like the LEA card's door to /lea: the substitute page is not in the
+          tab bar, so this card is where a visitor finds it.
+        */}
+        <Link
+          href="/substitute-teacher-funding"
+          className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-accent-soft bg-accent-wash px-3.5 py-2.5 text-accent no-underline hover:border-accent"
+        >
+          <span className="text-sm font-semibold">
+            See the substitute comparison, district by district
+          </span>
+          <span aria-hidden className="text-lg leading-none">
+            →
+          </span>
+        </Link>
+      </>
+    ),
+    impactKey: 'substitutes',
+    // max is 50 days: about 19 in 20 districts' actual temporary pay sits
+    // below that in day-equivalents (median 23, statewide 29, Yakima 45), so
+    // the slider can usually reach what a district really paid.
+    ...bounds('substituteDays'),
+    effect: (value: number) => `${Math.round(value)} days per funded teacher`,
+    unit: 'per position',
+    todayLabel: `${SUB_DAYS} days at ${fmtMoneyCents(SUB_RATE)}, the ${COST_GAPS_YEAR} rate`,
+    markers: [
+      {
+        value: SUB_STATEWIDE_DAYS,
+        label: `${Math.round(SUB_STATEWIDE_DAYS)} days · what districts actually paid`,
+      },
+    ],
+  },
+  {
     id: 'povertyBonus',
     group: 'Student needs',
     icon: 'poverty',
@@ -822,6 +921,13 @@ function LeverIcon({ name }: { name: string }) {
       <svg {...p}>
         <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H20v14H6.5A2.5 2.5 0 0 0 4 20.5z" />
         <path d="M4 6.5v14M8 8h8M8 12h6" />
+      </svg>
+    );
+  if (name === 'substitute')
+    return (
+      <svg {...p}>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 20a6 6 0 0 1 12 0M16 4l3 3-3 3M21 7h-6M20 13l-3 3 3 3M15 16h6" />
       </svg>
     );
   return (
@@ -1220,6 +1326,111 @@ function LeverBar({
   }
 
   /*
+    Substitutes are charted in days per funded position, the formula's own
+    unit, rather than in dollars: a district's dollar figure is just its own
+    allowance scaled, so the days say the same thing without a position count
+    the reader cannot check. The dashed line is the days it would take to cover
+    what the district actually paid for temporary certificated teaching.
+  */
+  if (lever.id === 'substituteDays') {
+    const pair = costGapsFor(district.record.code)?.substitutes ?? null;
+    const spent = actualSpendPerUnit('substituteDays', district.record);
+    const scale = Math.max(lever.max, spent ? spent * 1.02 : 0);
+    const pct = (v: number) => `${Math.max(0, Math.min(100, (100 * v) / scale))}%`;
+    const added = values.substituteDays - lever.baseline;
+    const covered = spent != null && values.substituteDays >= spent;
+    const days = (v: number) => `${Math.round(v)} days`;
+    return (
+      <figure>
+        <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-3 h-3 rounded-sm bg-[#0e7490]" />
+            Funded today
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-3 h-3 rounded-sm bg-[#a5f3fc]" />
+            Your increase
+          </span>
+          {spent != null && (
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block w-3 border-t-2 border-dashed border-ink" />
+              What they actually pay
+            </span>
+          )}
+        </figcaption>
+        <div className="mt-4 flex items-center gap-3">
+          <div className="w-28 shrink-0 text-right">
+            <p className="font-bold leading-tight" data-no-translate>{name}</p>
+            <p className="text-[11px] text-ink-muted">
+              {pair && pair.funded > 0
+                ? `${fmtMoney(pair.funded)} allowance`
+                : 'No allowance on file'}
+            </p>
+          </div>
+          <div className="relative flex-1 h-16 pt-6">
+            {spent != null && (
+              <div
+                className="absolute top-0 z-10 whitespace-nowrap text-sm font-bold tabular-nums text-ink"
+                style={{ left: markerPct(spent, scale), transform: 'translateX(-50%)' }}
+              >
+                Actually pays: {days(spent)}
+              </div>
+            )}
+            <div className="absolute inset-x-0 bottom-0 flex h-10 rounded overflow-hidden">
+              <div
+                className="h-full bg-[#0e7490] flex items-center justify-center text-sm font-semibold text-white"
+                style={{ width: pct(lever.baseline) }}
+              >
+                {/* 4 of 50 is a narrow band, so the label threshold is lower here. */}
+                {lever.baseline / scale > 0.07 && days(lever.baseline)}
+              </div>
+              {added > 0 && (
+                <div
+                  className="h-full bg-[#a5f3fc] flex items-center justify-center text-sm font-semibold text-[#164e63]"
+                  style={{ width: pct(added) }}
+                >
+                  {added / scale > 0.16 && `+${days(added)}`}
+                </div>
+              )}
+            </div>
+            {spent != null && (
+              <div
+                className="absolute bottom-0 h-10 border-l-[3px] border-dashed border-ink"
+                style={{ left: pct(spent) }}
+                title={`Actually paid the equivalent of ${days(spent)} per funded position`}
+              />
+            )}
+          </div>
+          <div className="w-20 shrink-0 text-lg font-bold tabular-nums">
+            {days(values.substituteDays)}
+          </div>
+        </div>
+        {pair && spent != null ? (
+          <p className="mt-4 text-sm text-ink-secondary">
+            <span data-no-translate>{name}</span> paid{' '}
+            <strong className="text-ink">{fmtMoney(pair.spent)}</strong> for
+            temporary certificated teaching staff in {COST_GAPS_YEAR}, against a{' '}
+            <strong className="text-ink">{fmtMoney(pair.funded)}</strong>{' '}
+            allowance - the equivalent of about{' '}
+            <strong className="text-ink">{days(spent)}</strong> per funded
+            position.{' '}
+            {covered
+              ? 'Your plan covers that in full.'
+              : `Closing the gap takes ${days(spent - lever.baseline)} more per position.`}
+            {spent > lever.max && ' That is past the top of this slider.'}
+          </p>
+        ) : (
+          <p className="mt-4 text-sm text-ink-secondary">
+            OSPI&apos;s {COST_GAPS_YEAR} files carry no substitute allowance or
+            temporary teaching pay for <span data-no-translate>{name}</span>, so
+            there is nothing to compare here.
+          </p>
+        )}
+      </figure>
+    );
+  }
+
+  /*
     Transportation is the one lever whose "today" is genuinely per-district:
     the STARS formula pays on riders and route miles, so the statewide average
     ($708) describes no actual district - Bellevue gets $385, Creston $9,455.
@@ -1281,6 +1492,21 @@ function LeverBar({
   const gapDollars =
     lever.id === 'transportation' && aesdTransport
       ? aesdTransport.transportation.cost - aesdTransport.transportation.revenue
+      : null;
+  /*
+    MSOC only: the utilities and insurance part of the rate, from this site's
+    own F-196 reading rather than AESD's figures, so the one cost a district
+    can least adjust is visible inside the whole-MSOC comparison. Per student
+    uses the card's own denominator, funding FTE, which is also what the rate
+    is paid on.
+  */
+  const utilitiesPair =
+    lever.id === 'msoc'
+      ? (costGapsFor(district.record.code)?.utilitiesInsurance ?? null)
+      : null;
+  const utilities =
+    utilitiesPair && hasMeasure(utilitiesPair) && district.record.fundingEnrollment > 0
+      ? utilitiesPair
       : null;
 
   return (
@@ -1376,6 +1602,24 @@ function LeverBar({
             ? 'Your plan covers that in full.'
             : `Closing the gap takes ${fmtMoneyFull(Math.round(spent - c.base))} more per student.`}
           {spent > lever.max && ' That is past the top of this slider.'}
+        </p>
+      )}
+      {utilities && (
+        <p className="mt-2 text-sm text-ink-secondary">
+          Within MSOC, {fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent)} per
+          general-education student was for utilities and insurance in{' '}
+          {COST_GAPS_YEAR}. <span data-no-translate>{name}</span> spent{' '}
+          <strong className="text-ink">
+            {fmtMoneyFull(Math.round(utilities.spent / district.record.fundingEnrollment))}
+          </strong>{' '}
+          per student on them, against{' '}
+          <strong className="text-ink">
+            {fmtMoneyFull(Math.round(utilities.funded / district.record.fundingEnrollment))}
+          </strong>{' '}
+          from that part of its MSOC funding -{' '}
+          {fmtMoney(Math.abs(utilities.spent - utilities.funded))}{' '}
+          {utilities.spent >= utilities.funded ? 'more' : 'less'} across the
+          district.
         </p>
       )}
     </figure>
@@ -1938,6 +2182,22 @@ export default function Simulator() {
               it lands below the modeled state allocation for that reason.
             </li>
             <li>
+              The substitute lever and the utilities line inside the MSOC card
+              are this site&apos;s own readings of OSPI&apos;s {COST_GAPS_YEAR}{' '}
+              files, not AESD figures. The substitute allowance is the
+              apportionment workbook&apos;s explicit substitute allocation (
+              {SUB_DAYS} days at {fmtMoneyCents(SUB_RATE)} per funded certificated
+              position); the pay it is compared with is certificated temporary
+              salaries (NCES object 120) in the teaching activity, which can
+              include temporary staff who are not substitutes. A district&apos;s
+              &ldquo;actually pays&rdquo; is that pay expressed in days: {SUB_DAYS}{' '}
+              × what it paid ÷ its allowance. Raising the days scales each
+              district&apos;s own allowance by the same proportion. Utilities and
+              insurance are F-196 activities 65 and 68, against the{' '}
+              {fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent)} utilities
+              part of the MSOC rate.
+            </li>
+            <li>
               The levers do not all share one &ldquo;today&rdquo;. The levy cap
               and LEA levers start at the{' '}
               <strong className="text-ink">calendar-2027</strong> schedule
@@ -1946,8 +2206,9 @@ export default function Simulator() {
               <strong className="text-ink">2025-26</strong>, the school year
               funded by this site&apos;s 2024-25 data (the 2026-27 budget rate
               is about $1,656); the special education multiplier (1.16x) has
-              not changed since September 2025; and transportation starts at
-              the 2024-25 statewide average.
+              not changed since September 2025; transportation starts at the
+              2024-25 statewide average; and the substitute allowance is the{' '}
+              {COST_GAPS_YEAR} workbook rate.
             </li>
             <li>
               The MSOC slider starts at the{' '}

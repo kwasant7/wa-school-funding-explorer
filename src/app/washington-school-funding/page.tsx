@@ -230,6 +230,14 @@ export default function WashingtonSchoolFundingPage() {
           </li>
         </ul>
         <p>
+          A fourth comparison sits outside the Big 3:{' '}
+          <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
+            substitute teachers
+          </Link>
+          , funded at a few days of cover per teacher and paid for at several
+          times that.
+        </p>
+        <p>
           Each district&apos;s own figures are on its page. The largest districts
           by enrollment:
         </p>

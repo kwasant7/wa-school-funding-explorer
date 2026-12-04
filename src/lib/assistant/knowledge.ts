@@ -34,6 +34,13 @@ export const ASSISTANT_SOURCES: readonly AssistantSource[] = [
     description: 'The full walkthrough: prototype sizes, class sizes, all eleven staff roles, the district-wide tier, and how positions become dollars.',
   },
   {
+    id: 'site-substitutes',
+    label: 'Substitute teacher funding',
+    url: '/substitute-teacher-funding/',
+    type: 'internal',
+    description: "The formula's substitute-day allowance against what districts paid for temporary teachers, statewide and by district.",
+  },
+  {
     id: 'site-districts',
     label: 'District Explorer',
     url: '/districts',
@@ -111,6 +118,13 @@ export const ASSISTANT_SOURCES: readonly AssistantSource[] = [
     url: 'https://ospi.k12.wa.us/policy-funding/school-apportionment/guidance-and-tools',
     type: 'official',
     description: 'Enrollment reporting and allocation tools.',
+  },
+  {
+    id: 'ospi-safety-net',
+    label: 'OSPI Safety Net Application Summary (2024-25)',
+    url: 'https://ospi.k12.wa.us/sites/default/files/2025-11/snetapps-2425.pdf',
+    type: 'official',
+    description: 'Special education safety-net applications and awards by district, students and dollars.',
   },
   {
     id: 'ospi-understanding-funding',
@@ -291,6 +305,20 @@ export const KNOWLEDGE: readonly Chunk[] = [
     keywords: ['msoc', 'materials', 'supplies', 'operating', 'utilities', 'insurance', 'technology', 'textbooks', 'curriculum'],
   },
   {
+    id: 'substitutes',
+    title: 'Substitute teacher funding',
+    text: "The prototypical school model funds substitute teachers at four days per funded certificated position, at a daily rate the state budget sets each year. The allowance is part of the basic education allocation, not a separate grant, and nothing ties it to actual sick leave, training days or long-term absences. Statewide, districts' temporary certificated teaching pay runs several times the allowance; each district's own figures are in the 'Beyond the Big 3' block on its page, for the one school year the site holds. The spending figure counts all certificated temporary pay in teaching, so it can include temporary teachers who are not substitutes.",
+    sourceIds: ['site-substitutes', 'site-districts', 'ospi-apportionment'],
+    keywords: ['substitute', 'substitutes', 'sub', 'subs', 'temporary', 'sick leave', 'cover', 'four days', 'absence'],
+  },
+  {
+    id: 'safety-net',
+    title: 'The special education safety net',
+    text: "When one student's services cost far more than the formula provides, a district can apply to OSPI's special education safety net (RCW 28A.150.392) for the cost above a threshold the state sets each year. Awards cover only documented costs above the threshold, never the whole bill, and a state oversight committee reviews each application. A district absent from OSPI's application summary filed nothing, so a zero means it did not apply, not that it was turned down. Safety-net awards arrive as state special education revenue, so they are already inside the funding side of the Big 3 comparison. Each district's applications, approvals and award are on its page and on the special education page.",
+    sourceIds: ['site-districts', 'ospi-safety-net'],
+    keywords: ['safety net', 'safety-net', 'high need', 'high-cost', 'hni', 'community impact', 'excess cost', 'extraordinary'],
+  },
+  {
     id: 'transportation',
     title: 'Student transportation funding',
     text: 'The state funds pupil transportation operations through a separate allocation, about $708 per student statewide in 2024-25 when the whole program is spread across all students. Actual cost depends on route length, geography, and how many students need individualized routes - students with disabilities, students experiencing homelessness, and students in foster care are the most expensive to transport. Bus purchases run through the separate Transportation Vehicle Fund, not the general fund.',
@@ -341,9 +369,9 @@ export const KNOWLEDGE: readonly Chunk[] = [
   },
   {
     id: 'simulator-controls',
-    title: 'The seven simulator levers',
-    text: 'The simulator has seven levers grouped in three families. Local levies and state match: the per-student levy cap, and an increase to the Local Effort Assistance goal. Student needs: dollars per English learner, the special education multiplier, and a high-poverty school bonus. School operations: the MSOC per-student rate, and per-student transportation funding. Each begins at current law and can only be raised, because the site models expanding funding rather than cutting it.',
-    sourceIds: ['site-simulator'],
+    title: 'The eight simulator levers',
+    text: 'The simulator has eight levers grouped in three families. Local levies and state match: the per-student levy cap, and an increase to the Local Effort Assistance goal. Student needs: dollars per English learner, the special education multiplier, and a high-poverty school bonus. School operations: the MSOC per-student rate, per-student transportation funding, and the number of substitute days funded per certificated position (four days under current law, at a daily rate the budget sets). Each begins at current law and can only be raised, because the site models expanding funding rather than cutting it.',
+    sourceIds: ['site-simulator', 'site-substitutes'],
     keywords: ['sliders', 'levers', 'controls', 'simulator', 'options', 'settings'],
   },
   {
@@ -377,8 +405,8 @@ export const KNOWLEDGE: readonly Chunk[] = [
   {
     id: 'site-navigation',
     title: 'How this website is organised',
-    text: 'The site has six main sections plus a set of topic explainers. How It Works explains the prototypical school model and lets you personalise it to a district. District Explorer shows funding, enrollment, revenue mix, demographics and trends for every district and charter, in any year since 2019-20. Policy Simulator lets you raise each funding lever and see the estimated cost. Take Action gives your legislators, a generated district brief, and 2026 funding bills. Resources links official explainers, legislative tools and advocacy groups. Sources & Methodology lists every dataset and statute. Alongside those, one explainer page each covers the prototypical school funding model, how Washington funds K-12 overall, MSOC, special education, levies and Local Effort Assistance, and student transportation.',
-    sourceIds: ['site-home', 'site-districts', 'site-simulator', 'site-take-action', 'site-sources', 'site-lea', 'site-prototypical-model'],
+    text: 'The site has six main sections plus a set of topic explainers. How It Works explains the prototypical school model and lets you personalise it to a district. District Explorer shows funding, enrollment, revenue mix, demographics and trends for every district and charter, in any year since 2019-20. Policy Simulator lets you raise each funding lever and see the estimated cost. Take Action gives your legislators, a generated district brief, and 2026 funding bills. Resources links official explainers, legislative tools and advocacy groups. Sources & Methodology lists every dataset and statute. Alongside those, one explainer page each covers the prototypical school funding model, how Washington funds K-12 overall, MSOC, special education, levies and Local Effort Assistance, student transportation, and substitute teachers.',
+    sourceIds: ['site-home', 'site-districts', 'site-simulator', 'site-take-action', 'site-sources', 'site-lea', 'site-prototypical-model', 'site-substitutes'],
     keywords: ['navigate', 'navigation', 'pages', 'sections', 'menu', 'tabs', 'where', 'find', 'how to use', 'help'],
   },
   {

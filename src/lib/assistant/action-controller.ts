@@ -135,7 +135,9 @@ export function describeAction(
       const value =
         control?.kind === 'multiplier'
           ? action.value.toFixed(2)
-          : `$${Math.round(action.value).toLocaleString('en-US')}`;
+          : control?.kind === 'days'
+            ? `${Math.round(action.value)} days`
+            : `$${Math.round(action.value).toLocaleString('en-US')}`;
       return fill(strings.actionSetControl, control?.label ?? action.controlId, value);
     }
     case 'reset_simulator':

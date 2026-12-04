@@ -14,6 +14,7 @@
 import levyData from '@/data/levy.json';
 import allocationData from '@/data/allocation.json';
 import districtsData from '@/data/districts.json';
+import { COST_GAPS_FORMULA } from '@/lib/cost-gaps';
 
 const LEA = levyData.assumptions;
 
@@ -40,6 +41,7 @@ export type SimulatorControlId =
   | 'spedMultiplier'
   | 'msoc'
   | 'transportation'
+  | 'substituteDays'
   | 'povertyBonus';
 
 export type SimulatorControlSpec = {
@@ -51,8 +53,8 @@ export type SimulatorControlSpec = {
   min: number;
   max: number;
   step: number;
-  /** How to describe the number: dollars per student, or a bare multiplier. */
-  kind: 'money' | 'multiplier';
+  /** How to describe the number: dollars per student, a bare multiplier, or days. */
+  kind: 'money' | 'multiplier' | 'days';
   /** Search terms that should resolve to this control. */
   aliases: string[];
 };
@@ -145,6 +147,29 @@ export const SIMULATOR_CONTROLS: readonly SimulatorControlSpec[] = [
     step: 25,
     kind: 'money',
     aliases: ['transportation', 'buses', 'bus', 'transport', 'routes'],
+  },
+  {
+    id: 'substituteDays',
+    label: 'Substitute teachers',
+    // Today's allowance is read from the apportionment workbook's State
+    // Constants, through cost-gaps.json, so the slider's floor moves with the
+    // budget rather than with a literal here. 50 days reaches what about 19 in
+    // 20 districts actually paid, in day-equivalents (median 23, statewide 29,
+    // Yakima 45 - the three districts suing the state all fit).
+    baseline: COST_GAPS_FORMULA.substituteDays,
+    min: COST_GAPS_FORMULA.substituteDays,
+    max: 50,
+    step: 1,
+    kind: 'days',
+    aliases: [
+      'substitute',
+      'substitutes',
+      'subs',
+      'substitute teachers',
+      'substitute days',
+      'sub days',
+      'temporary teachers',
+    ],
   },
   {
     id: 'povertyBonus',

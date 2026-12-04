@@ -3,6 +3,15 @@ import { aleContractsMaterial, metricsFor, percentileOf, type Metrics } from '@/
 import { fmtMoney, fmtMoneyFull, fmtInt } from '@/lib/format';
 import { groupCount, groupShare, withheldByOspi } from '@/lib/privacy';
 import { big3For, big3Gap } from '@/lib/big3';
+import {
+  COST_GAPS_YEAR,
+  appliedToSafetyNet,
+  costGapStudents,
+  costGapsFor,
+  hasMeasure,
+  type CostGapPair,
+  type SafetyNetRecord,
+} from '@/lib/cost-gaps';
 import districtsJson from '@/data/districts.json';
 
 /**
@@ -46,6 +55,31 @@ export type GapRow = {
   gapPerPupil: number;
   /** True when these are AESD's Big 3 figures; false on the state-only fallback (districts AESD omits). */
   aesd: boolean;
+};
+
+/** A fixed-rate formula line outside the Big 3, compared the same way. */
+export type ExtraGapRow = {
+  key: 'utilities' | 'substitutes';
+  label: string;
+  funding: number;
+  cost: number;
+  /** cost − funding. Positive means the district paid the difference itself. */
+  gap: number;
+  gapPerPupil: number;
+};
+
+/**
+ * The "Beyond the Big 3" block: utilities and insurance (a closer look inside
+ * the MSOC line, not an addition to it), substitute pay, and the special
+ * education safety net. cost-gaps.json covers one school year, so the block
+ * carries its own label rather than the profile's.
+ */
+export type BeyondBig3 = {
+  schoolYear: string;
+  rows: ExtraGapRow[];
+  safetyNet: SafetyNetRecord;
+  /** False when the district filed no safety-net application at all. */
+  applied: boolean;
 };
 
 export type TrendRow = {
@@ -95,6 +129,8 @@ export type DistrictProfile = {
   coveredLocally: number;
   /** MSOC funding above MSOC cost (0 when short); see Big3Totals.msocAhead. */
   msocAhead: number;
+  /** Null when cost-gaps.json has nothing to show for this entity. */
+  beyondBig3: BeyondBig3 | null;
   demographics: DemographicRow[];
   levy: Metrics['levy'];
   capBlocked: number;
@@ -210,6 +246,39 @@ function gaps(m: Metrics): GapRow[] {
   ];
 }
 
+function beyondBig3(m: Metrics): BeyondBig3 | null {
+  const r = costGapsFor(m.code);
+  if (!r) return null;
+
+  // Same divisor as the Big 3 rows, so the two tables' per-student columns
+  // can be read against each other.
+  const students = costGapStudents(m.code, m.fte);
+  const row = (key: ExtraGapRow['key'], label: string, pair: CostGapPair): ExtraGapRow => {
+    const gap = pair.spent - pair.funded;
+    return {
+      key,
+      label,
+      funding: pair.funded,
+      cost: pair.spent,
+      gap,
+      gapPerPupil: students > 0 ? gap / students : 0,
+    };
+  };
+
+  const rows: ExtraGapRow[] = [];
+  if (hasMeasure(r.utilitiesInsurance)) {
+    rows.push(row('utilities', 'Utilities & insurance (part of MSOC)', r.utilitiesInsurance));
+  }
+  if (hasMeasure(r.substitutes)) {
+    rows.push(row('substitutes', 'Substitute & other temporary teacher pay', r.substitutes));
+  }
+  const applied = appliedToSafetyNet(r.safetyNet);
+
+  // Nothing on either side and no application: the block would only say zero.
+  if (rows.length === 0 && !applied) return null;
+  return { schoolYear: COST_GAPS_YEAR, rows, safetyNet: r.safetyNet, applied };
+}
+
 function trend(code: string): TrendRow[] {
   const perPupil = districtSeries(code, (d) => d.perPupil);
   const total = districtSeries(code, (d) => d.rev.total);
@@ -251,6 +320,7 @@ export function districtProfile(code: string): DistrictProfile | null {
     gaps: gapRows,
     coveredLocally: gapRows.reduce((sum, g) => sum + Math.max(0, g.gap), 0),
     msocAhead: Math.max(0, -(gapRows.find((g) => g.key === 'msoc')?.gap ?? 0)),
+    beyondBig3: beyondBig3(m),
     demographics: demographics(m),
     levy: m.levy,
     capBlocked: m.capBlocked,

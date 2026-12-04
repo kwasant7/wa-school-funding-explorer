@@ -266,15 +266,23 @@ inter-district money, and a federal dollar counts on both sides. This differs
 from the allocation-versus-spending pairs on the district profile page, which
 use the state allocation only.
 
-### Utilities & insurance, substitutes, and the special-education safety net (data only, not yet shown)
+### Utilities & insurance, substitutes, and the special-education safety net
 
 `src/data/cost-gaps.json` holds, for every entity and for 2024-25 only, three
 cost-versus-funding measures that the December 2026 complaint by Lake
 Washington, Tacoma and Yakima (King County Superior Court no. 26-2-38226-3 SEA,
 https://www.pacificalawgroup.com/wp-content/uploads/2026/12/districts-v-state-complaint.pdf)
 cites from AESD, recomputed from OSPI's own files by
-[`scripts/build-cost-gaps.py`](scripts/build-cost-gaps.py). Nothing on the
-site reads it yet.
+[`scripts/build-cost-gaps.py`](scripts/build-cost-gaps.py). `src/lib/cost-gaps.ts`
+reads it for the utilities section of `/msoc-funding/`, the safety-net section
+of `/special-education-funding/`, the `/substitute-teacher-funding/` page, the
+"Beyond the Big 3" block on every district page and the matching card in the
+District Explorer, the Policy Simulator's substitute-teacher lever (days per
+funded position, with each district's pay expressed as a day-equivalent) and
+the utilities line in its MSOC card, and the assistant's district context. The file also carries the workbook constants the funded figures rest
+on (`formula`: the per-student utilities rate, substitute days and daily rate)
+and the safety-net PDF's URL, so the pages quote the data rather than a
+literal.
 
 - **Utilities & insurance** - spent is F-196 activities 65 (utilities) and 68
   (insurance) across all programs, from the 2024-25 expenditure file above.

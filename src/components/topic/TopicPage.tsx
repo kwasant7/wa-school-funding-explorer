@@ -114,6 +114,7 @@ export function GapSummary({
   gap,
   districtsAbove,
   districtsCompared,
+  costNote = 'State and federal programs',
 }: {
   program: string;
   allocated: number;
@@ -121,6 +122,8 @@ export function GapSummary({
   gap: number;
   districtsAbove: number;
   districtsCompared: number;
+  /** What the cost figure counts, when it is not a Big 3 program. */
+  costNote?: string;
 }) {
   return (
     <div className="mt-4 grid sm:grid-cols-3 gap-3">
@@ -132,7 +135,7 @@ export function GapSummary({
       <div className="card p-4">
         <div className="stat-label">What it costs</div>
         <div className="text-2xl font-semibold">{fmtMoneyFull(spent)}</div>
-        <p className="mt-1 text-xs text-ink-muted">State and federal programs</p>
+        <p className="mt-1 text-xs text-ink-muted">{costNote}</p>
       </div>
       <div className="card p-4">
         <div className="stat-label">Difference</div>

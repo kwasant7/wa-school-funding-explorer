@@ -37,6 +37,7 @@ export const ALLOWED_ROUTES = [
   '/special-education-funding',
   '/school-levies-and-lea',
   '/school-transportation-funding',
+  '/substitute-teacher-funding',
 ] as const;
 export type AllowedRoute = (typeof ALLOWED_ROUTES)[number];
 
@@ -124,6 +125,24 @@ export type ContextStatewide = {
   perPupil: { average: number; median: number; min: number; max: number };
 };
 
+/**
+ * Two fixed-rate formula lines outside the Big 3 and the safety net, for the
+ * one school year cost-gaps.json covers - its own `schoolYear`, which can
+ * differ from the year in view. Spent and funded are whole dollars.
+ */
+export type ContextCostGaps = {
+  schoolYear: string;
+  utilitiesInsurance: { spent: number; funded: number };
+  substitutes: { spent: number; funded: number };
+  safetyNet: {
+    studentsRequested: number;
+    studentsApproved: number;
+    /** Dollars, high-need and community-impact applications together. */
+    requested: number;
+    awarded: number;
+  };
+};
+
 export type ContextDistrict = {
   code: string;
   name: string;
@@ -149,6 +168,8 @@ export type ContextDistrict = {
     highlyCapablePct: number | null;
   };
   oversight: string | null;
+  /** Null for an entity cost-gaps.json has no row for. */
+  costGaps: ContextCostGaps | null;
 };
 
 /**
