@@ -8,6 +8,7 @@ import SchoolYearSwitcher from '@/components/SchoolYearSwitcher';
 import AssistantLauncher from '@/components/assistant/AssistantLauncher';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import { SITE_URL } from '@/lib/site-metadata';
+import { KEEP_SERVER_PAGE_SCRIPT } from '@/lib/stale-build';
 
 /*
   Google Sans, self-hosted. Both files are the variable fonts subset to the
@@ -98,6 +99,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={googleSans.variable}>
+      <head>
+        {/* Keeps the page readable if a deploy removes its JavaScript: see lib/stale-build. */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP_SERVER_PAGE_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col">
         <GoogleAnalytics />
         <a
