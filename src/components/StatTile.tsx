@@ -5,7 +5,7 @@ export default function StatTile({
 }: {
   label: string;
   value: React.ReactNode;
-  note?: string;
+  note?: React.ReactNode;
 }) {
   return (
     <div className="card px-4 py-3">

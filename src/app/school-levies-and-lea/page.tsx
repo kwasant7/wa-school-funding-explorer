@@ -11,7 +11,7 @@ import {
   STATEWIDE,
 } from '@/lib/topic-stats';
 import { fmtMoney, pct } from '@/lib/format';
-import { LATEST } from '@/lib/years';
+import { ANALYSIS_YEAR } from '@/lib/years';
 
 const TITLE = 'School Levies & Local Effort Assistance in Washington | K12Funding.org';
 const H1 = 'School levies and Local Effort Assistance';
@@ -43,7 +43,7 @@ export default function LeviesAndLeaPage() {
         <>
           Local property taxes - nearly all of them voter-approved enrichment
           levies - raised{' '}
-          <strong className="text-ink">{fmtMoney(rev.local)}</strong> in {LATEST}
+          <strong className="text-ink">{fmtMoney(rev.local)}</strong> in {ANALYSIS_YEAR}
           , {pct(rev.local, rev.total)} of all school revenue. State law caps how
           much a district may collect per student in enrichment levies, and Local
           Effort Assistance sends state money to districts whose property base

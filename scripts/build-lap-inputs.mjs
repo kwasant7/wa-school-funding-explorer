@@ -20,7 +20,13 @@ const history = JSON.parse(
   await fs.readFile(path.join(ROOT, 'src/data/history.json'), 'utf8')
 );
 
-const modelYear = history.latest;
+/*
+  The year the simulator models is the year districts.json holds, which can
+  trail history's newest year (see ANALYSIS_YEAR in fetch-data.mjs).
+*/
+const { analysisYear: modelYear } = JSON.parse(
+  await fs.readFile(path.join(ROOT, 'src/data/years.json'), 'utf8')
+);
 const years = history.years;
 const priorYear = years[years.indexOf(modelYear) - 1];
 if (!priorYear) throw new Error(`No prior year before ${modelYear}`);

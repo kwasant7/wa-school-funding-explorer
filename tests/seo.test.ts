@@ -20,7 +20,9 @@ import {
   districtPath,
   slugify,
 } from '@/lib/district-slug';
+import { yearData } from '@/lib/data';
 import { districtMetaDescription, districtProfile } from '@/lib/district-profile';
+import { ANALYSIS_YEAR, LATEST } from '@/lib/years';
 import { indexableRoutes, STATIC_ROUTES } from '@/lib/routes';
 import { SITE_URL } from '@/lib/site-metadata';
 import districtsJson from '@/data/districts.json';
@@ -101,6 +103,21 @@ describe('districtProfile', () => {
 
   it('returns null for an unknown code', () => {
     assert.equal(districtProfile('99999'), null);
+  });
+
+  it('labels the headline, the comparisons and the balance with their own years', () => {
+    for (const ref of DISTRICT_REFS) {
+      const p = districtProfile(ref.code)!;
+      // The headline is the newest year the entity reported.
+      const latest = yearData(LATEST).districts.find((d) => d.code === ref.code);
+      assert.equal(p.schoolYear, latest ? LATEST : ANALYSIS_YEAR, ref.name);
+      assert.equal(p.revenue.total, (latest ?? yearData(ANALYSIS_YEAR).districts.find((d) => d.code === ref.code)!).rev.total, ref.name);
+      assert.equal(p.analysisYear, ANALYSIS_YEAR);
+      // A balance is never printed under a year it does not belong to.
+      const inBalanceYear = yearData(p.balanceYear).districts.find((d) => d.code === ref.code)!;
+      assert.equal(p.fundBalance, inBalanceYear.fundBalance, ref.name);
+      assert.equal(p.reserveRatio, inBalanceYear.reserveRatio, ref.name);
+    }
   });
 
   it('reports revenue components that sum to the total', () => {

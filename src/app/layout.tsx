@@ -122,9 +122,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="flex items-center gap-3 md:gap-4 flex-wrap">
                 <span
                   className="text-xs text-ink-muted"
-                  title="OSPI publishes final F-196 revenue actuals for a school year the following December, so 2024-25 is the most recent complete year available."
+                  title="OSPI publishes final F-196 revenue actuals for a school year the following December, so 2025-26 is the most recent complete year available."
                 >
-                  OSPI data · 2019-20 to 2024-25 (most recent published)
+                  OSPI data · 2019-20 to 2025-26 (most recent published)
                 </span>
                 <SchoolYearSwitcher />
                 <LanguageSwitcher />
@@ -147,7 +147,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>
               Data: OSPI Report Card headcount, P-223 funding FTE, and F-196
               general fund revenue actuals, school years 2019-20 through
-              2024-25, via{' '}
+              2025-26, via{' '}
               <a
                 className="text-accent hover:underline"
                 href="https://data.wa.gov"

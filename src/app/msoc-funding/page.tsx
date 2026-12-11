@@ -9,7 +9,7 @@ import {
 import { pageMetadata } from '@/lib/site-metadata';
 import { programGap, rankedByGap, STATEWIDE } from '@/lib/topic-stats';
 import { fmtMoney, fmtMoneyCents, fmtMoneyFull } from '@/lib/format';
-import { LATEST } from '@/lib/years';
+import { ANALYSIS_YEAR } from '@/lib/years';
 import { MSOC } from '@/lib/prototypical-model';
 import {
   COST_GAPS_FORMULA,
@@ -38,7 +38,8 @@ export const metadata: Metadata = pageMetadata({
 
   Note the vintage mismatch this page has to live with: the rate below is the
   statutory floor set by 2025 c 334 for 2025-26, while the spending it is
-  compared against is 2024-25 actuals, the most recent year OSPI has published.
+  compared against is 2024-25 actuals, the year the comparison data (AESD's
+  Big 3 and cost-gaps.json) cover.
 */
 const MSOC_FORMULA_RATE = MSOC.perStudent;
 
@@ -116,8 +117,8 @@ export default function MsocFundingPage() {
           inflation beginning in {MSOC.inflationIndexedFrom}, so from that year
           the operative rate is set in the budget rather than the statute - for
           2026-27 the budget puts the general-education rate at about $1,656. The
-          spending they are compared against below is {LATEST} actuals, the most
-          recent year OSPI has published.
+          spending they are compared against below is {ANALYSIS_YEAR} actuals, the
+          most recent year these comparisons cover.
         </p>
         <p>
           That flatness is the design: it is the simplest lever in the formula,

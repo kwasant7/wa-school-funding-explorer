@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { District, LATEST, YEARS, districtCount, districtSeries, isCharter, statewideSeries, yearData } from '@/lib/data';
+import { ANALYSIS_YEAR, District, LATEST, YEARS, districtCount, districtSeries, isCharter, statewideSeries, yearData } from '@/lib/data';
 import StatTile from '@/components/StatTile';
+import { districtCountNote } from '@/components/districtCountNote';
 import SourceShareBar from '@/components/charts/SourceShareBar';
 import CompareBar from '@/components/charts/CompareBar';
 import { groupShare, groupStatus } from '@/lib/privacy';
@@ -21,7 +22,6 @@ import big3Json from '@/data/big3.json';
 import spendingJson from '@/data/spending.json';
 import { isSchoolDistrict } from '@/lib/entity';
 import regionalizationJson from '@/data/regionalization.json';
-import districtsJson from '@/data/districts.json';
 import {
   alignPair,
   fmtInt,
@@ -55,16 +55,6 @@ import {
   fundBalanceChange,
   reserveDays,
 } from '@/lib/reserves';
-
-/*
-  Charter schools, identified by their authorizer standing in for an ESD.
-  Their tiny enrollments put them at the extremes of any per-student chart,
-  so the scatter offers to set them aside - identified by data, not by a
-  hand-kept list that would silently miss the next charter to open.
-*/
-const CHARTER_CODES = new Set(
-  districtsJson.districts.filter(isCharter).map((x) => x.code)
-);
 
 /**
  * This district's salary regionalization factors for one school year, from
@@ -236,8 +226,8 @@ export default function DistrictsExplorer() {
  * The selected district exists in another year but not this one. Offers the
  * most recent year it actually has data for - which is not always LATEST: a
  * district that closed, merged, or lost its charter after an earlier year has
- * no record in 2024-25 either, and "Switch to 2024-25" would just land back on
- * the same empty panel.
+ * no record in the newest year either, and "Switch to" it would just land back
+ * on the same empty panel.
  */
 function MissingYearNotice({
   code,
@@ -345,7 +335,7 @@ function DistrictOverview({
           <StatTile
             label={`School districts (${year})`}
             value={String(districtCount(year))}
-            note="Of Washington's 295 — two tiny districts report no enrollment"
+            note={districtCountNote(year)}
           />
           <StatTile
             label="Students statewide"
@@ -473,6 +463,18 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
           from general-fund money moved to other district funds, such as capital
           projects, which the spending total leaves out, or from adjustments to
           earlier years&apos; books.
+        </p>
+      )}
+
+      {/*
+        Year-end balances are published later than revenue and spending. For a
+        year that has none yet, say so and point at the last one on record -
+        the sentence under the bars gives its amount.
+      */}
+      {d.fundBalance == null && lastBalance && lastBalance.label < year && (
+        <p className="mt-3 text-sm text-ink-secondary">
+          Year-end fund balances for {year} are not published yet. The most
+          recent on record are from the end of {lastBalance.label}.
         </p>
       )}
 
@@ -672,7 +674,13 @@ function BeyondBig3Card({ district: d }: { district: District }) {
  */
 function Big3Card({ district: d }: { district: District }) {
   const big3 = BIG3[d.code];
-  if (!big3) return null;
+  /*
+    AESD also lists schools that filed no F-196 that year, with funding and
+    no costs. A school that first reports in a later year would get a card
+    here saying its programs cost nothing, so the card needs the school to be
+    in this site's data for the Big 3 year too.
+  */
+  if (!big3 || !yearData(BIG3_YEAR).districts.some((x) => x.code === d.code)) return null;
   // Contracted ALE teaching inside AESD's MSOC cost - see build-program-spending.
   const aleContracts =
     (spendingJson.districts as Record<string, { msocBig3AleContracts?: number }>)[d.code]
@@ -982,6 +990,17 @@ function DistrictDetail({
   */
   const [hideCharters, setHideCharters] = useState(true);
   const [hideSmall, setHideSmall] = useState(true);
+  /*
+    Charter schools, identified by their authorizer standing in for an ESD.
+    Their tiny enrollments put them at the extremes of any per-student chart,
+    so the scatter offers to set them aside - identified by data, not by a
+    hand-kept list that would silently miss the next charter to open, and from
+    the year on screen, since charters open and close between years.
+  */
+  const charterCodes = useMemo(
+    () => new Set(data.districts.filter(isCharter).map((x) => x.code)),
+    [data]
+  );
   const needPoints = useMemo<NeedPoint[]>(
     () =>
       data.districts
@@ -989,7 +1008,7 @@ function DistrictDetail({
         .filter(
           (x) =>
             x.code === d.code ||
-            ((!hideCharters || !CHARTER_CODES.has(x.code)) &&
+            ((!hideCharters || !charterCodes.has(x.code)) &&
               (!hideSmall || x.fundingEnrollment >= 400))
         )
         .map((x) => ({
@@ -1003,7 +1022,7 @@ function DistrictDetail({
           sped: x.demo.sped / x.enrollment,
           enrollment: x.enrollment,
         })),
-    [data, hideCharters, hideSmall, d.code]
+    [data, charterCodes, hideCharters, hideSmall, d.code]
   );
 
   return (
@@ -1138,7 +1157,7 @@ function DistrictDetail({
                 onChange={(e) => setHideCharters(e.target.checked)}
                 className="h-4 w-4 accent-accent"
               />
-              Exclude charter schools ({CHARTER_CODES.size})
+              Exclude charter schools ({charterCodes.size})
             </label>
             <label
               className="flex min-h-[44px] cursor-pointer items-center gap-2 text-xs text-ink-secondary"
@@ -1226,7 +1245,12 @@ function DistrictDetail({
         their district drew down its reserves had nowhere to go: the diagnosis,
         the downloadable brief and their legislators all live on Take Action,
         and nothing here said so.
+
+        The brief is built for the entities in ANALYSIS_YEAR. A school that
+        first reports in a later year has none yet, and Take Action would open
+        on a different district.
       */}
+      {yearData(ANALYSIS_YEAR).districts.some((x) => x.code === d.code) && (
       <Link
         href={`/take-action?d=${d.code}`}
         className="card mt-8 flex items-center justify-between gap-4 p-5 no-underline hover:border-accent"
@@ -1244,6 +1268,7 @@ function DistrictDetail({
           →
         </span>
       </Link>
+      )}
     </div>
   );
 }

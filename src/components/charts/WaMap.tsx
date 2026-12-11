@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { yearData } from '@/lib/data';
+import { balanceYear, yearData } from '@/lib/data';
 import { LATEST } from '@/lib/years';
 import regionalizationJson from '@/data/regionalization.json';
 import DistrictCombobox from '@/components/DistrictCombobox';
@@ -298,9 +298,20 @@ export default function WaMap({
   const atHome =
     !view || !homeView || Math.abs(view.w - homeView.w) < homeView.w * 0.01;
 
+  /*
+    Year-end fund balances are published later than revenue, so the newest
+    year can have none. Coloring by them would gray the whole state - on the
+    default view - so the reserve view shows the most recent year that has
+    them, and every label for it names that year.
+  */
+  const reserveYear = useMemo(() => balanceYear(year), [year]);
   const { fills, info } = useMemo(() => {
     const yd = yearData(year);
     const byCode = new Map(yd.districts.map((d) => [d.code, d]));
+    const reserveByCode =
+      reserveYear === year
+        ? null
+        : new Map(yearData(reserveYear).districts.map((d) => [d.code, d.reserveRatio]));
     const sorted = [...yd.districts].sort((a, b) => a.perPupil - b.perPupil);
     const rank = new Map(sorted.map((d, i) => [d.code, i / Math.max(1, sorted.length - 1)]));
     const fills = new Map<string, string>();
@@ -324,13 +335,13 @@ export default function WaMap({
           fills.set(d.code, NO_DATA);
           continue;
         }
+        const reserveRatio = reserveByCode
+          ? reserveByCode.get(d.code) ?? null
+          : data.reserveRatio;
         if (metric === 'reserveRatio') {
           // Absolute scale - zero and the 60-day benchmark carry real meaning, so
           // don't rank-normalize the way per-student funding does.
-          fills.set(
-            d.code,
-            data.reserveRatio == null ? NO_DATA : reserveColor(data.reserveRatio)
-          );
+          fills.set(d.code, reserveRatio == null ? NO_DATA : reserveColor(reserveRatio));
         } else if (metric === 'regionalization') {
           const factor = REGION_FACTORS.get(d.code);
           fills.set(d.code, factor == null ? NO_DATA : regionColor(factor));
@@ -343,13 +354,13 @@ export default function WaMap({
           perPupil: data.perPupil,
           perPupilRank: rank.get(d.code) ?? 0,
           enrollment: data.enrollment,
-          reserveRatio: data.reserveRatio,
+          reserveRatio,
           regionalization: REGION_FACTORS.get(d.code) ?? null,
         });
       }
     }
     return { fills, info };
-  }, [map, year, metric]);
+  }, [map, year, reserveYear, metric]);
 
   const selectedShape = useMemo(
     () => (selected ? map?.districts.find((d) => d.code === selected) ?? null : null),
@@ -643,7 +654,7 @@ export default function WaMap({
               ? `funding per student in ${year}`
               : metric === 'regionalization'
                 ? `salary regionalization factor for ${REGION_YEAR}`
-                : `reserve ratio in ${year}`
+                : `reserve ratio in ${reserveYear}`
           }.${
             selectedName ? ` ${selectedName} is outlined.` : ''
           } Click a district to open its profile below the map.`}
@@ -875,6 +886,7 @@ export default function WaMap({
                       }
                     >
                       {d.reserveRatio.toFixed(1)}% reserve
+                      {reserveYear !== year && ` (${reserveYear})`}
                     </span>
                   )}
                 </span>
@@ -1039,10 +1051,13 @@ export default function WaMap({
               <span className="text-[13px] text-ink-muted">
                 {selectedName ? (
                   <>
-                    <span data-no-translate>{selectedName}</span>, {year}
+                    <span data-no-translate>{selectedName}</span>, {reserveYear}
                   </>
                 ) : (
-                  year
+                  reserveYear
+                )}
+                {reserveYear !== year && (
+                  <span> · latest year with published fund balances</span>
                 )}
               </span>
             </span>

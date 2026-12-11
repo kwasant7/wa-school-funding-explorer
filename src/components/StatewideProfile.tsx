@@ -15,6 +15,7 @@ import {
   costGapTotals,
   safetyNetTotals,
 } from '@/lib/cost-gaps';
+import { balanceYear } from '@/lib/data';
 import { fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtSignedMoney, pct } from '@/lib/format';
 import { reserveDays } from '@/lib/reserves';
 import { STATEWIDE_NAME } from '@/lib/selected-district';
@@ -52,8 +53,15 @@ export default function StatewideProfile({ year }: { year: string }) {
   const safetyNet = useMemo(() => safetyNetTotals(), []);
 
   const deficit = s.surplus < 0;
+  /*
+    Year-end fund balances are published later than revenue and spending, so
+    the newest year can have none. The savings tiles then show the most recent
+    year that has them, under a line that says so, and the long-run sentence
+    ends on the last year with balances instead of on a zero.
+  */
+  const b = useMemo(() => statewideYear(balanceYear(year)), [year]);
   const first = years[0];
-  const last = years[years.length - 1];
+  const last = [...years].reverse().find((y) => y.reserveRatio != null) ?? first;
   const shortIn = (above: number, compared: number) =>
     `Cost more than its funding in ${above} of the ${compared}`;
 
@@ -99,34 +107,40 @@ export default function StatewideProfile({ year }: { year: string }) {
           </div>
         </div>
 
+        {b.year !== s.year && (
+          <p className="mt-3 text-sm text-ink-secondary">
+            Year-end fund balances for {s.year} are not published yet. The most
+            recent on record are from the end of {b.year}.
+          </p>
+        )}
         <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="rounded-lg border border-line p-4">
             <div className="text-sm text-ink-secondary">Fund balances (savings on hand)</div>
-            <div className="text-2xl font-bold">{fmtBig(s.fundBalance)}</div>
-            {s.fundBalanceChange != null && (
+            <div className="text-2xl font-bold">{fmtBig(b.fundBalance)}</div>
+            {b.fundBalanceChange != null && (
               <div
                 className={`text-xs font-medium mt-0.5 ${
-                  s.fundBalanceChange < 0 ? 'text-critical' : 'text-good'
+                  b.fundBalanceChange < 0 ? 'text-critical' : 'text-good'
                 }`}
               >
-                {fmtSignedMoney(s.fundBalanceChange)} from last year
+                {fmtSignedMoney(b.fundBalanceChange)} from last year
               </div>
             )}
             <div className="text-xs text-ink-muted mt-1">
               Year-end savings, all districts added together
             </div>
           </div>
-          {s.reserveRatio != null && (
+          {b.reserveRatio != null && (
             <div className="rounded-lg border border-line p-4">
               <div className="text-sm text-ink-secondary">Reserve ratio</div>
               <div className="text-2xl font-bold">
-                {s.reserveRatio.toFixed(1)}%
+                {b.reserveRatio.toFixed(1)}%
                 <span className="text-sm font-medium text-ink-secondary">
-                  {' '}about {reserveDays(s.reserveRatio)} days
+                  {' '}about {reserveDays(b.reserveRatio)} days
                 </span>
               </div>
               <div className="text-xs mt-0.5 font-medium text-ink-secondary">
-                {s.belowBenchmark} of the {s.withReserveRatio} with a balance on
+                {b.belowBenchmark} of the {b.withReserveRatio} with a balance on
                 record are below the State Auditor&apos;s 60-day benchmark
               </div>
               <div className="text-xs text-ink-muted mt-1">

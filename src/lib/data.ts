@@ -87,7 +87,7 @@ const byYear = historyJson.byYear as unknown as Record<string, YearData>;
   data can keep importing from one place, while callers that need only the list
   can import lib/years directly and avoid pulling history.json into their chunk.
 */
-export { YEARS, LATEST } from '@/lib/years';
+export { YEARS, LATEST, ANALYSIS_YEAR } from '@/lib/years';
 import { LATEST as LATEST_YEAR, YEARS as YEAR_LABELS } from '@/lib/years';
 
 export function yearData(year: string): YearData {
@@ -110,6 +110,20 @@ import { isSchoolDistrict } from '@/lib/entity';
  */
 export function districtCount(year: string): number {
   return yearData(year).districts.filter(isSchoolDistrict).length;
+}
+
+/**
+ * The newest year, no later than `year`, in which any entity has a year-end
+ * fund balance on record. OSPI posts F-196 revenue and spending months before
+ * fiscal.wa.gov posts the balances, so the newest year can have none at all;
+ * a reserve figure shown for it comes from this year instead, and says so.
+ */
+export function balanceYear(year: string): string {
+  for (let i = YEAR_LABELS.indexOf(year); i >= 0; i -= 1) {
+    const label = YEAR_LABELS[i];
+    if (byYear[label]?.districts.some((d) => d.fundBalance != null)) return label;
+  }
+  return year;
 }
 
 export function districtSeries<T>(

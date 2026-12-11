@@ -1,7 +1,8 @@
-import { districtSeries, yearData, LATEST, YEARS } from '@/lib/data';
+import { districtSeries, yearData, ANALYSIS_YEAR, LATEST, YEARS, type District } from '@/lib/data';
 import { aleContractsMaterial, metricsFor, percentileOf, type Metrics } from '@/lib/diagnosis';
 import { fmtMoney, fmtMoneyFull, fmtInt } from '@/lib/format';
 import { groupCount, groupShare, withheldByOspi } from '@/lib/privacy';
+import { fundBalanceChange } from '@/lib/reserves';
 import { big3For, big3Gap } from '@/lib/big3';
 import {
   COST_GAPS_YEAR,
@@ -12,7 +13,6 @@ import {
   type CostGapPair,
   type SafetyNetRecord,
 } from '@/lib/cost-gaps';
-import districtsJson from '@/data/districts.json';
 
 /**
  * Everything a static district page renders, assembled once per district at
@@ -29,14 +29,24 @@ import districtsJson from '@/data/districts.json';
  * the optional datasets, the corresponding section is omitted rather than
  * filled with a zero, which would read as "this district spends nothing on
  * transportation" instead of "we don't have that figure".
+ *
+ * The page spans two vintages. Revenue, spending, students and demographics
+ * are the newest year in history.json (LATEST). The Big 3 gaps, levies and
+ * everything else joined from districts.json are ANALYSIS_YEAR, which trails
+ * it until the state's final allocation figures and AESD's actuals for the
+ * newest year are out. Each carries its own year label on the profile.
  */
 
-const STATEWIDE = districtsJson.statewide;
-
-/** Sorted per-pupil revenue across all districts, for the percentile rank. */
-const PER_PUPIL_SORTED = [...districtsJson.districts]
-  .map((d) => d.perPupil)
-  .sort((a, b) => a - b);
+/** Sorted per-pupil revenue across all districts in a year, for the percentile rank. */
+const perPupilSorted = new Map<string, number[]>();
+function perPupilSortedFor(year: string): number[] {
+  let sorted = perPupilSorted.get(year);
+  if (!sorted) {
+    sorted = yearData(year).districts.map((d) => d.perPupil).sort((a, b) => a - b);
+    perPupilSorted.set(year, sorted);
+  }
+  return sorted;
+}
 
 export type GapRow = {
   key: 'sped' | 'msoc' | 'transportation';
@@ -110,7 +120,14 @@ export type DistrictProfile = {
   name: string;
   county: string;
   esd: string;
+  /**
+   * The year of the headline figures - revenue, spending, students and
+   * demographics. LATEST, or ANALYSIS_YEAR for an entity with no newer row
+   * (one that closed, or whose enrollment OSPI now withholds).
+   */
   schoolYear: string;
+  /** The year of the Big 3 gaps and the other figures joined from districts.json. */
+  analysisYear: string;
   metrics: Metrics;
   fundingFte: number;
   headcount: number;
@@ -121,8 +138,19 @@ export type DistrictProfile = {
   statewideMedianPerPupil: number;
   expenditures: number;
   surplus: number;
+  /**
+   * The year `fundBalance` and `reserveRatio` describe. It trails schoolYear
+   * while the newest year's ending balances are unpublished.
+   */
+  balanceYear: string;
   fundBalance: number | null;
   reserveRatio: number | null;
+  /** How the balance moved during balanceYear; null with no prior balance. */
+  fundBalanceChange: number | null;
+  /** Revenue minus spending, and spending, in balanceYear. */
+  balanceYearSurplus: number;
+  balanceYearExpenditures: number;
+  /** % change in funded enrollment from the first year on the site to schoolYear. */
   enrollmentChange: number | null;
   gaps: GapRow[];
   /** Sum of the positive gaps: locally covered dollars above the formula. */
@@ -140,11 +168,12 @@ export type DistrictProfile = {
   firstYearWithData: string | null;
 };
 
-function demographics(m: Metrics): DemographicRow[] {
-  const d = m.record.demo;
-  const head = m.headcount || 1;
-  const swHead = STATEWIDE.enrollment || 1;
-  const sw = districtsJson.districts.reduce(
+function demographics(record: District, year: string, m: Metrics): DemographicRow[] {
+  const d = record.demo;
+  const head = record.enrollment || 1;
+  const state = yearData(year);
+  const swHead = state.statewide.enrollment || 1;
+  const sw = state.districts.reduce(
     (acc, x) => {
       acc.lowIncome += x.demo.lowIncome;
       acc.ell += x.demo.ell;
@@ -295,33 +324,52 @@ export function districtProfile(code: string): DistrictProfile | null {
   const m = metricsFor(code);
   if (!m) return null;
 
+  const find = (year: string) => yearData(year).districts.find((d) => d.code === code);
+  // The same row districts.json holds, typed as the history's District.
+  const analysis = find(ANALYSIS_YEAR);
+  if (!analysis) return null;
+  const latest = find(LATEST);
+  const head = latest ?? analysis;
+  const schoolYear = latest ? LATEST : ANALYSIS_YEAR;
+  // Year-end balances are published later than revenue: fall back a year
+  // rather than print "Not reported" over a balance that is on record.
+  const balance = head.fundBalance != null ? head : analysis;
+  const balanceYear = balance === head ? schoolYear : ANALYSIS_YEAR;
+
   const rows = trend(code);
   const withData = rows.filter((r) => r.total != null);
   const gapRows = gaps(m);
+  const baseFte = rows[0]?.enrollment ?? 0;
 
   return {
     code: m.code,
     name: m.name,
     county: m.record.county,
     esd: m.record.esd,
-    schoolYear: LATEST,
+    schoolYear,
+    analysisYear: ANALYSIS_YEAR,
     metrics: m,
-    fundingFte: m.fte,
-    headcount: m.headcount,
-    revenue: m.record.rev,
-    perPupil: m.perPupil,
-    perPupilPercentile: percentileOf(PER_PUPIL_SORTED, m.perPupil),
-    statewideMedianPerPupil: STATEWIDE.medianPerPupil,
-    expenditures: m.record.exp,
-    surplus: m.surplus,
-    fundBalance: m.record.fundBalance,
-    reserveRatio: m.reserveRatio,
-    enrollmentChange: m.enrollmentChange,
+    fundingFte: head.fundingEnrollment,
+    headcount: head.enrollment,
+    revenue: head.rev,
+    perPupil: head.perPupil,
+    perPupilPercentile: percentileOf(perPupilSortedFor(schoolYear), head.perPupil),
+    statewideMedianPerPupil: yearData(schoolYear).statewide.medianPerPupil,
+    expenditures: head.exp,
+    surplus: head.surplus,
+    balanceYear,
+    fundBalance: balance.fundBalance,
+    reserveRatio: balance.reserveRatio,
+    fundBalanceChange: fundBalanceChange(balance),
+    balanceYearSurplus: balance.surplus,
+    balanceYearExpenditures: balance.exp,
+    enrollmentChange:
+      baseFte > 0 ? (100 * (head.fundingEnrollment - baseFte)) / baseFte : null,
     gaps: gapRows,
     coveredLocally: gapRows.reduce((sum, g) => sum + Math.max(0, g.gap), 0),
     msocAhead: Math.max(0, -(gapRows.find((g) => g.key === 'msoc')?.gap ?? 0)),
     beyondBig3: beyondBig3(m),
-    demographics: demographics(m),
+    demographics: demographics(head, schoolYear, m),
     levy: m.levy,
     capBlocked: m.capBlocked,
     leaShare: m.leaShare,
@@ -344,8 +392,15 @@ export function districtMetaDescription(p: DistrictProfile): string {
     `${fmtMoneyFull(p.perPupil)} per student for ${fmtInt(Math.round(p.fundingFte))} funded students`,
   ];
   if (p.coveredLocally > 0) {
+    // The gaps are a year behind the revenue while analysisYear trails, so
+    // they name their year - in the room "program" took, to stay under the
+    // length search engines show.
+    const shortfalls =
+      p.analysisYear === p.schoolYear
+        ? 'Big 3 program shortfalls'
+        : `${p.analysisYear} Big 3 shortfalls`;
     parts.push(
-      `with ${fmtMoney(p.coveredLocally)} of Big 3 program shortfalls covered from other general-fund money` +
+      `with ${fmtMoney(p.coveredLocally)} of ${shortfalls} covered from other general-fund money` +
         (aleContractsMaterial(p.metrics)
           ? ` (incl. ${fmtMoney(p.metrics.spend?.msocBig3AleContracts ?? 0)} of online teaching contracts)`
           : '')

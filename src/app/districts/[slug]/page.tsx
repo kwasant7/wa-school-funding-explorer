@@ -6,6 +6,7 @@ import { isSchoolDistrict } from '@/lib/entity';
 import StatTile from '@/components/StatTile';
 import { DISTRICT_REFS, districtBySlug, districtPath } from '@/lib/district-slug';
 import { districtProfile, districtMetaDescription } from '@/lib/district-profile';
+import { LATEST } from '@/lib/years';
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -22,7 +23,6 @@ import {
   RESERVE_THIN_PCT,
   RESERVE_MARGINAL_NEGATIVE_PCT,
   balanceGapIsMaterial,
-  fundBalanceChange,
   reserveDays,
 } from '@/lib/reserves';
 
@@ -188,9 +188,17 @@ export default function DistrictPage({ params }: Params) {
           label="Reserves"
           value={p.reserveRatio != null ? `${p.reserveRatio}%` : 'Not reported'}
           note={
-            p.reserveRatio != null
-              ? 'Fund balance as a share of annual spending'
-              : 'No fund-balance figure published'
+            p.reserveRatio == null ? (
+              'No fund-balance figure published'
+            ) : p.balanceYear === p.schoolYear ? (
+              'Fund balance as a share of annual spending'
+            ) : (
+              // The newest year's ending balances are not out yet.
+              <>
+                Fund balance as a share of annual spending
+                <span> · end of {p.balanceYear}</span>
+              </>
+            )
           }
         />
       </div>
@@ -279,11 +287,20 @@ export default function DistrictPage({ params }: Params) {
               </>
             )}
           </p>
+          {/*
+            The table's caption is for screen readers only, and the sentence
+            under it that names the year appears only where there is a
+            shortfall - so the year is also said here, in sight, for a section
+            that can trail the rest of the page by a year.
+          */}
+          <p className="mt-2 text-sm text-ink-muted">
+            Figures in this section are for {p.analysisYear}.
+          </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
               <caption className="sr-only">
                 {p.name} Big 3 program cost compared with the funding it
-                receives, {p.schoolYear}
+                receives, {p.analysisYear}
               </caption>
               <thead>
                 <tr className="border-b border-line text-left">
@@ -322,7 +339,7 @@ export default function DistrictPage({ params }: Params) {
               Where funding fell short, {p.name} covered about{' '}
               <strong>{fmtMoney(p.coveredLocally)}</strong> from its own general
               money beyond what the programs&apos; dedicated funding paid for in{' '}
-              {p.schoolYear}.
+              {p.analysisYear}.
               {p.msocAhead > 0 && (
                 <>
                   {' '}
@@ -354,7 +371,7 @@ export default function DistrictPage({ params }: Params) {
           )}
           {p.gaps.some((g) => g.key === 'sped' && g.gap > 0) && (
             <p className="mt-3 text-sm text-ink-muted">
-              The special education figures are {p.schoolYear}, before E2SSB 5263
+              The special education figures are {p.analysisYear}, before E2SSB 5263
               took effect September 1, 2025, raising the special-education
               multiplier and removing the enrollment cap. These actuals predate
               that change and do not measure the gap under the current formula.
@@ -720,14 +737,25 @@ export default function DistrictPage({ params }: Params) {
             note={
               p.reserveRatio == null
                 ? undefined
-                : p.reserveRatio < 0
-                  ? `${p.reserveRatio}% of spending`
-                  : `${p.reserveRatio}% of spending, about ${reserveDays(p.reserveRatio)} days`
+                : `${p.balanceYear === p.schoolYear ? '' : `End of ${p.balanceYear} · `}${
+                    p.reserveRatio < 0
+                      ? `${p.reserveRatio}% of spending`
+                      : `${p.reserveRatio}% of spending, about ${reserveDays(p.reserveRatio)} days`
+                  }`
             }
           />
         </div>
+        {p.fundBalance != null && p.balanceYear !== p.schoolYear && (
+          <p className="mt-4 text-ink-secondary">
+            Year-end fund balances for {p.schoolYear} are not published yet.
+            The most recent on record are from the end of {p.balanceYear}.
+          </p>
+        )}
         {(() => {
-          const change = fundBalanceChange(p.metrics.record);
+          // Sets a year's balance movement against the same year's result, so
+          // it is printed only when the tiles above show that year.
+          if (p.balanceYear !== p.schoolYear) return null;
+          const change = p.fundBalanceChange;
           if (!balanceGapIsMaterial(p.surplus, change, p.expenditures) || change == null) return null;
           return (
             <p className="mt-4 text-ink-secondary">
@@ -746,12 +774,12 @@ export default function DistrictPage({ params }: Params) {
               {p.reserveRatio < 0 ? (
                 p.reserveRatio > RESERVE_MARGINAL_NEGATIVE_PCT ? (
                   <>
-                    The district&apos;s general-fund balance ended {p.schoolYear}{' '}
+                    The district&apos;s general-fund balance ended {p.balanceYear}{' '}
                     just below zero ({p.reserveRatio}% of spending): its savings
                     were used up, leaving a small shortfall to carry into the
                     next year
-                    {p.surplus < 0
-                      ? `, after a ${fmtMoney(Math.abs(p.surplus))} deficit for the year`
+                    {p.balanceYearSurplus < 0
+                      ? `, after a ${fmtMoney(Math.abs(p.balanceYearSurplus))} deficit for the year`
                       : ''}
                     .
                   </>
@@ -866,8 +894,12 @@ export default function DistrictPage({ params }: Params) {
         </div>
         <p className="mt-6 text-sm text-ink-muted">
           Unless a section names another source or year, figures are OSPI
-          actuals for {p.schoolYear}, the most recent school
-          year with published F-196 revenue. Browse{' '}
+          actuals for {p.schoolYear}
+          {/* A closed school, or a district with no published headcount in
+              the newest year, stops a year earlier than the rest. */}
+          {p.schoolYear === LATEST
+            ? ', the most recent school year with published F-196 revenue. Browse'
+            : ', the latest school year this site has for it. Browse'}{' '}
           <Link href="/districts" className="text-accent hover:underline">
             all {DISTRICT_REFS.length} Washington districts and charters
           </Link>

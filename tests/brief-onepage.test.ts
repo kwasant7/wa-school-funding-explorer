@@ -67,6 +67,10 @@ describe('one-page tiles and charts', () => {
     assert.equal(tacoma.median.length, 6);
     assert.deepEqual(tacoma.years, ['19-20', '20-21', '21-22', '22-23', '23-24', '24-25']);
     assert.equal(tacoma.values[5], 20578);
+    // The brief describes one year, so its charts stop there even when the
+    // trend files run a year past it.
+    assert.equal(page(TACOMA).year, '2024-25');
+    assert.equal(page(TACOMA).reserveTrend.years.at(-1), '24-25');
     // A school that opened in 2021 has no earlier years to draw.
     assert.deepEqual(page(NO_BIG3).trend.values.slice(0, 2), [null, null]);
   });

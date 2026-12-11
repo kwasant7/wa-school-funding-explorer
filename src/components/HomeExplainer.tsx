@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { District, LATEST, districtCount, yearData } from '@/lib/data';
+import { ANALYSIS_YEAR, District, LATEST, districtCount, yearData } from '@/lib/data';
 import StatTile from '@/components/StatTile';
+import { districtCountNote } from '@/components/districtCountNote';
 import SourceShareBar from '@/components/charts/SourceShareBar';
 import CountUp from '@/components/interactive/CountUp';
 import DistrictQuickFind from '@/components/interactive/DistrictQuickFind';
@@ -17,6 +18,16 @@ import {
   initialDistrictCode,
   writeSelectedDistrict,
 } from '@/lib/selected-district';
+
+/** Names the year the formula walkthrough uses when it is not the year on screen. */
+function ModelYearNote({ year }: { year: string }) {
+  return (
+    <p className="mt-2 text-sm text-ink-muted">
+      The formula sections below use {year}, the latest year with the
+      state&apos;s final allocation figures.
+    </p>
+  );
+}
 
 export default function HomeExplainer() {
   const [year, setYear] = useState(LATEST);
@@ -47,6 +58,20 @@ export default function HomeExplainer() {
     setRestored(true);
   }, []);
   const s = yearData(year).statewide;
+
+  /*
+    The model walkthrough runs on the state's final allocation figures, which
+    trail the newest year (ANALYSIS_YEAR in lib/years). On the newest year its
+    two sections use the district's record for the allocation year instead - a
+    complete walkthrough under its own year label, rather than one with the
+    allocation left out. A school with no record that year keeps the year on
+    screen.
+  */
+  const modelRecord =
+    selectedDistrict && year === LATEST && ANALYSIS_YEAR !== LATEST
+      ? yearData(ANALYSIS_YEAR).districts.find((d) => d.code === selectedDistrict.code) ?? null
+      : null;
+  const modelYear = modelRecord ? ANALYSIS_YEAR : year;
 
   /*
     Publish this page's state to the assistant. Selection here is a District
@@ -107,7 +132,7 @@ export default function HomeExplainer() {
           <StatTile
             label="School districts"
             value={<CountUp value={districtCount(year)} kind="plain" />}
-            note="Of Washington's 295 — two tiny districts report no enrollment"
+            note={districtCountNote(year)}
           />
           <StatTile
             label="Average per student"
@@ -162,6 +187,7 @@ export default function HomeExplainer() {
           </Link>{' '}
           for further information.
         </p>
+        {modelYear !== year && <ModelYearNote year={modelYear} />}
         <div className="mt-5 grid gap-5">
           <div>
             <h3 className="text-lg font-bold">How the model actually works</h3>
@@ -246,7 +272,7 @@ export default function HomeExplainer() {
               be spent on that program.
             </p>
           </div>
-          <SchoolBuilder district={selectedDistrict} year={year} />
+          <SchoolBuilder district={modelRecord ?? selectedDistrict} year={modelYear} />
           <ClassSizeViz />
         </div>
       </section>
@@ -261,7 +287,8 @@ export default function HomeExplainer() {
           state allocation - not the district&apos;s whole budget, which also
           includes local levy and federal money.
         </p>
-        <FundingJourney district={selectedDistrict} year={year} />
+        {modelYear !== year && <ModelYearNote year={modelYear} />}
+        <FundingJourney district={modelRecord ?? selectedDistrict} year={modelYear} />
       </section>
 
 

@@ -9,7 +9,7 @@ import {
 import { pageMetadata } from '@/lib/site-metadata';
 import { programGap, rankedByGap, STATEWIDE } from '@/lib/topic-stats';
 import { fmtInt, fmtMoney, fmtMoneyFull } from '@/lib/format';
-import { LATEST } from '@/lib/years';
+import { ANALYSIS_YEAR } from '@/lib/years';
 import districtsJson from '@/data/districts.json';
 import {
   COST_GAPS_SAFETY_NET_URL,
@@ -50,7 +50,7 @@ export default function SpecialEducationFundingPage() {
       lede={
         <>
           Washington funds special education as a multiplier on top of basic
-          education, under RCW 28A.150.390. In {LATEST} every source that pays
+          education, under RCW 28A.150.390. In {ANALYSIS_YEAR} every source that pays
           for it - the state, federal IDEA grants, Medicaid, and payments from
           other districts - brought{' '}
           <strong className="text-ink">{fmtMoney(gap.allocated)}</strong>, while
@@ -110,7 +110,7 @@ export default function SpecialEducationFundingPage() {
         <p>
           Washington districts served{' '}
           <strong className="text-ink">{fmtInt(spedStudents)}</strong> students
-          with disabilities in {LATEST}, about{' '}
+          with disabilities in {ANALYSIS_YEAR}, about{' '}
           {((100 * spedStudents) / STATEWIDE.enrollment).toFixed(1)}% of total
           enrollment.
         </p>
@@ -279,7 +279,7 @@ export default function SpecialEducationFundingPage() {
         </p>
         <p className="text-sm text-ink-muted">
           Sources: AESD&apos;s Big 3 dashboard, from OSPI apportionment and F-196
-          actuals, {LATEST}. Full detail on{' '}
+          actuals, {ANALYSIS_YEAR}. Full detail on{' '}
           <Link href="/sources" className="text-accent hover:underline">
             Sources &amp; Methodology
           </Link>

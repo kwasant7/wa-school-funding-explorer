@@ -143,6 +143,15 @@ function joinList(items: string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
+/*
+  The brief describes DIAGNOSIS_YEAR. The two trend files follow history.json,
+  which can run a year past it, so the charts stop where the tiles do - a
+  trend line ending on a newer year than "Revenue per student" beside it would
+  put two different figures for the same thing on one page.
+*/
+const TREND_YEARS = trendJson.years.indexOf(DIAGNOSIS_YEAR) + 1;
+const RESERVE_TREND_YEARS = reserveTrendJson.years.indexOf(DIAGNOSIS_YEAR) + 1;
+
 function shortYear(year: string): string {
   // "2019-20" -> "19-20"
   return year.replace(/^\d{2}(\d{2}-)/, '$1');
@@ -250,7 +259,7 @@ export function onePageFor(code: string): OnePage | null {
   const fundedStudents = Math.round(metrics.fte);
 
   // --- Tiles: the District Explorer's headline numbers -------------------
-  const medianNow = trendJson.median[trendJson.median.length - 1];
+  const medianNow = trendJson.median[TREND_YEARS - 1];
   const surplus = record.surplus;
   // The ending fund balance gets its own tile beside the annual result, so a
   // deficit and a positive balance can be read at once instead of collapsing
@@ -324,9 +333,10 @@ export function onePageFor(code: string): OnePage | null {
   }));
 
   // --- Trend ---------------------------------------------------------------
-  const series =
+  const series = (
     (trendJson.districts as Record<string, (number | null)[]>)[code] ??
-    trendJson.years.map(() => null);
+    trendJson.years.map(() => null)
+  ).slice(0, TREND_YEARS);
 
   // --- Big 3 ---------------------------------------------------------------
   let big3: OnePage['big3'] = null;
@@ -408,15 +418,16 @@ export function onePageFor(code: string): OnePage | null {
     tiles,
     revenue: { total: rev.total, parts },
     trend: {
-      years: trendJson.years.map(shortYear),
+      years: trendJson.years.slice(0, TREND_YEARS).map(shortYear),
       values: series,
-      median: trendJson.median,
+      median: trendJson.median.slice(0, TREND_YEARS),
     },
     reserveTrend: {
-      years: reserveTrendJson.years.map(shortYear),
-      ratios:
+      years: reserveTrendJson.years.slice(0, RESERVE_TREND_YEARS).map(shortYear),
+      ratios: (
         (reserveTrendJson.districts as Record<string, (number | null)[]>)[code] ??
-        reserveTrendJson.years.map(() => null),
+        reserveTrendJson.years.map(() => null)
+      ).slice(0, RESERVE_TREND_YEARS),
     },
     perPupilScale: {
       value: Math.round(record.perPupil),

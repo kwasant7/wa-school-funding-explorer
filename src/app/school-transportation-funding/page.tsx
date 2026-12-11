@@ -9,7 +9,7 @@ import {
 import { pageMetadata } from '@/lib/site-metadata';
 import { programGap, rankedByGap, STATEWIDE } from '@/lib/topic-stats';
 import { fmtMoney, fmtMoneyFull } from '@/lib/format';
-import { LATEST } from '@/lib/years';
+import { ANALYSIS_YEAR } from '@/lib/years';
 
 const TITLE = 'School Transportation Funding in Washington | K12Funding.org';
 const H1 = 'Student transportation funding';
@@ -109,7 +109,7 @@ export default function TransportationFundingPage() {
           <strong className="text-ink">
             {fmtMoneyFull(gap.spent / STATEWIDE.enrollment)}
           </strong>{' '}
-          of transportation cost per enrolled student in {LATEST}, against{' '}
+          of transportation cost per enrolled student in {ANALYSIS_YEAR}, against{' '}
           {fmtMoney(gap.allocated)} of funding - the state allocation plus
           payments from other districts and agencies.
         </p>

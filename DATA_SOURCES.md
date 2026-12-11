@@ -6,6 +6,36 @@ document lists the exact sources so anything can be cross-verified. The full
 pipeline is [`scripts/fetch-data.mjs`](scripts/fetch-data.mjs); run
 `npm run fetch-data` to rebuild the bundled JSON from the originals.
 
+### Which school year each part of the site is on
+
+The site carries two "current" years, both written to `src/data/years.json`
+by `fetch-data.mjs`:
+
+- **`latest` = 2025-26** - revenue, spending, enrollment, funding FTE and
+  student groups (`history.json`). The header, the home page's top figures,
+  the District Explorer, the statewide profile, the map and the top of each
+  district page use it.
+- **`analysisYear` = 2024-25** (`ANALYSIS_YEAR` in `fetch-data.mjs` and
+  `src/lib/years.ts`) - everything joined by district code to a 2024-25 file:
+  `districts.json`, `allocation.json`, `spending.json`, `big3.json`,
+  `cost-gaps.json`, `levy.json` and `lap-inputs.json`. That is the Big 3, the
+  state allocation and prototypical-model sections, the district briefs and
+  one-page PDF, the Policy Simulator and the topic pages. Each names its year
+  where it differs from the page's.
+
+`analysisYear` stays on 2024-25 because, as of 2026-12-11, three sources have
+no 2025-26 yet:
+
+| Source | State on 2026-12-11 |
+|---|---|
+| OSPI apportionment "Final Extract" for 2025-26 | Not posted. `2526_Extract_Files.zip` holds the monthly extracts through August 2026 only (2024-25's final extract was posted in January 2026), and the monthly files lay out MSOC differently from the 2024-25 final extract that `build-state-allocation.py` reads. |
+| fiscal.wa.gov `WSFCurrent.xlsm` ending fund balances | Last modified 2026-02-19; ends with 2024-25. 2025-26 `fundBalance` and `reserveRatio` are `null`, and the site shows the end-of-2024-25 balance with its year. |
+| AESD Big 3 dashboard | Lists "2025-2026" rows, but they are not actuals: MSOC is 0 for every district and special education does not match the 2025-26 F-196 (Bellevue cost $87.5M there, $78.6M in the F-196). |
+
+Move `ANALYSIS_YEAR` only together with those files. OSPI also lists a 2025-26
+Safety Net Application Summary
+(`.../2026-11/snetapps-2627.pdf`); it has not been downloaded or read in.
+
 ## 1. Enrollment & student demographics
 
 **Source:** OSPI "Report Card Enrollment" datasets on the Washington open data
@@ -23,6 +53,7 @@ homeless, migrant, highly capable).
 | 2022-23 | `dij7-mbxg` | https://data.wa.gov/d/dij7-mbxg | https://data.wa.gov/resource/dij7-mbxg.json?organizationlevel=District&gradelevel=All%20Grades |
 | 2023-24 | `q4ba-s3jc` | https://data.wa.gov/d/q4ba-s3jc | https://data.wa.gov/resource/q4ba-s3jc.json?organizationlevel=District&gradelevel=All%20Grades |
 | 2024-25 | `2rwv-gs2e` | https://data.wa.gov/d/2rwv-gs2e | https://data.wa.gov/resource/2rwv-gs2e.json?organizationlevel=District&gradelevel=All%20Grades |
+| 2025-26 | `wvqy-yp3m` | https://data.wa.gov/d/wvqy-yp3m | https://data.wa.gov/resource/wvqy-yp3m.json?organizationlevel=District&gradelevel=All%20Grades |
 
 Fields used: `all_students`, `low_income`, `english_language_learners`,
 `students_with_disabilities`, `homeless`, `migrant`, `highly_capable`,
@@ -39,10 +70,19 @@ OSPI's final **annual-average funding FTE** from the P-223/P-223RS enrollment
 system. This handles part-time participation - including Running Start - at its
 reported FTE instead of counting every student as one.
 
-**Source:** OSPI's “Final Enrollment Summary - School Years 2001-02 through
-2024-25,” published on the SAFS Data Files page:
+**Source:** OSPI's “Final Enrollment Summary,” school years 2001-02 through
+2025-26, published on the SAFS Data Files page. OSPI replaces the file at the
+same address each year (the copy with 2025-26 was fetched 2026-12-11; its
+2019-20 through 2024-25 rows are identical to the previous copy):
 
 https://ospi.k12.wa.us/sites/default/files/2024-11/historical-enrollment-summary-2001-02.xlsx
+
+`fetch-data.mjs` finds each year's sheet by its name and each column group by
+its header, not by position, and stops if one is missing. The 2025-26 sheet
+heads the grade columns `K-12 FTE` without "- Includes ALE"; the figures still
+include ALE. Tacoma 2025-26 = 25,752.52 K-12 + 479.53 Running Start + 399.26
+Open Doors + 627.92 Transitional Kindergarten + 35.00 nonstandard =
+**27,294.23 ≈ 27,294**.
 
 For each district and year, funding enrollment equals the workbook's
 `K-12 FTE - Includes ALE` grade columns plus the separately reported Running
@@ -91,6 +131,7 @@ We use the "Actuals - General Fund Revenues" files:
 | 2022-23 | https://ospi.k12.wa.us/sites/default/files/2023-12/actualsgeneralfundrevenues-safs3dw_actualsgeneralfundrevenues.csv |
 | 2023-24 | https://ospi.k12.wa.us/sites/default/files/2024-12/actualsgeneralfundrevenues2023-24.csv |
 | 2024-25 | https://ospi.k12.wa.us/sites/default/files/2025-12/24-25-actuals-general-fund-revenues.csv |
+| 2025-26 | https://ospi.k12.wa.us/sites/default/files/2026-12/actualsgeneralfundrevenues2526.csv |
 
 Each row is one district × one revenue account code × amount. What the codes
 mean is defined in OSPI's F-196 item map and dictionary:
@@ -136,9 +177,24 @@ https://ospi.k12.wa.us/policy-funding/school-apportionment/school-publications/f
 Total general-fund **expenditures** = the sum of every amount in the "Actuals -
 General Fund Expenditures" files (fund 1), one file per year on the same SAFS
 page (e.g. 2024-25:
-`.../2025-12/24-25-actuals-general-fund-expenditures.csv`; the 2019-20 through
+`.../2025-12/24-25-actuals-general-fund-expenditures.csv`; 2025-26:
+`.../2026-12/actualsgeneralfundexpenditures2526.csv`; the 2019-20 through
 2021-22 combined file is mirrored in `scripts/raw` because OSPI rotates its
 exact URL).
+
+Two more 2025-26 files sit in `scripts/raw` and feed nothing yet, because the
+pages they belong to are still on 2024-25 (see "Which school year each part of
+the site is on"): the child expenditure file
+`.../2026-12/actualschildgeneralfundexpenditures2526.csv`
+(`gf-exp-detail-2526.csv`) and the monthly apportionment extracts
+`.../safs/2526_Extract_Files.zip`.
+
+**Rebuilding without every raw file.** When the 2019-20 through 2021-22
+expenditure file or `fund-balance.json` is not in `scripts/raw`,
+`fetch-data.mjs` keeps those years' spending and every fund balance from the
+committed `src/data/history.json` and says so in its output, instead of
+writing zeros. Adding 2025-26 this way left every 2019-20 through 2024-25
+figure in `history.json` unchanged.
 
 **Surplus / (deficit)** shown on each district profile = revenues − expenditures
 for the year, as those two files total them. It is not the change in fund
@@ -155,13 +211,21 @@ sheet). [`scripts/build-fund-balance.py`](scripts/build-fund-balance.py) reads
 it into `scripts/raw/fund-balance.json`, and `fetch-data.mjs` merges each
 year's balance and the prior year's into the district record. The reserve ratio
 is that balance ÷ the year's expenditures; the change in savings shown on a
-profile is this year's balance minus last year's.
+profile is this year's balance minus last year's. The workbook ends with
+2024-25: for 2025-26 the balance is `null`, and a page on 2025-26 shows the
+end-of-2024-25 balance, labelled with that year (`balanceYear` in
+`src/lib/data.ts`).
 
 **Join:** finances, Report Card headcount, and funding FTE are matched on the
 5-digit county-district code (`County District Code` ↔ `districtcode` ↔
 `CCDDD`, zero-padded).
 Each year, roughly 10–14 enrollment rows (mostly tribal-compact schools) have
-no F-196 match and are dropped for that year.
+no F-196 match and are dropped for that year. An entity also drops out of a
+year when the Report Card publishes no headcount for it: Benge School
+District (01122) filed a 2025-26 F-196 and has 8.2 funding FTE in the Final
+Enrollment Summary, but the 2025-26 Report Card lists it with 0 students in
+every column, so 2025-26 counts 292 school districts and Benge's newest year
+on the site is 2024-25.
 
 ### Levies & Local Effort Assistance (policy simulator)
 
@@ -348,12 +412,13 @@ year (school districts, charter schools and tribal compact schools):
 `tests/statewide.test.ts` checks that the sums close for every year and pins
 the 2024-25 Big 3 gaps to the complaint's figures.
 
-### Revenue per student, six years (one-page PDF)
+### Revenue per student by year (one-page PDF)
 
 `src/data/per-pupil-trend.json` holds each district's per-student revenue for
 every year on the site and the statewide median for each year, copied out of
 `history.json` by [`scripts/build-per-pupil-trend.py`](scripts/build-per-pupil-trend.py)
 so the PDF generator does not have to load the megabyte-sized history file.
+The PDF is a 2024-25 document and draws the six years through 2024-25.
 
 ## 3. District boundaries (the map)
 

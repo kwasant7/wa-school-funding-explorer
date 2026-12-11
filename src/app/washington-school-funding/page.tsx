@@ -8,7 +8,7 @@ import { STATEWIDE_CODE } from '@/lib/selected-district';
 import { largestDistricts } from '@/lib/district-profile';
 import { districtPath, DISTRICT_REFS } from '@/lib/district-slug';
 import { fmtInt, fmtMoney, fmtMoneyFull, pct } from '@/lib/format';
-import { LATEST } from '@/lib/years';
+import { ANALYSIS_YEAR } from '@/lib/years';
 
 const TITLE = 'How Washington Funds K-12 Schools | K12Funding.org';
 const H1 = 'How Washington funds K-12 schools';
@@ -53,7 +53,7 @@ export default function WashingtonSchoolFundingPage() {
           Washington&apos;s {DISTRICT_REFS.length} school districts and charter
           schools reported{' '}
           <strong className="text-ink">{fmtMoney(rev.total)}</strong> in
-          general-fund revenue in {LATEST}, for{' '}
+          general-fund revenue in {ANALYSIS_YEAR}, for{' '}
           <strong className="text-ink">
             {fmtInt(Math.round(STATEWIDE.fundingEnrollment))}
           </strong>{' '}
@@ -149,7 +149,7 @@ export default function WashingtonSchoolFundingPage() {
         <div className="not-prose overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">
-              Washington state K-12 allocation by component, {LATEST}
+              Washington state K-12 allocation by component, {ANALYSIS_YEAR}
             </caption>
             <thead>
               <tr className="border-b border-line text-left">

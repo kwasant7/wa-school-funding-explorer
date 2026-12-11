@@ -30,14 +30,16 @@ import { simulatorControl } from '@/lib/simulator-config';
 import { districtContext } from '@/lib/assistant/context';
 import { districtProfile } from '@/lib/district-profile';
 import { DISTRICT_REFS } from '@/lib/district-slug';
-import { LATEST } from '@/lib/years';
+import { yearData } from '@/lib/data';
+import { ANALYSIS_YEAR, LATEST } from '@/lib/years';
 import districtsJson from '@/data/districts.json';
 
 const TACOMA = '27010';
 
 describe('cost-gaps data', () => {
-  it('describes the latest school year on the site', () => {
-    assert.equal(COST_GAPS_YEAR, LATEST);
+  it('describes the year the site joins its cost comparisons on', () => {
+    assert.equal(COST_GAPS_YEAR, ANALYSIS_YEAR);
+    assert.equal(districtsJson.schoolYear, ANALYSIS_YEAR);
   });
 
   it('has a row for every entity on the site', () => {
@@ -144,11 +146,13 @@ describe('beyond the Big 3 on the district page', () => {
 
 describe('assistant district context', () => {
   it('serialises under the Worker’s 4,000-character cap for every district', () => {
-    for (const ref of DISTRICT_REFS) {
-      const context = districtContext(ref.code, LATEST);
-      assert.ok(context, `no context for ${ref.name}`);
+    // Every entity in the newest year, which is not the set with a static
+    // page: schools open and close between the two.
+    for (const d of yearData(LATEST).districts) {
+      const context = districtContext(d.code, LATEST);
+      assert.ok(context, `no context for ${d.name}`);
       const size = JSON.stringify(context).length;
-      assert.ok(size <= 4_000, `${ref.name} context is ${size} characters`);
+      assert.ok(size <= 4_000, `${d.name} context is ${size} characters`);
     }
   });
 

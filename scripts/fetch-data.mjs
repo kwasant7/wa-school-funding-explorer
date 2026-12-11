@@ -8,7 +8,7 @@
  *  - General Fund revenues: OSPI F-196 actuals CSVs (SAFS data files)
  *
  * Outputs:
- *  - src/data/districts.json  - latest year only (homepage + simulator)
+ *  - src/data/districts.json  - ANALYSIS_YEAR only (cost comparisons + simulator)
  *  - src/data/history.json    - every year (district explorer + trends)
  *
  * Run: npm run fetch-data
@@ -34,6 +34,7 @@ const REVENUE_FILES = {
   'gf-revenues-2223.csv': `${OSPI}/2023-12/actualsgeneralfundrevenues-safs3dw_actualsgeneralfundrevenues.csv`,
   'gf-revenues-2324.csv': `${OSPI}/2024-12/actualsgeneralfundrevenues2023-24.csv`,
   'gf-revenues-2425.csv': `${OSPI}/2025-12/24-25-actuals-general-fund-revenues.csv`,
+  'gf-revenues-2526.csv': `${OSPI}/2026-12/actualsgeneralfundrevenues2526.csv`,
 };
 // F-196 general fund EXPENDITURES (sum of all amounts = total expenditures).
 // The 2019-2022 combined file is an OSPI F-196 export mirrored to the repo's
@@ -43,16 +44,32 @@ const EXPENDITURE_FILES = {
   'gf-exp-2223.csv': `${OSPI}/2023-12/actualsgeneralfundexpenditures-safs3dw_actualsgeneralfundexpenditures.csv`,
   'gf-exp-2324.csv': `${OSPI}/2024-12/actualsgeneralfundexpenditures2023-24.csv`,
   'gf-exp-2425.csv': `${OSPI}/2025-12/24-25-actuals-general-fund-expenditures.csv`,
+  'gf-exp-2526.csv': `${OSPI}/2026-12/actualsgeneralfundexpenditures2526.csv`,
 };
 
+// The funding-enrollment sheet for a year is found by its name, which is the
+// label ("2025-26"): OSPI adds each new year as the first sheet, so sheet
+// numbers move every year.
 const YEARS = [
-  { label: '2019-20', enrollmentId: 'gtd3-scga', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2019-2020', fundingSheet: 6 },
-  { label: '2020-21', enrollmentId: 'nvpc-yr7b', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2020-2021', fundingSheet: 5 },
-  { label: '2021-22', enrollmentId: 'ymi4-syjv', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2021-2022', fundingSheet: 4 },
-  { label: '2022-23', enrollmentId: 'dij7-mbxg', revenueFile: 'gf-revenues-2223.csv', expenditureFile: 'gf-exp-2223.csv', revenueYear: '2022-2023', fundingSheet: 3 },
-  { label: '2023-24', enrollmentId: 'q4ba-s3jc', revenueFile: 'gf-revenues-2324.csv', expenditureFile: 'gf-exp-2324.csv', revenueYear: '2023-2024', fundingSheet: 2 },
-  { label: '2024-25', enrollmentId: '2rwv-gs2e', revenueFile: 'gf-revenues-2425.csv', expenditureFile: 'gf-exp-2425.csv', revenueYear: '2024-2025', fundingSheet: 1 },
+  { label: '2019-20', enrollmentId: 'gtd3-scga', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2019-2020' },
+  { label: '2020-21', enrollmentId: 'nvpc-yr7b', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2020-2021' },
+  { label: '2021-22', enrollmentId: 'ymi4-syjv', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2021-2022' },
+  { label: '2022-23', enrollmentId: 'dij7-mbxg', revenueFile: 'gf-revenues-2223.csv', expenditureFile: 'gf-exp-2223.csv', revenueYear: '2022-2023' },
+  { label: '2023-24', enrollmentId: 'q4ba-s3jc', revenueFile: 'gf-revenues-2324.csv', expenditureFile: 'gf-exp-2324.csv', revenueYear: '2023-2024' },
+  { label: '2024-25', enrollmentId: '2rwv-gs2e', revenueFile: 'gf-revenues-2425.csv', expenditureFile: 'gf-exp-2425.csv', revenueYear: '2024-2025' },
+  { label: '2025-26', enrollmentId: 'wvqy-yp3m', revenueFile: 'gf-revenues-2526.csv', expenditureFile: 'gf-exp-2526.csv', revenueYear: '2025-2026' },
 ];
+
+/*
+  The one year districts.json describes. It is joined by district code with
+  allocation.json, spending.json, big3.json, cost-gaps.json and levy.json, so
+  it has to be the year those describe - not the newest year above. For
+  2025-26 OSPI has published F-196 actuals and enrollment but not the Final
+  apportionment extract, fiscal.wa.gov has no ending fund balances, and AESD's
+  Big 3 dashboard has no actuals, so the comparisons stay on 2024-25. Move this
+  only together with those files.
+*/
+const ANALYSIS_YEAR = '2024-25';
 
 // F-196 general fund revenue rollup codes
 const ROLLUP_CODES = {
@@ -158,10 +175,14 @@ function rowCells(rowInner, sharedStrings) {
   return cells;
 }
 
-function parseFundingSheet(sheetXml, sharedStrings, runningStartStart) {
-  // Two year-specific lines are located by their row-2 merged section header
-  // rather than a fixed offset, because the column layout shifts between years:
+function parseFundingSheet(sheetXml, sharedStrings, label) {
+  // Every line after the K-12 grade columns is located by its row-2 merged
+  // section header rather than a fixed offset, because the column layout shifts
+  // between years:
   //
+  //  - Running Start at college and Open Doors: two columns each (Non-Voc,
+  //    Voc). Running Start is headed "Running Start" through 2023-24 and
+  //    "RS @ College" after; it sat at AB:AC in 2019-20/2020-21 and AI:AJ since.
   //  - Transitional Kindergarten: a separately apportioned line present from
   //    2023-24 on, headed "TK" (2024-25) or "Trans-" (2023-24); absent before.
   //  - NonStandard - Total K-12: regular-year enrollment in nonstandard
@@ -186,6 +207,21 @@ function parseFundingSheet(sheetXml, sharedStrings, runningStartStart) {
   };
   const transitionalKColumn = sectionStart((name) => /^(TK|Trans)/i.test(name));
   const nonStandardStart = sectionStart((name) => name === 'NonStandard - Total K-12');
+  const runningStartStart = sectionStart((name) => /^(Running Start|RS @ College)$/.test(name.trim()));
+  const openDoorsStart = sectionStart((name) => name.trim() === 'Open Doors');
+  // C:O must still be the K-12 grade columns ("K-12 FTE - Includes ALE";
+  // 2025-26 shortens the header to "K-12 FTE" but the figures still include
+  // ALE - Omak's 5,872 there holds its 4,583 ALE FTE).
+  if (
+    !/^K-12 FTE/.test(String(sections.get(3) ?? '')) ||
+    runningStartStart == null ||
+    openDoorsStart == null ||
+    nonStandardStart == null
+  ) {
+    throw new Error(
+      `${label}: the Final Enrollment Summary sheet has no K-12, Running Start, Open Doors or NonStandard header where expected - OSPI changed the layout`
+    );
+  }
 
   const result = new Map();
   for (const rowMatch of sheetXml.matchAll(/<row\s+[^>]*>([\s\S]*?)<\/row>/g)) {
@@ -193,11 +229,8 @@ function parseFundingSheet(sheetXml, sharedStrings, runningStartStart) {
     const code = String(cells.get(1) ?? '').padStart(5, '0');
     if (!/^\d{5}$/.test(code) || code === '00000') continue;
 
-    // C:O is OSPI's final annual-average K-12 FTE (including ALE).
-    // Running Start at college and Open Doors are reported separately, two
-    // pairs of columns starting at runningStartStart: RS (Non-Voc, Voc) then
-    // Open Doors (Non-Voc, Voc). Positions shift by year layout: RS at AI:AJ
-    // (35-36) from 2021-22 on, AB:AC (28-29) in 2019-20/2020-21.
+    // C:O is OSPI's final annual-average K-12 FTE (including ALE). Running
+    // Start at college and Open Doors are reported separately.
     const sumColumns = (start, end) => {
       let total = 0;
       for (let column = start; column <= end; column++) {
@@ -214,10 +247,10 @@ function parseFundingSheet(sheetXml, sharedStrings, runningStartStart) {
       num(cells.get(runningStartStart)) +
       num(cells.get(runningStartStart + 1));
     const openDoors =
-      num(cells.get(runningStartStart + 2)) +
-      num(cells.get(runningStartStart + 3));
+      num(cells.get(openDoorsStart)) +
+      num(cells.get(openDoorsStart + 1));
     const transitionalK = transitionalKColumn ? num(cells.get(transitionalKColumn)) : 0;
-    const nonStandard = nonStandardStart ? sumColumns(nonStandardStart, nonStandardStart + 4) : 0;
+    const nonStandard = sumColumns(nonStandardStart, nonStandardStart + 4);
     // Matches OSPI Apportionment AAFTE (fiscal.wa.gov): basic-ed K-12 (incl.
     // ALE) + Running Start + Open Doors + Transitional Kindergarten +
     // NonStandard K-12. Excludes summer skills centers, institutions, pre-K
@@ -242,6 +275,20 @@ function parseFundingSheet(sheetXml, sharedStrings, runningStartStart) {
   return result;
 }
 
+/** Sheet name -> worksheet XML path, from the workbook's own index. */
+function sheetPaths(archive) {
+  const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+  const targets = new Map();
+  for (const [tag] of zipEntry(archive, 'xl/_rels/workbook.xml.rels').matchAll(/<Relationship\s[^>]*>/g)) {
+    targets.set(attr(tag, 'Id'), `xl/${attr(tag, 'Target').replace(/^\/?(xl\/)?/, '')}`);
+  }
+  const paths = new Map();
+  for (const [tag] of zipEntry(archive, 'xl/workbook.xml').matchAll(/<sheet\s[^>]*>/g)) {
+    paths.set(decodeXml(attr(tag, 'name')), targets.get(attr(tag, 'r:id')));
+  }
+  return paths;
+}
+
 let fundingEnrollmentCache;
 async function fundingEnrollmentBySheet() {
   if (fundingEnrollmentCache) return fundingEnrollmentCache;
@@ -252,12 +299,17 @@ async function fundingEnrollmentBySheet() {
       .map((textMatch) => decodeXml(textMatch[1]))
       .join('')
   );
+  const paths = sheetPaths(archive);
   fundingEnrollmentCache = new Map();
-  for (const { fundingSheet } of YEARS) {
-    const sheetXml = zipEntry(archive, `xl/worksheets/sheet${fundingSheet}.xml`);
+  for (const { label } of YEARS) {
+    if (!paths.get(label)) {
+      throw new Error(
+        `${FUNDING_ENROLLMENT_FILE} has no "${label}" sheet - delete the cached copy in scripts/raw to fetch OSPI's current one`
+      );
+    }
     fundingEnrollmentCache.set(
-      fundingSheet,
-      parseFundingSheet(sheetXml, sharedStrings, fundingSheet <= 4 ? 35 : 28)
+      label,
+      parseFundingSheet(zipEntry(archive, paths.get(label)), sharedStrings, label)
     );
   }
   return fundingEnrollmentCache;
@@ -375,43 +427,79 @@ async function loadFundBalance() {
       await readFile(path.join(RAW_DIR, 'fund-balance.json'), 'utf8')
     );
   } catch {
-    console.warn('  (no fund-balance.json - run scripts/build-fund-balance.py; fund balance will be null)');
+    console.warn('  (no fund-balance.json - run scripts/build-fund-balance.py; keeping the fund balances already in history.json)');
     fundBalanceData = {};
+    YEARS.forEach(({ label }, i) => {
+      const prior = YEARS[i - 1]?.label;
+      for (const d of committed[label]?.districts ?? []) {
+        if (d.fundBalance != null) (fundBalanceData[label] ??= {})[d.code] = d.fundBalance;
+        if (prior && d.priorFundBalance != null) (fundBalanceData[prior] ??= {})[d.code] = d.priorFundBalance;
+      }
+    });
+  }
+}
+
+/*
+  Two inputs are not always on hand: OSPI rotates the URL of the combined
+  2019-20..2021-22 expenditure file, and fund-balance.json is built by hand
+  from a fiscal.wa.gov workbook. A rebuild without them used to stop (the
+  former) or null every fund balance in every year (the latter). Each now
+  keeps the figures already in history.json for the years it cannot
+  recompute, and the run says which.
+*/
+let committed = {};
+async function loadCommitted() {
+  try {
+    committed = JSON.parse(await readFile(path.join(DATA_DIR, 'history.json'), 'utf8')).byYear;
+  } catch {
+    committed = {};
   }
 }
 
 /** expenditureFile -> Map(yearCode -> Map(districtCode -> totalExpenditures)) */
 const expenditureCache = new Map();
 
-async function expendituresForYear(expenditureFile, revenueYear) {
+async function expendituresForYear(expenditureFile, revenueYear, label) {
   if (!expenditureCache.has(expenditureFile)) {
-    const rows = parseCsv(
-      await ensureFile(expenditureFile, EXPENDITURE_FILES[expenditureFile]),
-      ['Fund Code', 'School Year Code', 'County District Code', 'Amount']
-    );
-    const byYear = new Map();
-    for (const row of rows) {
-      if (row['Fund Code'] !== '1') continue; // general fund only
-      const year = row['School Year Code'];
-      const code = String(row['County District Code']).padStart(5, '0');
-      if (!byYear.has(year)) byYear.set(year, new Map());
-      const districts = byYear.get(year);
-      districts.set(code, (districts.get(code) || 0) + num(row['Amount']));
+    let text;
+    try {
+      text = await ensureFile(expenditureFile, EXPENDITURE_FILES[expenditureFile]);
+    } catch (err) {
+      console.warn(`  (${expenditureFile} unavailable: ${err.message})`);
+      expenditureCache.set(expenditureFile, null);
     }
-    expenditureCache.set(expenditureFile, byYear);
+    if (text !== undefined) {
+      const rows = parseCsv(text, ['Fund Code', 'School Year Code', 'County District Code', 'Amount']);
+      const byYear = new Map();
+      for (const row of rows) {
+        if (row['Fund Code'] !== '1') continue; // general fund only
+        const year = row['School Year Code'];
+        const code = String(row['County District Code']).padStart(5, '0');
+        if (!byYear.has(year)) byYear.set(year, new Map());
+        const districts = byYear.get(year);
+        districts.set(code, (districts.get(code) || 0) + num(row['Amount']));
+      }
+      expenditureCache.set(expenditureFile, byYear);
+    }
   }
-  return expenditureCache.get(expenditureFile).get(revenueYear) ?? new Map();
+  const byYear = expenditureCache.get(expenditureFile);
+  if (!byYear) {
+    if (!committed[label]) throw new Error(`${label}: no ${expenditureFile} and no spending in history.json to keep`);
+    console.warn(`  (${label}: keeping the spending already in history.json)`);
+    return new Map(committed[label].districts.map((d) => [d.code, d.exp]));
+  }
+  return byYear.get(revenueYear) ?? new Map();
 }
 
-async function buildYear({ label, enrollmentId, revenueFile, expenditureFile, revenueYear, fundingSheet }) {
+async function buildYear({ label, enrollmentId, revenueFile, expenditureFile, revenueYear }) {
   const url = `https://data.wa.gov/resource/${enrollmentId}.json?$limit=2000&organizationlevel=District&gradelevel=All%20Grades`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Enrollment fetch failed for ${label}: ${res.status}`);
   const enrollRows = await res.json();
   const revenues = await revenuesForYear(revenueFile, revenueYear);
-  const expenditures = await expendituresForYear(expenditureFile, revenueYear);
+  const expenditures = await expendituresForYear(expenditureFile, revenueYear, label);
   const fundingEnrollment =
-    (await fundingEnrollmentBySheet()).get(fundingSheet) ?? new Map();
+    (await fundingEnrollmentBySheet()).get(label) ?? new Map();
 
   const districts = [];
   let missingFinance = 0;
@@ -470,7 +558,9 @@ async function buildYear({ label, enrollmentId, revenueFile, expenditureFile, re
       code,
       name: row.districtname,
       county: row.county,
-      esd: (row.esdname || '').replace('Educational Service District', 'ESD').trim(),
+      // Charters and tribal compact schools belong to no ESD. The 2025-26
+      // dataset writes the string "NULL" there; earlier years leave it out.
+      esd: (row.esdname === 'NULL' ? '' : row.esdname || '').replace('Educational Service District', 'ESD').trim(),
       enrollment,
       fundingEnrollment: roundedFundingEnrollment,
       fundingFte: {
@@ -590,6 +680,7 @@ async function buildYear({ label, enrollmentId, revenueFile, expenditureFile, re
 }
 
 async function main() {
+  await loadCommitted();
   await loadFundBalance();
   const byYear = {};
   for (const year of YEARS) {
@@ -608,8 +699,8 @@ async function main() {
   };
 
   await mkdir(DATA_DIR, { recursive: true });
-  const latestDistrictsJson = JSON.stringify({ ...byYear[latest], sources });
-  await writeFile(path.join(DATA_DIR, 'districts.json'), latestDistrictsJson);
+  const districtsJson = JSON.stringify({ ...byYear[ANALYSIS_YEAR], sources });
+  await writeFile(path.join(DATA_DIR, 'districts.json'), districtsJson);
 
   /*
     Same content, also written under public/ so it's fetchable straight off
@@ -618,7 +709,7 @@ async function main() {
     inputs it's built from.
   */
   await mkdir(PUBLIC_DIR, { recursive: true });
-  await writeFile(path.join(PUBLIC_DIR, 'districts.json'), latestDistrictsJson);
+  await writeFile(path.join(PUBLIC_DIR, 'districts.json'), districtsJson);
   await writeFile(
     path.join(DATA_DIR, 'history.json'),
     JSON.stringify({ years: YEARS.map((y) => y.label), latest, sources, byYear })
@@ -633,7 +724,11 @@ async function main() {
   */
   await writeFile(
     path.join(DATA_DIR, 'years.json'),
-    JSON.stringify({ years: YEARS.map((y) => y.label), latest })
+    JSON.stringify({
+      years: YEARS.map((y) => y.label),
+      latest,
+      analysisYear: ANALYSIS_YEAR,
+    })
   );
 
   /*
@@ -649,11 +744,15 @@ async function main() {
   }
   await writeFile(
     path.join(DATA_DIR, 'enrollment-baseline.json'),
-    JSON.stringify({ baseYear: baseLabel, latestYear: latest, districts: baseline })
+    JSON.stringify({
+      baseYear: baseLabel,
+      latestYear: ANALYSIS_YEAR,
+      districts: baseline,
+    })
   );
 
   console.log(
-    `Wrote districts.json (${latest}), history.json (${YEARS.length} years), years.json and enrollment-baseline.json (${baseLabel})`
+    `Wrote districts.json (${ANALYSIS_YEAR}), history.json (${YEARS.length} years, latest ${latest}), years.json and enrollment-baseline.json (${baseLabel})`
   );
 }
 

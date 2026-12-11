@@ -32,7 +32,9 @@ for i in range(1, len(hdr)):
     elif year_col and (hdr[i] is None) and i > 31:
         break
 
-WANT = ['2019-20', '2020-21', '2021-22', '2022-23', '2023-24', '2024-25']
+# A year the workbook does not carry yet (2025-26 as of 2026-12) comes out
+# empty, and fetch-data.mjs leaves those balances null.
+WANT = ['2019-20', '2020-21', '2021-22', '2022-23', '2023-24', '2024-25', '2025-26']
 out = {y: {} for y in WANT}
 matched = 0
 for r in rows[1:]:
@@ -51,5 +53,5 @@ for r in rows[1:]:
 
 with open(os.path.join(RAW, 'fund-balance.json'), 'w') as f:
     json.dump(out, f)
-print(f'matched {matched} districts; 2024-25 entries: {len(out["2024-25"])}')
+print(f'matched {matched} districts; entries per year: { {y: len(out[y]) for y in WANT} }')
 print('Bellevue 17405:', {y: out[y].get('17405') for y in WANT})

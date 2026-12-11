@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { BIG3_YEAR } from '@/lib/big3';
-import { districtCount, yearData } from '@/lib/data';
+import { balanceYear, districtCount, yearData } from '@/lib/data';
 import { RESERVE_BENCHMARK_PCT } from '@/lib/reserves';
 import { statewideBig3, statewideYear, statewideYears } from '@/lib/statewide';
 import { programGap } from '@/lib/topic-stats';
@@ -61,8 +61,15 @@ describe('statewide year', () => {
       const spending = reporting.reduce((total, d) => total + d.exp, 0);
 
       near(s.fundBalance, balance, 1);
-      assert.ok(s.reserveRatio != null);
-      near(s.reserveRatio, (100 * balance) / spending, 1e-9);
+      if (reporting.length === 0) {
+        // Balances are published after revenue: the newest year can have none.
+        assert.equal(s.reserveRatio, null);
+        assert.notEqual(balanceYear(year), year);
+      } else {
+        assert.ok(s.reserveRatio != null);
+        near(s.reserveRatio, (100 * balance) / spending, 1e-9);
+        assert.equal(balanceYear(year), year);
+      }
       assert.ok(s.belowBenchmark <= s.withReserveRatio);
       assert.ok(s.withReserveRatio <= s.entities);
     });
@@ -70,7 +77,13 @@ describe('statewide year', () => {
 
   it('has no change in fund balance to report in the first year', () => {
     assert.equal(statewideYear(YEARS[0]).fundBalanceChange, null);
-    assert.notEqual(statewideYear(LATEST).fundBalanceChange, null);
+    assert.notEqual(statewideYear(balanceYear(LATEST)).fundBalanceChange, null);
+  });
+
+  it('falls back to the last year with balances, never forward', () => {
+    const year = balanceYear(LATEST);
+    assert.ok(YEARS.indexOf(year) <= YEARS.indexOf(LATEST));
+    assert.ok(yearData(year).districts.some((d) => d.fundBalance != null));
   });
 
   it('counts a district below the benchmark by its own ratio, not the state one', () => {
