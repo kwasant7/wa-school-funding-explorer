@@ -8,21 +8,23 @@
 export const SELECTED_DISTRICT_KEY = 'wa-selected-district';
 
 /**
- * The district every page opens on for a visitor who hasn't picked one yet.
- * Seattle is the state's largest district and the one most visitors will
- * recognise, and its figures exercise every panel (a deficit, a thin reserve,
- * a levy). One constant so all the tabs open on the same place.
+ * The district the pages that need one open on for a visitor who hasn't
+ * picked one yet: the home page, Take Action and the simulator. Seattle is the
+ * state's largest district and the one most visitors will recognise, and its
+ * figures exercise every panel (a deficit, a thin reserve, a levy). The
+ * District Explorer is the exception - it opens on the whole state.
  */
 export const DEFAULT_DISTRICT_CODE = '17001';
 
 /**
- * The `?d=` value that opens the whole state in the District Explorer instead
- * of one district. It is a view, not a district: it is never saved as the
- * visitor's district, so Take Action and the simulator - which need a real
- * one - still open on the district picked before.
+ * The `?d=` value for the whole state in the District Explorer, which is also
+ * what the explorer shows with no `?d=` at all. It is a view, not a district:
+ * it is never saved as the visitor's district, so Take Action and the
+ * simulator - which need a real one - still open on the district picked
+ * before.
  *
  * Kept here rather than in lib/statewide so the explorer can name the option
- * without loading the statewide roll-ups until someone opens them.
+ * without importing the statewide roll-ups into its own bundle.
  */
 export const STATEWIDE_CODE = 'all';
 export const STATEWIDE_NAME = 'Washington (all districts)';

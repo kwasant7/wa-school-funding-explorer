@@ -219,7 +219,8 @@ export default function WaMap({
   /**
    * An entry at the top of the picker that is not a district - the statewide
    * profile. `selected` may hold its code: nothing is outlined on the map
-   * then, but the picker still names what is open below.
+   * then, and the picker rests empty on its placeholder, since the whole state
+   * is what the explorer shows before any district is picked.
    */
   pinnedOption?: { code: string; name: string; note: string };
 }) {
@@ -561,11 +562,7 @@ export default function WaMap({
           districts={comboDistricts}
           onPick={onSelect}
           onClear={onClear}
-          selectedName={
-            (pinnedOption && selected === pinnedOption.code
-              ? pinnedOption.name
-              : selectedName) ?? undefined
-          }
+          selectedName={selectedName ?? undefined}
         />
         <span className="mt-1 block text-sm text-ink-muted">
           …or click your district on the map.

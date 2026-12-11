@@ -261,7 +261,14 @@ export default function HomeExplainer() {
       {/* CTA */}
       <section className="py-8">
         <div className="grid md:grid-cols-3 gap-4">
-          <Link href="/districts" className="card p-5 hover:border-accent transition-colors group">
+          {/*
+            Names the district in the URL: a bare /districts opens the whole
+            state, which is not what this card promises.
+          */}
+          <Link
+            href={`/districts?d=${selectedDistrict.code}`}
+            className="card p-5 hover:border-accent transition-colors group"
+          >
             <p className="text-xs text-ink-muted">Next up</p>
             <h3 className="mt-1 font-bold group-hover:text-accent">
               Explore your district&apos;s numbers →

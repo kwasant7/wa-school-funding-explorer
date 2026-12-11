@@ -37,7 +37,6 @@ import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
 import {
   STATEWIDE_CODE,
   STATEWIDE_NAME,
-  initialDistrictCode,
   writeSelectedDistrict,
 } from '@/lib/selected-district';
 import {
@@ -88,9 +87,10 @@ const BIG3 = big3Json.districts as Record<
 >;
 
 /*
-  The whole state as a profile, opened by `?d=all`. Loaded on demand: its
-  roll-ups pull in data files no district profile needs, and most visits never
-  open it.
+  The whole state as a profile - what the explorer shows until a district is
+  picked. Still its own chunk: its roll-ups pull in data files no district
+  profile needs, so a link straight to a district never downloads them, and the
+  map does not wait on them.
 */
 const StatewideProfile = dynamic(() => import('@/components/StatewideProfile'), {
   loading: () => (
@@ -109,7 +109,15 @@ export default function DistrictsExplorer() {
   const router = useRouter();
   const params = useSearchParams();
   const [year, setYear] = useState(LATEST);
-  const selectedCode = params.get('d');
+  /*
+    No `?d=` means the whole state. The explorer opens on Washington's own
+    totals and a district is a step in from there - so the tab, and every
+    plain link to /districts, lands on the statewide profile rather than on
+    whichever district happened to be saved. A link that means one district
+    says so in its URL.
+  */
+  const urlCode = params.get('d');
+  const selectedCode = urlCode ?? STATEWIDE_CODE;
   const isStatewide = selectedCode === STATEWIDE_CODE;
   const selected = useMemo(
     () => yearData(year).districts.find((d) => d.code === selectedCode) ?? null,
@@ -136,7 +144,8 @@ export default function DistrictsExplorer() {
   );
   const clearDistrict = useCallback(() => {
     // Also forget the shared selection, so clearing here means "no district"
-    // on the next page and the next reload, not just on this render.
+    // on the next page and the next reload, not just on this render. The bare
+    // URL is the statewide profile.
     writeSelectedDistrict(null);
     router.push('/districts');
   }, [router]);
@@ -154,17 +163,18 @@ export default function DistrictsExplorer() {
     outlined, and the profile unfolds underneath it.
   */
   const detailRef = useRef<HTMLDivElement>(null);
-  const scrolledFor = useRef<string | null>(selectedCode);
+  const scrolledFor = useRef<string | null>(urlCode);
   useEffect(() => {
     // Only on a selection made here - a visitor arriving on /districts?d=...
     // is left at the top of the page to read down into it themselves, and
     // moving them while the map JSON is still in flight would scroll to a
-    // position the map's own arrival immediately invalidates.
-    if (!selectedCode || scrolledFor.current === selectedCode) {
-      scrolledFor.current = selectedCode;
+    // position the map's own arrival immediately invalidates. Keyed on the
+    // URL's own code, so clearing back to the bare URL does not scroll either.
+    if (!urlCode || scrolledFor.current === urlCode) {
+      scrolledFor.current = urlCode;
       return;
     }
-    scrolledFor.current = selectedCode;
+    scrolledFor.current = urlCode;
     const el = detailRef.current;
     if (!el) return;
     /*
@@ -182,35 +192,7 @@ export default function DistrictsExplorer() {
         ? 'auto'
         : 'smooth',
     });
-  }, [selectedCode]);
-
-  /*
-    Arriving at a bare /districts, open on the district the visitor already
-    picked elsewhere - the home page's quick-find, or Take Action - instead of
-    the empty state. Picking Bellevue on one page and finding nothing selected
-    on the next reads as the choice not having registered.
-
-    Only on the first render: clearing the selection pushes the bare URL, and
-    restoring from storage on every bare URL would immediately undo that. The
-    URL still wins whenever it carries a code, so shared and crawled links are
-    unaffected. `replace`, not `push`, so Back leaves the page rather than
-    bouncing between the bare URL and the restored one. And scrolledFor is
-    marked first: this selection was not made by a click here, so the profile
-    should unfold in place rather than scrolling the visitor down to it.
-  */
-  const restoredSelection = useRef(false);
-  useEffect(() => {
-    if (restoredSelection.current) return;
-    restoredSelection.current = true;
-    if (selectedCode) return;
-    // Saved choice, else the site-wide default.
-    const saved = initialDistrictCode((c) =>
-      yearData(LATEST).districts.some((d) => d.code === c)
-    );
-    if (!saved) return;
-    scrolledFor.current = saved;
-    router.replace(`/districts?d=${encodeURIComponent(saved)}`);
-  }, [router, selectedCode]);
+  }, [urlCode]);
 
   return (
     <>
@@ -220,26 +202,23 @@ export default function DistrictsExplorer() {
         onClear={clearDistrict}
         selectedCode={selectedCode}
       />
-      {selectedCode && (
-        <div ref={detailRef}>
-          {isStatewide ? (
-            <div className="max-w-site mx-auto px-4 md:px-6 pt-8">
-              <ClearSelectionLink />
-              <ChartErrorBoundary label="The statewide profile">
-                <StatewideProfile year={year} />
-              </ChartErrorBoundary>
-            </div>
-          ) : selected ? (
-            <DistrictDetail district={selected} year={year} />
-          ) : (
-            <MissingYearNotice
-              code={selectedCode}
-              year={year}
-              onSwitchYear={setYear}
-            />
-          )}
-        </div>
-      )}
+      <div ref={detailRef}>
+        {isStatewide ? (
+          <div className="max-w-site mx-auto px-4 md:px-6 pt-8">
+            <ChartErrorBoundary label="The statewide profile">
+              <StatewideProfile year={year} />
+            </ChartErrorBoundary>
+          </div>
+        ) : selected ? (
+          <DistrictDetail district={selected} year={year} />
+        ) : (
+          <MissingYearNotice
+            code={selectedCode}
+            year={year}
+            onSwitchYear={setYear}
+          />
+        )}
+      </div>
     </>
   );
 }
@@ -290,7 +269,8 @@ function MissingYearNotice({
 /**
  * Drops the `?d=` selection. Replaces the old "← District Explorer" link,
  * which now reads as a lie: the explorer is still on screen above this panel,
- * so the only thing left to go back to is the unselected state.
+ * so the only thing left to go back to is the unselected state - the
+ * statewide profile.
  */
 function ClearSelectionLink() {
   return (
@@ -309,12 +289,12 @@ function DistrictOverview({
   year: string;
   onSelect: (code: string) => void;
   onClear: () => void;
-  selectedCode: string | null;
+  selectedCode: string;
 }) {
   const data = yearData(year);
   const s = data.statewide;
-  // A district is open below - as opposed to nothing, or the whole state.
-  const districtOpen = selectedCode != null && selectedCode !== STATEWIDE_CODE;
+  // A district is open below - as opposed to the whole state.
+  const districtOpen = selectedCode !== STATEWIDE_CODE;
 
   return (
     <div className="max-w-site mx-auto px-4 md:px-6">
@@ -395,9 +375,7 @@ function DistrictOverview({
         <p className="mt-0.5 mb-4 text-sm text-ink-secondary">
           {districtOpen
             ? 'The outlined district is the one open below. Pick another to switch.'
-            : selectedCode
-              ? 'The whole state is open below. Pick a district to see its own profile.'
-              : 'Pick from the dropdown or click your district to open its profile.'}
+            : 'The whole state is open below. Pick a district to see its own profile.'}
         </p>
         <ChartErrorBoundary label="The map">
           <WaMap
