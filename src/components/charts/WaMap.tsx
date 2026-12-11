@@ -86,6 +86,29 @@ function lerpColor(a: string, b: string, t: number) {
   );
 }
 
+/** WCAG relative luminance of a #rrggbb colour. */
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * A map colour as text: unchanged where it already reads on paper-white (4.5:1),
+ * otherwise darkened along its own hue until it does. The reds and the deep
+ * green pass as they are; the amber and yellow-green in between do not.
+ */
+function readableTone(color: string) {
+  const paper = luminance(SPOTLIGHT_TOWARD);
+  for (let t = 0; t < 1; t += 0.05) {
+    const c = lerpColor(color, '#0b0b0b', t);
+    if ((paper + 0.05) / (luminance(c) + 0.05) >= 4.5) return c;
+  }
+  return '#0b0b0b';
+}
+
 function rampColor(t: number) {
   const scaled = Math.min(0.9999, Math.max(0, t)) * (RAMP.length - 1);
   const i = Math.floor(scaled);
@@ -347,10 +370,14 @@ export default function WaMap({
   const legendTone = (color: string) =>
     selectedShape ? lerpColor(color, SPOTLIGHT_TOWARD, SPOTLIGHT_FADE) : color;
   /*
-    The open district's actual savings, drawn as a red line on the bar with
+    The open district's actual savings, drawn as a line on the bar with
     "Actual: 2 days" above it, against the black goal line with "Goal: 60 days"
     below - actual against goal, the pairing a budget report uses. Near either
     end the label is aligned to that end so it stays over the bar.
+
+    Line and label take the colour the district is painted on the map. They
+    used to be red whatever the value, and red on this scale means little or no
+    savings - so a district at 99 days, well past the goal, read as a warning.
   */
   const reserveActual = (() => {
     if (selectedReserve == null || !selectedName) return null;
@@ -365,7 +392,8 @@ export default function WaMap({
     const spoken = inRed
       ? `Actual: in the red by ${count} ${unit} of spending.`
       : `Actual: ${count} ${unit} of savings.`;
-    return { at, text, spoken, labelStyle: labelStyleAt(at) };
+    const color = readableTone(reserveColor(selectedReserve));
+    return { at, text, spoken, color, labelStyle: labelStyleAt(at) };
   })();
 
   /*
@@ -1019,11 +1047,11 @@ export default function WaMap({
               </span>
             </span>
             {/*
-              Two lines and nothing else: red is the open district's actual
-              savings, labelled above the bar; black is the goal, labelled
-              below, so the two labels never collide even when a district sits
-              near the goal. The colours carry the rest - red is little or none,
-              green is plenty.
+              Two lines and nothing else: the open district's actual savings,
+              in its map colour and labelled above the bar; black is the goal,
+              labelled below, so the two labels never collide even when a
+              district sits near the goal. The colours carry the rest - red is
+              little or none, green is plenty.
             */}
             <span
               className={`relative mb-9 inline-block h-[18px] w-64 rounded-[5px] md:w-[440px] ${
@@ -1054,13 +1082,12 @@ export default function WaMap({
               {reserveActual && (
                 <>
                   <span
-                    className="absolute -top-3 -bottom-3 w-[3px] -translate-x-1/2 rounded-sm bg-critical"
-                    style={{ left: `${reserveActual.at}%` }}
+                    className="absolute -top-3 -bottom-3 w-[3px] -translate-x-1/2 rounded-sm"
+                    style={{ left: `${reserveActual.at}%`, backgroundColor: reserveActual.color }}
                   />
                   <span
                     className="absolute bottom-full mb-4 whitespace-nowrap text-[15px] font-bold leading-none"
-                    // A darker red than the line, so the words read clearly on paper-white.
-                    style={{ ...reserveActual.labelStyle, color: '#b42f2f' }}
+                    style={{ ...reserveActual.labelStyle, color: reserveActual.color }}
                   >
                     {reserveActual.text}
                   </span>
