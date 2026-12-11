@@ -204,6 +204,7 @@ export default function WaMap({
   onSelect,
   onClear,
   selected = null,
+  pinnedOption,
 }: {
   year: string;
   onSelect: (code: string) => void;
@@ -215,6 +216,12 @@ export default function WaMap({
    * which shape on the state it belongs to.
    */
   selected?: string | null;
+  /**
+   * An entry at the top of the picker that is not a district - the statewide
+   * profile. `selected` may hold its code: nothing is outlined on the map
+   * then, but the picker still names what is open below.
+   */
+  pinnedOption?: { code: string; name: string; note: string };
 }) {
   const [map, setMap] = useState<MapFile | null>(mapCache);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -400,9 +407,20 @@ export default function WaMap({
 
   // Flat district list for the searchable picker
   const comboDistricts = useMemo(
-    () =>
-      yearData(year).districts.map((d) => ({ code: d.code, name: d.name, county: d.county })),
-    [year]
+    () => [
+      ...(pinnedOption
+        ? [
+            {
+              code: pinnedOption.code,
+              name: pinnedOption.name,
+              county: '',
+              pinnedNote: pinnedOption.note,
+            },
+          ]
+        : []),
+      ...yearData(year).districts.map((d) => ({ code: d.code, name: d.name, county: d.county })),
+    ],
+    [year, pinnedOption]
   );
 
   function clampView(v: { x: number; y: number; w: number; h: number }) {
@@ -543,7 +561,11 @@ export default function WaMap({
           districts={comboDistricts}
           onPick={onSelect}
           onClear={onClear}
-          selectedName={selectedName ?? undefined}
+          selectedName={
+            (pinnedOption && selected === pinnedOption.code
+              ? pinnedOption.name
+              : selectedName) ?? undefined
+          }
         />
         <span className="mt-1 block text-sm text-ink-muted">
           …or click your district on the map.

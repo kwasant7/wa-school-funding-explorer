@@ -2,7 +2,16 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-export type ComboDistrict = { code: string; name: string; county: string };
+export type ComboDistrict = {
+  code: string;
+  name: string;
+  county: string;
+  /**
+   * Marks an entry that is not a district - the explorer's statewide option.
+   * It sorts first and shows this note where a district shows its county.
+   */
+  pinnedNote?: string;
+};
 
 /**
  * Searchable district picker - same type-ahead behavior as the home page's
@@ -60,13 +69,18 @@ export default function DistrictCombobox({
             let score = 3;
             if (name.startsWith(q)) score = 0;
             else if (name.includes(q)) score = 1;
-            else if (d.county.toLowerCase().includes(q)) score = 2;
+            else if ((d.pinnedNote ?? d.county).toLowerCase().includes(q)) score = 2;
             return { d, score };
           })
           .filter((x) => x.score < 3)
       : districts.map((d) => ({ d, score: 0 }));
     return scored
-      .sort((a, b) => a.score - b.score || a.d.name.localeCompare(b.d.name))
+      .sort(
+        (a, b) =>
+          a.score - b.score ||
+          Number(!!b.d.pinnedNote) - Number(!!a.d.pinnedNote) ||
+          a.d.name.localeCompare(b.d.name)
+      )
       .map((x) => x.d);
   }, [districts, query]);
 
@@ -211,8 +225,17 @@ export default function DistrictCombobox({
                   onClick={() => pick(d.code)}
                   className={`w-full text-left px-4 py-2.5 text-sm ${index === activeIndex ? 'bg-accent-wash' : ''}`}
                 >
-                  <span className="font-medium" data-no-translate>{d.name}</span>
-                  <span className="text-ink-muted" data-no-translate> · {d.county} County</span>
+                  {d.pinnedNote ? (
+                    <>
+                      <span className="font-medium">{d.name}</span>
+                      <span className="text-ink-muted"> · {d.pinnedNote}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-medium" data-no-translate>{d.name}</span>
+                      <span className="text-ink-muted" data-no-translate> · {d.county} County</span>
+                    </>
+                  )}
                 </button>
               </li>
             ))

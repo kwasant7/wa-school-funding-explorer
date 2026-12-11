@@ -312,6 +312,31 @@ Statewide, the net gaps are $156M (utilities & insurance) and $195M
 definitions, so these are this site's reading of the F-196, not AESD's
 numbers.
 
+### The statewide profile (`/districts?d=all`)
+
+The District Explorer's "Washington (all districts)" profile adds no source.
+[`src/lib/statewide.ts`](src/lib/statewide.ts) sums or counts what the district
+profiles already show, over every entity that files with OSPI in the selected
+year (school districts, charter schools and tribal compact schools):
+
+- **Revenue, spending, enrollment** - `history.json`'s own statewide totals.
+- **Fund balances and reserve ratio** - year-end balances added together, over
+  the entities that report one, divided by those same entities' spending. The
+  count "below the State Auditor's 60-day benchmark" uses each entity's own
+  ratio, not the combined one.
+- **Big 3** - the same statewide gaps the topic pages print (`programGap`):
+  AESD's figures for each entity, and this site's own for the one charter AESD
+  omits. The headline is the net of the three gaps ($794.6M in 2024-25), the
+  definition AESD's state summary and the December 2026 complaint use; the
+  profile also gives the shortfalls-only total ($912.6M), which is what the
+  district profiles' own Big 3 totals add up to. AESD's statewide totals
+  ($531M, $199M, $62M) differ from this site's by about $1M or less each,
+  because AESD lists five very small entities this site does not.
+- **Beyond the Big 3** - `costGapTotals` and `safetyNetTotals`, as above.
+
+`tests/statewide.test.ts` checks that the sums close for every year and pins
+the 2024-25 Big 3 gaps to the complaint's figures.
+
 ### Revenue per student, six years (one-page PDF)
 
 `src/data/per-pupil-trend.json` holds each district's per-student revenue for

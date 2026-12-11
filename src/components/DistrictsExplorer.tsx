@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { District, LATEST, YEARS, districtCount, districtSeries, isCharter, statewideSeries, yearData } from '@/lib/data';
@@ -12,6 +13,8 @@ import TrendChart from '@/components/charts/TrendChart';
 import RevenueTrendChart from '@/components/charts/RevenueTrendChart';
 import NeedVsFundingChart, { NeedPoint } from '@/components/charts/NeedVsFundingChart';
 import WaMap from '@/components/charts/WaMap';
+import Big3Gap from '@/components/charts/Big3Gap';
+import NetByYearStrip from '@/components/charts/NetByYearStrip';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { oversightFor, OVERSIGHT_SOURCE, OVERSIGHT_CHECKED_ON } from '@/data/oversight';
 import big3Json from '@/data/big3.json';
@@ -19,7 +22,7 @@ import spendingJson from '@/data/spending.json';
 import { isSchoolDistrict } from '@/lib/entity';
 import regionalizationJson from '@/data/regionalization.json';
 import districtsJson from '@/data/districts.json';
-import { alignPair, fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtMoneyOnGrid, fmtSignedMoney, pct } from '@/lib/format';
+import { fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtSignedMoney, pct } from '@/lib/format';
 import {
   COST_GAPS_FORMULA,
   COST_GAPS_YEAR,
@@ -31,7 +34,12 @@ import {
   type CostGapPair,
 } from '@/lib/cost-gaps';
 import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
-import { initialDistrictCode, writeSelectedDistrict } from '@/lib/selected-district';
+import {
+  STATEWIDE_CODE,
+  STATEWIDE_NAME,
+  initialDistrictCode,
+  writeSelectedDistrict,
+} from '@/lib/selected-district';
 import {
   RESERVE_BENCHMARK_PCT,
   RESERVE_THIN_PCT,
@@ -79,21 +87,42 @@ const BIG3 = big3Json.districts as Record<
   { sped: Big3Program; transportation: Big3Program; msoc: Big3Program; students: number }
 >;
 
+/*
+  The whole state as a profile, opened by `?d=all`. Loaded on demand: its
+  roll-ups pull in data files no district profile needs, and most visits never
+  open it.
+*/
+const StatewideProfile = dynamic(() => import('@/components/StatewideProfile'), {
+  loading: () => (
+    <p className="mt-6 text-sm text-ink-muted">Loading the statewide profile…</p>
+  ),
+});
+
+/** The statewide entry at the top of the map's district picker. */
+const STATEWIDE_OPTION = {
+  code: STATEWIDE_CODE,
+  name: STATEWIDE_NAME,
+  note: 'Statewide totals',
+};
+
 export default function DistrictsExplorer() {
   const router = useRouter();
   const params = useSearchParams();
   const [year, setYear] = useState(LATEST);
   const selectedCode = params.get('d');
+  const isStatewide = selectedCode === STATEWIDE_CODE;
   const selected = useMemo(
     () => yearData(year).districts.find((d) => d.code === selectedCode) ?? null,
     [selectedCode, year]
   );
 
   useEffect(() => {
-    if (selectedCode) {
+    // The statewide view is not a district: leave the saved one in place so
+    // the other tabs still open on it.
+    if (selectedCode && !isStatewide) {
       writeSelectedDistrict(selectedCode);
     }
-  }, [selectedCode]);
+  }, [selectedCode, isStatewide]);
 
   /*
     Hand the assistant this page's state and its own controls. Selection lives
@@ -112,7 +141,7 @@ export default function DistrictsExplorer() {
     router.push('/districts');
   }, [router]);
   useAssistantYear(year, setYear);
-  useAssistantDistrict(selectedCode, {
+  useAssistantDistrict(isStatewide ? null : selectedCode, {
     select: selectDistrict,
     clear: clearDistrict,
   });
@@ -193,7 +222,14 @@ export default function DistrictsExplorer() {
       />
       {selectedCode && (
         <div ref={detailRef}>
-          {selected ? (
+          {isStatewide ? (
+            <div className="max-w-site mx-auto px-4 md:px-6 pt-8">
+              <ClearSelectionLink />
+              <ChartErrorBoundary label="The statewide profile">
+                <StatewideProfile year={year} />
+              </ChartErrorBoundary>
+            </div>
+          ) : selected ? (
             <DistrictDetail district={selected} year={year} />
           ) : (
             <MissingYearNotice
@@ -277,6 +313,8 @@ function DistrictOverview({
 }) {
   const data = yearData(year);
   const s = data.statewide;
+  // A district is open below - as opposed to nothing, or the whole state.
+  const districtOpen = selectedCode != null && selectedCode !== STATEWIDE_CODE;
 
   return (
     <div className="max-w-site mx-auto px-4 md:px-6">
@@ -296,7 +334,23 @@ function DistrictOverview({
         the district's own figures are read against.
       */}
       <section data-assistant-section="district-stats" className="mt-6">
-      <h2 className="font-semibold">Statewide</h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="font-semibold">Statewide</h2>
+        {/*
+          The picker lists the statewide profile first, but with a district
+          selected its list is filtered down to that district's name - so the
+          way in also sits here, where it is always on screen.
+        */}
+        {selectedCode !== STATEWIDE_CODE && (
+          <button
+            type="button"
+            className="text-sm text-accent hover:underline"
+            onClick={() => onSelect(STATEWIDE_CODE)}
+          >
+            Open the full statewide profile →
+          </button>
+        )}
+      </div>
       <div className="mt-2 grid lg:grid-cols-[1fr,22rem] gap-4 items-stretch">
         <div className="grid grid-cols-2 gap-3">
           <StatTile
@@ -336,12 +390,14 @@ function DistrictOverview({
 
       <div data-assistant-section="district-picker" className="mt-6 card p-5">
         <h2 className="font-semibold">
-          {selectedCode ? 'Where it is on the map' : 'Find your district on the map'}
+          {districtOpen ? 'Where it is on the map' : 'Find your district on the map'}
         </h2>
         <p className="mt-0.5 mb-4 text-sm text-ink-secondary">
-          {selectedCode
+          {districtOpen
             ? 'The outlined district is the one open below. Pick another to switch.'
-            : 'Pick from the dropdown or click your district to open its profile.'}
+            : selectedCode
+              ? 'The whole state is open below. Pick a district to see its own profile.'
+              : 'Pick from the dropdown or click your district to open its profile.'}
         </p>
         <ChartErrorBoundary label="The map">
           <WaMap
@@ -349,6 +405,7 @@ function DistrictOverview({
             onSelect={onSelect}
             onClear={onClear}
             selected={selectedCode}
+            pinnedOption={STATEWIDE_OPTION}
           />
         </ChartErrorBoundary>
       </div>
@@ -376,7 +433,6 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
   const change = fundBalanceChange(d);
   const gapMaterial = balanceGapIsMaterial(surplus, change, d.exp);
   const netSeries = districtSeries(d.code, (x) => x.surplus);
-  const maxAbs = Math.max(1, ...netSeries.map((p) => Math.abs(p.value ?? 0)));
   const balances = districtSeries(d.code, (x) => x.fundBalance).filter(
     (p): p is { label: string; value: number } => p.value != null
   );
@@ -499,28 +555,10 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
         <div className="text-xs font-medium text-ink-secondary mb-2">
           Revenue minus spending by year
         </div>
-        <div className="flex items-stretch gap-2" role="img" aria-label={`${d.name} revenue minus spending by year`}>
-          {netSeries.map((p) => {
-            const v = p.value ?? 0;
-            const h = (Math.abs(v) / maxAbs) * 40;
-            const neg = v < 0;
-            return (
-              <div key={p.label} className="flex-1 flex flex-col items-center" title={`${p.label}: ${fmtSignedMoney(v)}`}>
-                {/* fixed top zone: surplus bars grow up to the shared baseline */}
-                <div className="w-full flex items-end justify-center" style={{ height: 40 }}>
-                  {!neg && <div className="w-6 rounded-t bg-good" style={{ height: h }} />}
-                </div>
-                {/* shared baseline across all years */}
-                <div className="w-full h-px bg-baseline" />
-                {/* fixed bottom zone: deficit bars grow down from the baseline */}
-                <div className="w-full flex items-start justify-center" style={{ height: 40 }}>
-                  {neg && <div className="w-6 rounded-b bg-critical" style={{ height: h }} />}
-                </div>
-                <div className="mt-1 text-[10px] text-ink-muted tabular-nums">{p.label.slice(2)}</div>
-              </div>
-            );
-          })}
-        </div>
+        <NetByYearStrip
+          points={netSeries}
+          ariaLabel={`${d.name} revenue minus spending by year`}
+        />
       </div>
 
       {firstBalance && lastBalance && firstBalance !== lastBalance && (
@@ -543,80 +581,6 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
         adjustments, so the two can differ.
       </p>
     </div>
-  );
-}
-
-/**
- * The "Big 3" - special education, transportation, and MSOC - as one card:
- * the funding this district received against what it actually spent, as AESD
- * reports it, in the framing Washington's school-leader associations use when they lobby for
- * the same three lines. The name gives a reader language that works outside
- * this site: a school board, a legislator's office, and AESD's own dashboard
- * all call these three gaps the Big 3.
- *
- * Amounts and gaps go through alignPair so each pair of printed bars subtracts
- * to its own printed gap - same convention as the district brief.
- */
-function Big3Gap({
-  title,
-  detail,
-  cost,
-  funding,
-}: {
-  title: string;
-  detail: string;
-  cost: number;
-  funding: number;
-}) {
-  const covered = cost <= funding;
-  const pair = alignPair(Math.max(cost, funding), Math.min(cost, funding), 3, 10_000);
-  const money = (n: number) => fmtMoneyOnGrid(n, pair.step);
-  const rows = covered
-    ? [
-        { label: 'Funding it receives', amount: pair.a, tone: 'full' as const },
-        { label: 'What it really costs', amount: pair.b, tone: 'short' as const },
-      ]
-    : [
-        { label: 'What it really costs', amount: pair.a, tone: 'full' as const },
-        { label: 'Funding it receives', amount: pair.b, tone: 'short' as const },
-      ];
-
-  return (
-    <figure
-      role="img"
-      aria-label={`${title}. ${rows[0].label}: ${money(rows[0].amount)}. ${rows[1].label}: ${money(rows[1].amount)}. ${
-        covered
-          ? 'Its funding covered it.'
-          : `${money(pair.gap)} short.`
-      }`}
-    >
-      <figcaption>
-        <p className="font-semibold text-ink">{title}</p>
-        <p className="text-xs text-ink-muted">{detail}</p>
-      </figcaption>
-      <div className="mt-3 space-y-2.5">
-        {rows.map((row) => (
-          <div key={row.label}>
-            <div className="flex items-baseline justify-between gap-3 text-xs text-ink-secondary">
-              <span>{row.label}</span>
-              <span className="font-bold tabular-nums text-ink">{money(row.amount)}</span>
-            </div>
-            <div className="mt-1 h-5 w-full rounded-md bg-paper">
-              <div
-                className={`h-full rounded-md ${row.tone === 'full' ? 'bg-accent' : 'bg-accent-soft'}`}
-                style={{ width: `${Math.max(2, (100 * row.amount) / (pair.a || 1))}%` }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-      <p
-        aria-hidden
-        className={`mt-2 text-sm font-bold ${covered ? 'text-good' : 'text-critical'}`}
-      >
-        {covered ? 'Covered by its funding' : `${money(pair.gap)} short`}
-      </p>
-    </figure>
   );
 }
 
@@ -701,6 +665,14 @@ function BeyondBig3Card({ district: d }: { district: District }) {
   );
 }
 
+/**
+ * The "Big 3" - special education, transportation, and MSOC - as one card:
+ * the funding this district received against what it actually spent, as AESD
+ * reports it, in the framing Washington's school-leader associations use when they lobby for
+ * the same three lines. The name gives a reader language that works outside
+ * this site: a school board, a legislator's office, and AESD's own dashboard
+ * all call these three gaps the Big 3.
+ */
 function Big3Card({ district: d }: { district: District }) {
   const big3 = BIG3[d.code];
   if (!big3) return null;

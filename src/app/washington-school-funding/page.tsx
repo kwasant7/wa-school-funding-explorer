@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TopicPage, TopicSection } from '@/components/topic/TopicPage';
 import { pageMetadata } from '@/lib/site-metadata';
-import { ALLOCATION_TOTALS, STATEWIDE } from '@/lib/topic-stats';
+import { ALLOCATION_TOTALS, STATEWIDE, programGap } from '@/lib/topic-stats';
+import { BIG3_YEAR } from '@/lib/big3';
+import { STATEWIDE_CODE } from '@/lib/selected-district';
 import { largestDistricts } from '@/lib/district-profile';
 import { districtPath, DISTRICT_REFS } from '@/lib/district-slug';
 import { fmtInt, fmtMoney, fmtMoneyFull, pct } from '@/lib/format';
@@ -36,6 +38,9 @@ export default function WashingtonSchoolFundingPage() {
   const rev = STATEWIDE.revenues;
   const a = ALLOCATION_TOTALS;
   const largest = largestDistricts(8);
+  // The three Big 3 gaps exactly as their own topic pages print them.
+  const big3Gap =
+    programGap('sped').gap + programGap('msoc').gap + programGap('transportation').gap;
 
   return (
     <TopicPage
@@ -229,6 +234,15 @@ export default function WashingtonSchoolFundingPage() {
             - funded by its own formula, separate from basic education.
           </li>
         </ul>
+        <p>
+          Counting every source that pays for them, the three together cost{' '}
+          <strong className="text-ink">{fmtMoney(big3Gap)}</strong> more in{' '}
+          {BIG3_YEAR} than the funding that arrived. The{' '}
+          <Link href={`/districts?d=${STATEWIDE_CODE}`} className="text-accent hover:underline">
+            statewide profile in the District Explorer
+          </Link>{' '}
+          sets each one beside the state&apos;s revenue, spending and reserves.
+        </p>
         <p>
           A fourth comparison sits outside the Big 3:{' '}
           <Link href="/substitute-teacher-funding" className="text-accent hover:underline">

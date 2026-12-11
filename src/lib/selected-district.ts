@@ -16,6 +16,18 @@ export const SELECTED_DISTRICT_KEY = 'wa-selected-district';
 export const DEFAULT_DISTRICT_CODE = '17001';
 
 /**
+ * The `?d=` value that opens the whole state in the District Explorer instead
+ * of one district. It is a view, not a district: it is never saved as the
+ * visitor's district, so Take Action and the simulator - which need a real
+ * one - still open on the district picked before.
+ *
+ * Kept here rather than in lib/statewide so the explorer can name the option
+ * without loading the statewide roll-ups until someone opens them.
+ */
+export const STATEWIDE_CODE = 'all';
+export const STATEWIDE_NAME = 'Washington (all districts)';
+
+/**
  * The visitor's saved district if it still exists in the data, otherwise the
  * default. `exists` is passed in because pages check against different data
  * (the latest year, the simulator's own table).

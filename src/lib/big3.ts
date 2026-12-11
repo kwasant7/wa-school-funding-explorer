@@ -18,6 +18,9 @@ export type Big3Record = Record<Big3Key, Big3Program> & {
 };
 
 export const BIG3_YEAR: string = big3Json.schoolYear;
+/** AESD's public Big 3 dashboard, the report these figures are read from. */
+export const BIG3_DASHBOARD_URL =
+  'https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9';
 const BIG3 = big3Json.districts as Record<string, Big3Record>;
 
 export const BIG3_KEYS: readonly Big3Key[] = ['sped', 'transportation', 'msoc'];
