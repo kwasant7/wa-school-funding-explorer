@@ -15,10 +15,17 @@ import { LATEST, YEARS } from '@/lib/years';
   metadata and structured data without changing anything a visitor sees.
 */
 
+/*
+  The words people type are "Washington (State) K-12 / school funding", so the
+  title leads with exactly that. The old tail ("District Data & Funding Gaps")
+  ran the title to 70 characters and Google cut it off mid-phrase; the
+  description below still says both.
+*/
 export const metadata: Metadata = pageMetadata({
-  title: 'Washington K-12 School Funding Explorer | District Data & Funding Gaps',
+  title: 'Washington State K-12 School Funding Explorer | K12Funding.org',
+  titleIsComplete: true,
   description:
-    'Explore how Washington funds K-12 schools. Compare district revenue, funding gaps, special education, levies, transportation, and official OSPI data.',
+    'Explore how Washington State funds K-12 schools. Compare district revenue, funding gaps, special education, levies, transportation, and official OSPI data.',
   path: '/',
 });
 

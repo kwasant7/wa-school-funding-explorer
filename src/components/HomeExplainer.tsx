@@ -74,7 +74,7 @@ export default function HomeExplainer() {
         {/* The school-year control lives in the site header, beside the
             language control - see SchoolYearSwitcher. */}
         <h1 className="text-3xl md:text-5xl font-bold tracking-tight max-w-3xl">
-          How K-12 schools are funded
+          How K-12 schools are funded in Washington State
         </h1>
         <p className="mt-4 text-lg text-ink-secondary">
           The state funds a make-believe &ldquo;prototypical school&rdquo; and
