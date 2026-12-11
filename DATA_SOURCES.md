@@ -136,17 +136,21 @@ page (e.g. 2024-25:
 exact URL).
 
 **Surplus / (deficit)** shown on each district profile = revenues − expenditures
-for the year. This is the annual *change* in the general fund's balance: a
-negative value means the district spent more than it took in and drew down its
-reserves ("dipped into savings").
+for the year, as those two files total them. It is not the change in fund
+balance: transfers to other funds (capital projects, debt service, buses) sit
+outside the expenditure total, and prior-year adjustments move the balance too.
 
-**On fund balance itself:** OSPI's public bulk CSVs report revenue and
-expenditure *flows* but not the general fund's ending balance-sheet total
-(item 442 "Total Fund Balance" / item 431 "Unassigned Fund Balance" appear only
-in the smaller-funds extract, not the general fund). So the site reports the
-yearly change and its cumulative running total since 2019-20 — not the current
-savings on hand. The ending fund balance for a single district is available in
-that district's F-196 report on the Financial Reporting Summary.
+**Ending fund balance and reserve ratio.** OSPI's public bulk CSVs report
+revenue and expenditure *flows* but not the general fund's ending balance-sheet
+total (item 442 "Total Fund Balance" / item 431 "Unassigned Fund Balance" appear
+only in the smaller-funds extract, not the general fund). The site takes each
+district's ending total fund balance from fiscal.wa.gov's Washington School
+Finance workbook (https://fiscal.wa.gov/K12/WSFCurrent.xlsm, `FundBalance`
+sheet). [`scripts/build-fund-balance.py`](scripts/build-fund-balance.py) reads
+it into `scripts/raw/fund-balance.json`, and `fetch-data.mjs` merges each
+year's balance and the prior year's into the district record. The reserve ratio
+is that balance ÷ the year's expenditures; the change in savings shown on a
+profile is this year's balance minus last year's.
 
 **Join:** finances, Report Card headcount, and funding FTE are matched on the
 5-digit county-district code (`County District Code` ↔ `districtcode` ↔
@@ -178,13 +182,14 @@ enrollment net of high/non-high transfers) - plus the statutory assumptions from
 
 **Why the site models CY2027 rather than the current collection year.** The
 CY2027 "Voter Approved" column is the first one that reflects the **February 10
-and April 28, 2026 levy elections** - OSPI stamps it "updated final as of June
-26, 2026". The CY2026 voter-approved amounts are unchanged from the previous
+and April 28, 2026 levy elections** - OSPI stamps it "updated as of Oct 7,
+2026". The CY2026 voter-approved amounts are unchanged from the previous
 workbook, so staying on CY2026 would mean the site never reflected what
 districts just voted on. CY2027 is also the last year OSPI models from real
 inputs rather than pure projection: assessed valuation is the **actual** CY2025
 AV (the previous workbook carried only a projection of it, which ran about 4.4%
-high statewide), and enrollment is March 2025-26 AAFTE. Out-years 2028-2031 are
+high statewide), and enrollment is August 2025-26 AAFTE (the `District AAFTE`
+sheet, updated October 7, 2026). Out-years 2028-2031 are
 caseload-forecast projections and are deliberately not published here.
 
 The calculation reproduces LevyCalc rows Q, R, T, V, and X. Enrollment (row K)
@@ -213,7 +218,7 @@ $1,090.70, levy rate $2.27, payable $3,154,217 - an exact match).
 
 The LEA guarantee includes a one-year inflation enhancement that the 2026
 session cut from $250 to $150, which is why the guarantee steps back down to
-$2,178.78 in CY2028 rather than continuing to rise.
+$2,195.75 in CY2028 (LevyCalc D20) rather than continuing to rise.
 
 **Districts with no CY2027 authority.** Five districts that collect a levy in
 2026 have $0 approved for 2027. Two failed at the ballot on February 10, 2026 -
@@ -262,9 +267,10 @@ the cent for Lake Washington, Bellevue and Tacoma:
   dropout reengagement.
 
 "Funding" is therefore not "what the state pays": it includes federal and
-inter-district money, and a federal dollar counts on both sides. This differs
-from the allocation-versus-spending pairs on the district profile page, which
-use the state allocation only.
+inter-district money, and a federal dollar counts on both sides. The district
+profile page prints these same AESD figures. Its allocation-versus-spending
+pairs, which use the state allocation only, are the fallback for an entity AESD
+publishes no line for.
 
 ### Utilities & insurance, substitutes, and the special-education safety net
 
@@ -418,7 +424,8 @@ shoreline nor the lake layer is joined to any funding data.
 
 - **Two enrollment measures are intentional.** “Students” is October
   headcount; per-student funding divides general-fund revenues by final
-  annual-average K-12 plus Running Start funding FTE.
+  annual-average funding FTE: K-12 including ALE, plus Running Start, Open
+  Doors, Transitional Kindergarten and nonstandard K-12 (section 1).
 - **General fund only.** Capital projects, debt service, transportation
   vehicle, and ASB funds are excluded everywhere.
 - **Nominal dollars.** Trend charts are not inflation-adjusted (and say so).
