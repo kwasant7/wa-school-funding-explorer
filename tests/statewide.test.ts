@@ -47,7 +47,9 @@ describe('statewide year', () => {
       near(s.rev.total, sum((d) => d.rev.total), 1);
       near(s.exp, sum((d) => d.exp), 1);
       near(s.surplus, sum((d) => d.surplus), 1);
-      near(s.rev.local + s.rev.state + s.rev.federal + s.rev.other, s.rev.total, 1);
+      // Every entity's total is rounded on its own, up to $2 from its four
+      // rounded categories, and those differences add up across the state.
+      near(s.rev.local + s.rev.state + s.rev.federal + s.rev.other, s.rev.total, 2 * ds.length);
       assert.equal(s.enrollment, sum((d) => d.enrollment));
       assert.equal(s.deficits, ds.filter((d) => d.surplus < 0).length);
     });

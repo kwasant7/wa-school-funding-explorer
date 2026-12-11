@@ -106,8 +106,9 @@ describe('districtProfile', () => {
   it('reports revenue components that sum to the total', () => {
     const p = districtProfile(DISTRICT_REFS[0].code)!;
     const { local, state, federal, other, total } = p.revenue;
-    // Cent-level rounding in the source data, not a recomputation.
-    assert.ok(Math.abs(local + state + federal + other - total) < 1);
+    // Each figure is rounded to the dollar on its own from the F-196 sums, so
+    // the four can land $1 or $2 either side of the total.
+    assert.ok(Math.abs(local + state + federal + other - total) <= 2);
   });
 
   it('only counts positive gaps as locally covered', () => {

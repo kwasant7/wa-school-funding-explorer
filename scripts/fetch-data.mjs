@@ -454,8 +454,12 @@ async function buildYear({ label, enrollmentId, revenueFile, expenditureFile, re
     const roundedState = Math.round(state);
     const roundedFederal = Math.round(federal);
     const roundedOther = Math.round(other);
-    const roundedTotal =
-      roundedLocal + roundedState + roundedFederal + roundedOther;
+    // Rounded from the unrounded total, not added up from the four rounded
+    // categories, so it is the figure OSPI's own F-196 total rounds to. The
+    // categories can therefore add up to $1 or $2 either side of it. Rounded
+    // to the cent first: a sum of floats lands a hair under an exact .50 (two
+    // 2023-24 totals did) and would otherwise round down.
+    const roundedTotal = Math.round(Math.round(total * 100) / 100);
     const roundedExp = Math.round(expenditures.get(code) || 0);
     const fundBalance = fundBalanceData[label]?.[code] ?? null;
     // Last year's ending balance, so the page can show how much the balance

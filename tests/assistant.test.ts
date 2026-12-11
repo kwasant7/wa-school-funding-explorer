@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { statewideContext } from '@/lib/assistant/context';
-import { LATEST, YEARS } from '@/lib/data';
+import { LATEST, YEARS, yearData } from '@/lib/data';
 import {
   extractBillNumbers,
   findDistrictsInQuery,
@@ -414,7 +414,9 @@ describe('statewide context', () => {
   it('adds up: the revenue split equals the total', () => {
     const { revenue } = statewideContext(LATEST);
     const parts = revenue.state + revenue.local + revenue.federal + revenue.other;
-    // Rounded independently, so allow a dollar of drift per component.
-    assert.ok(Math.abs(parts - revenue.total) <= 4, `${parts} vs ${revenue.total}`);
+    // Every entity's total is rounded on its own, up to $2 from its four
+    // rounded categories, and those differences add up across the state.
+    const tolerance = 2 * yearData(LATEST).districts.length;
+    assert.ok(Math.abs(parts - revenue.total) <= tolerance, `${parts} vs ${revenue.total}`);
   });
 });

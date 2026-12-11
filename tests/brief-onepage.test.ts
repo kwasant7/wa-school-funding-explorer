@@ -53,7 +53,9 @@ describe('one-page tiles and charts', () => {
       ['state', 'local', 'federal', 'other']
     );
     const sum = revenue.parts.reduce((s, p) => s + p.amount, 0);
-    assert.ok(Math.abs(sum - revenue.total) < 1, 'parts do not add up to the total');
+    // Each part and the total are rounded to the dollar on their own, so the
+    // parts can land $1 or $2 either side of it.
+    assert.ok(Math.abs(sum - revenue.total) <= 2, 'parts do not add up to the total');
     const percent = revenue.parts.reduce((s, p) => s + p.percent, 0);
     assert.ok(percent >= 98 && percent <= 102, `percentages sum to ${percent}`);
   });

@@ -115,6 +115,11 @@ Total funding = codes 1000–9000. Code 9000 is included in “Other” so the
 dashboard reconciles to OSPI's complete general-fund revenue and other
 financing-source presentation.
 
+Each category and the total are rounded to the whole dollar separately, from
+the unrounded F-196 sums. Every figure therefore equals OSPI's own figure
+rounded, and the four categories can add up to $1 or $2 either side of the
+total.
+
 The four categories copy fiscal.wa.gov's K12FinanceDistrict report
 (https://fiscal.wa.gov/K12/K12FinanceDistrict) so each figure matches a row
 there: Local = 1000 only ("Local Taxes", footnote 7), Other = 2000 + 7000 +

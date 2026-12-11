@@ -244,6 +244,13 @@ export default function DistrictPage({ params }: Params) {
             Sources &amp; Methodology
           </Link>{' '}
           for the revenue codes behind each row.
+          {rev.state + rev.local + rev.federal + rev.other !== rev.total && (
+            <>
+              {' '}
+              Each row is rounded to the dollar on its own, so the four can add
+              up to a dollar or two away from the total.
+            </>
+          )}
         </p>
       </Section>
 
