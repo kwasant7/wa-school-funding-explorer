@@ -160,6 +160,8 @@ export type RankedDistrict = {
   name: string;
   href: string;
   fte: number;
+  /** The count `gapPerPupil` divides by: AESD's where it has one, else `fte`. */
+  students: number;
   gap: number;
   gapPerPupil: number;
 };
@@ -194,6 +196,7 @@ export function rankedByGap(
       name: d.name,
       href: districtPath(d.code),
       fte,
+      students: divisor,
       gap,
       gapPerPupil: divisor > 0 ? gap / divisor : 0,
     });

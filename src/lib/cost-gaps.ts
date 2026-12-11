@@ -179,6 +179,7 @@ export function rankedByCostGap(
       name: d.name,
       href: districtPath(d.code),
       fte,
+      students: divisor,
       gap,
       gapPerPupil: divisor > 0 ? gap / divisor : 0,
     });

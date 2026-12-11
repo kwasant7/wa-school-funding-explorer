@@ -252,7 +252,7 @@
     "AESD's Big 3 dashboard": "Panel de los 3 grandes de AESD",
     "AESD's Big 3 dashboard ↗": "Panel de los 3 grandes de AESD ↗",
     "AESD's operating-cost figure here includes": "La cifra de costos operativos de AESD aquí incluye",
-    "All figures are OSPI actuals for": "Todas las cifras son datos reales de OSPI para",
+    "Unless a section names another source or year, figures are OSPI actuals for": "A menos que una sección indique otra fuente u otro año, las cifras son datos reales de OSPI para",
     "All four steps with a worked example using real district numbers.": "Los cuatro pasos con un ejemplo elaborado utilizando números de distrito reales.",
     "All numbers come from OSPI records for": "Todos los números provienen de registros OSPI para",
     "All orders in the case: 2012 decision, 2014 contempt, 2015 sanctions, 2018 termination": "Todas las órdenes del caso: fallo de 2012, desacato de 2014, sanciones de 2015, cierre de 2018",
@@ -1037,7 +1037,7 @@
     "rate set for 2025-26, while the spending it is compared against is 2024-25 actuals, so the two sit one year apart. The slider also models a single flat rate and leaves out the separate": "tasa fijada para 2025-26, mientras que el gasto con el que se compara es el real de 2024-25, por lo que ambos están separados por un año. El control deslizante también modela una sola tasa plana y deja fuera las",
     "rates a school district's general fund by how many days its ending fund balance would cover, and rates anything under": "califica el fondo general de un distrito escolar según cuántos días cubriría su saldo final del fondo, y califica cualquier valor inferior a",
     "rather than a grant.": "en lugar de una subvención.",
-    "rather than a round number - and why it steps back down to $2,179 in": "en lugar de un número redondo, y por qué vuelve a bajar a $2.179 en",
+    "rather than a round number - and why it steps back down to $2,196 in": "en lugar de un número redondo, y por qué vuelve a bajar a $2.196 en",
     "RCW 28A.150.260": "RCW 28A.150.260",
     "RCW 28A.150.260 defines a prototype for each grade span. These are the school-level staffing allocations for all three; faded figures are fractions of a full-time position.": "RCW 28A.150.260 define un prototipo para cada tramo de grado. Estas son las asignaciones de personal a nivel escolar para los tres; las cifras descoloridas son fracciones de un puesto de tiempo completo.",
     "RCW 28A.150.390": "RCW 28A.150.390",
@@ -1708,7 +1708,9 @@
     "Over 95%": "Más del 95%",
     "State limits cap the levy voters approved": "Los límites estatales limitan el impuesto aprobado por los votantes",
     "How K-12 schools are funded in Washington State": "Cómo se financian las escuelas K-12 en el estado de Washington",
-    "Guides": "Guías"
+    "Guides": "Guías",
+    "Funded students is the count each per-student figure divides by: AESD's K-12 plus alternative-learning count where it publishes one, otherwise funding FTE.": "«Estudiantes financiados» es el número por el que se divide cada cifra por estudiante: el recuento de AESD de K-12 más aprendizaje alternativo cuando lo publica; si no, el FTE de financiamiento.",
+    "The ending fund balance comes from fiscal.wa.gov's statewide school-finance workbook.": "El saldo final del fondo proviene del libro de finanzas escolares estatal de fiscal.wa.gov."
   },
   "zh": {
     "- a flat per-student amount covering everything that is not staff pay.": "- 每个学生的固定金额，涵盖员工工资以外的所有费用。",
@@ -1963,7 +1965,7 @@
     "AESD's Big 3 dashboard": "AESD 的“三巨头”仪表板",
     "AESD's Big 3 dashboard ↗": "AESD 的“三巨头”仪表板 ↗",
     "AESD's operating-cost figure here includes": "AESD 的运营成本数据包括",
-    "All figures are OSPI actuals for": "所有数字均为 OSPI 实际值",
+    "Unless a section names another source or year, figures are OSPI actuals for": "除非某一部分注明了其他来源或年份，否则数字均为 OSPI 实际值，学年为",
     "All four steps with a worked example using real district numbers.": "全部四个步骤，配一个使用真实学区数据的演算示例。",
     "All numbers come from OSPI records for": "所有数字均来自 OSPI 记录",
     "All orders in the case: 2012 decision, 2014 contempt, 2015 sanctions, 2018 termination": "本案所有命令：2012 年决定、2014 年藐视法庭、2015 年制裁、2018 年终止",
@@ -2748,7 +2750,7 @@
     "rate set for 2025-26, while the spending it is compared against is 2024-25 actuals, so the two sit one year apart. The slider also models a single flat rate and leaves out the separate": "费率为 2025-26 年设定，而与之比较的支出是 2024-25 年实际值，因此两者相差一年。该滑块还只模拟单一统一费率，并省略了单独的",
     "rates a school district's general fund by how many days its ending fund balance would cover, and rates anything under": "根据期末资金余额可支撑多少天来评估学区的普通基金，并将低于",
     "rather than a grant.": "而不是补助金。",
-    "rather than a round number - and why it steps back down to $2,179 in": "而不是一个整数 - 以及为什么它会回落至 2,179 美元",
+    "rather than a round number - and why it steps back down to $2,196 in": "而不是一个整数 - 以及为什么它会回落至 2,196 美元",
     "RCW 28A.150.260": "RCW 28A.150.260",
     "RCW 28A.150.260 defines a prototype for each grade span. These are the school-level staffing allocations for all three; faded figures are fractions of a full-time position.": "RCW 28A.150.260 为每个年级段定义了一所原型学校。以下是三种原型学校在学校层面的人员配置；浅色数字表示不足一个全职职位的部分。",
     "RCW 28A.150.390": "RCW 28A.150.390",
@@ -3419,7 +3421,9 @@
     "Over 95%": "95%以上",
     "State limits cap the levy voters approved": "州限制选民批准的征税上限",
     "How K-12 schools are funded in Washington State": "华盛顿州 K-12 学校的资金来源",
-    "Guides": "指南"
+    "Guides": "指南",
+    "Funded students is the count each per-student figure divides by: AESD's K-12 plus alternative-learning count where it publishes one, otherwise funding FTE.": "“资助学生”是每个生均数字所除以的人数：AESD 公布时采用其 K-12 加替代学习人数，否则采用资助 FTE。",
+    "The ending fund balance comes from fiscal.wa.gov's statewide school-finance workbook.": "期末资金余额来自 fiscal.wa.gov 的全州学校财务工作簿。"
   },
   "vi": {
     "- a flat per-student amount covering everything that is not staff pay.": "- một khoản tiền cố định cho mỗi học sinh bao gồm mọi thứ không phải là lương của nhân viên.",
@@ -3674,7 +3678,7 @@
     "AESD's Big 3 dashboard": "Bảng điều khiển Big 3 của AESD",
     "AESD's Big 3 dashboard ↗": "Bảng điều khiển Big 3 của AESD ↗",
     "AESD's operating-cost figure here includes": "Con số chi phí hoạt động của AESD ở đây bao gồm",
-    "All figures are OSPI actuals for": "Tất cả số liệu là số liệu thực tế của OSPI cho",
+    "Unless a section names another source or year, figures are OSPI actuals for": "Trừ khi một phần nêu nguồn hoặc năm khác, các số liệu là số liệu thực tế của OSPI cho",
     "All four steps with a worked example using real district numbers.": "Cả bốn bước với một ví dụ minh họa dùng số liệu thực của học khu.",
     "All numbers come from OSPI records for": "Tất cả các số đến từ hồ sơ OSPI cho",
     "All orders in the case: 2012 decision, 2014 contempt, 2015 sanctions, 2018 termination": "Tất cả các án lệnh trong vụ kiện: phán quyết 2012, án khinh thường tòa án 2014, chế tài 2015, kết thúc vụ kiện 2018",
@@ -4459,7 +4463,7 @@
     "rate set for 2025-26, while the spending it is compared against is 2024-25 actuals, so the two sit one year apart. The slider also models a single flat rate and leaves out the separate": "mức được ấn định cho năm 2025-26, trong khi phần chi tiêu đem so là số thực tế 2024-25, nên hai bên lệch nhau một năm. Thanh trượt cũng chỉ mô hình hóa một mức cố định duy nhất và bỏ qua khoản riêng",
     "rates a school district's general fund by how many days its ending fund balance would cover, and rates anything under": "của văn phòng này đánh giá quỹ chung của học khu theo số ngày mà số dư quỹ cuối kỳ có thể chi trả, và đánh giá mọi mức dưới",
     "rather than a grant.": "hơn là một khoản trợ cấp.",
-    "rather than a round number - and why it steps back down to $2,179 in": "chứ không phải một con số tròn - và tại sao nó giảm trở lại còn $2,179 vào",
+    "rather than a round number - and why it steps back down to $2,196 in": "chứ không phải một con số tròn - và tại sao nó giảm trở lại còn $2,196 vào",
     "RCW 28A.150.260": "RCW 28A.150.260",
     "RCW 28A.150.260 defines a prototype for each grade span. These are the school-level staffing allocations for all three; faded figures are fractions of a full-time position.": "RCW 28A.150.260 xác định nguyên mẫu cho từng cấp lớp. Đây là sự phân bổ nhân sự cấp trường cho cả ba; số liệu bị mờ là phần nhỏ của vị trí toàn thời gian.",
     "RCW 28A.150.390": "RCW 28A.150.390",
@@ -5130,7 +5134,9 @@
     "Over 95%": "Trên 95%",
     "State limits cap the levy voters approved": "Giới hạn của tiểu bang giới hạn mức thuế mà cử tri đã phê duyệt",
     "How K-12 schools are funded in Washington State": "Các trường K-12 ở tiểu bang Washington được tài trợ như thế nào",
-    "Guides": "Hướng dẫn"
+    "Guides": "Hướng dẫn",
+    "Funded students is the count each per-student figure divides by: AESD's K-12 plus alternative-learning count where it publishes one, otherwise funding FTE.": "“Học sinh được tài trợ” là số mà mỗi số liệu trên mỗi học sinh được chia cho: số học sinh K-12 cộng học tập thay thế của AESD nếu AESD công bố, nếu không thì là FTE tài trợ.",
+    "The ending fund balance comes from fiscal.wa.gov's statewide school-finance workbook.": "Số dư quỹ cuối kỳ được lấy từ sổ làm việc tài chính trường học toàn tiểu bang của fiscal.wa.gov."
   },
   "ru": {
     "- a flat per-student amount covering everything that is not staff pay.": "- фиксированная сумма на одного учащегося, покрывающая все, кроме заработной платы персонала.",
@@ -5385,7 +5391,7 @@
     "AESD's Big 3 dashboard": "Панель управления AESD «Большая тройка»",
     "AESD's Big 3 dashboard ↗": "Панель управления AESD «Большая тройка» ↗",
     "AESD's operating-cost figure here includes": "Данные об эксплуатационных расходах AESD включают в себя",
-    "All figures are OSPI actuals for": "Все цифры являются фактическими данными OSPI для",
+    "Unless a section names another source or year, figures are OSPI actuals for": "Если в разделе не указан другой источник или год, цифры являются фактическими данными OSPI для",
     "All four steps with a worked example using real district numbers.": "Все четыре шага с проработанным примером с использованием реальных цифр округов.",
     "All numbers come from OSPI records for": "Все цифры взяты из записей OSPI для",
     "All orders in the case: 2012 decision, 2014 contempt, 2015 sanctions, 2018 termination": "Все постановления по делу: решение 2012 г., неуважение к суду 2014 г., санкции 2015 г., закрытие дела 2018 г.",
@@ -6170,7 +6176,7 @@
     "rate set for 2025-26, while the spending it is compared against is 2024-25 actuals, so the two sit one year apart. The slider also models a single flat rate and leaves out the separate": "ставка установлена на 2025–26 год, а расходы, с которыми она сравнивается, — фактические данные 2024–25, так что между ними один год. Ползунок также моделирует одну плоскую ставку и не учитывает отдельную",
     "rates a school district's general fund by how many days its ending fund balance would cover, and rates anything under": "оценивает общий фонд школьного округа по тому, на сколько дней хватит конечного остатка средств, и оценивает всё, что ниже",
     "rather than a grant.": "а не грант.",
-    "rather than a round number - and why it steps back down to $2,179 in": "а не круглая цифра – и почему она снижается до 2179 долларов в",
+    "rather than a round number - and why it steps back down to $2,196 in": "а не круглая цифра – и почему она снижается до 2196 долларов в",
     "RCW 28A.150.260": "RCW 28A.150.260",
     "RCW 28A.150.260 defines a prototype for each grade span. These are the school-level staffing allocations for all three; faded figures are fractions of a full-time position.": "RCW 28A.150.260 определяет прототип для каждой ступени классов. Это школьные штатные нормативы для всех трёх; бледные цифры — доли полной ставки.",
     "RCW 28A.150.390": "RCW 28A.150.390",
@@ -6841,7 +6847,9 @@
     "Over 95%": "Более 95%",
     "State limits cap the levy voters approved": "Государственные лимиты, одобренные избирателями",
     "How K-12 schools are funded in Washington State": "Как финансируются школы K-12 в штате Вашингтон",
-    "Guides": "Руководства"
+    "Guides": "Руководства",
+    "Funded students is the count each per-student figure divides by: AESD's K-12 plus alternative-learning count where it publishes one, otherwise funding FTE.": "«Финансируемые учащиеся» — это число, на которое делится каждый показатель на одного учащегося: данные AESD по K-12 плюс альтернативное обучение, если AESD их публикует, иначе FTE для финансирования.",
+    "The ending fund balance comes from fiscal.wa.gov's statewide school-finance workbook.": "Конечный остаток средств взят из сводной книги школьных финансов штата на fiscal.wa.gov."
   },
   "tl": {
     "- a flat per-student amount covering everything that is not staff pay.": "- isang flat na halagang bawat mag-aaral na sumasaklaw sa lahat ng hindi suweldo ng kawani.",
@@ -7096,7 +7104,7 @@
     "AESD's Big 3 dashboard": "Ang Big 3 dashboard ng AESD",
     "AESD's Big 3 dashboard ↗": "Ang Big 3 dashboard ng AESD ↗",
     "AESD's operating-cost figure here includes": "Kasama dito ang operating-cost figure ng AESD",
-    "All figures are OSPI actuals for": "Ang lahat ng mga numero ay OSPI actuals para sa",
+    "Unless a section names another source or year, figures are OSPI actuals for": "Maliban kung may ibang pinagmulan o taon na binanggit sa isang seksyon, ang mga numero ay OSPI actuals para sa",
     "All four steps with a worked example using real district numbers.": "Lahat ng apat na hakbang na may detalyadong halimbawa gamit ang totoong mga numero ng distrito.",
     "All numbers come from OSPI records for": "Ang lahat ng mga numero ay nagmula sa mga talaan ng OSPI para sa",
     "All orders in the case: 2012 decision, 2014 contempt, 2015 sanctions, 2018 termination": "Lahat ng utos sa kaso: 2012 desisyon, 2014 contempt, 2015 sanction, 2018 termination",
@@ -7881,7 +7889,7 @@
     "rate set for 2025-26, while the spending it is compared against is 2024-25 actuals, so the two sit one year apart. The slider also models a single flat rate and leaves out the separate": "rate na itinakda para sa 2025-26, habang ang paggastang pinaghahambingan dito ay 2024-25 actuals, kaya magkalayo ng isang taon ang dalawa. Nagmomodelo rin ang slider ng iisang flat rate at hindi isinasama ang hiwalay na",
     "rates a school district's general fund by how many days its ending fund balance would cover, and rates anything under": "nito ay nagra-rate sa general fund ng isang distrito ng paaralan ayon sa kung ilang araw kayang tustusan ng pangwakas na balanse ng pondo nito, at itinuturing ang anumang mas mababa sa",
     "rather than a grant.": "sa halip na isang grant.",
-    "rather than a round number - and why it steps back down to $2,179 in": "sa halip na isang bilog na numero - at kung bakit bumababa itong muli sa $2,179 sa",
+    "rather than a round number - and why it steps back down to $2,196 in": "sa halip na isang bilog na numero - at kung bakit bumababa itong muli sa $2,196 sa",
     "RCW 28A.150.260": "RCW 28A.150.260",
     "RCW 28A.150.260 defines a prototype for each grade span. These are the school-level staffing allocations for all three; faded figures are fractions of a full-time position.": "Tinutukoy ng RCW 28A.150.260 ang isang prototype para sa bawat grade span. Ito ang mga alokasyon ng kawani sa antas ng paaralan para sa lahat ng tatlo; Ang mga kupas na numero ay mga fraction ng isang full-time na posisyon.",
     "RCW 28A.150.390": "RCW 28A.150.390",
@@ -8552,7 +8560,9 @@
     "Over 95%": "Higit sa 95%",
     "State limits cap the levy voters approved": "Nililimitahan ng mga limitasyon ng estado ang pagpapataw ng mga botante na naaprubahan",
     "How K-12 schools are funded in Washington State": "Paano pinondohan ang mga paaralang K-12 sa Estado ng Washington",
-    "Guides": "Mga gabay"
+    "Guides": "Mga gabay",
+    "Funded students is the count each per-student figure divides by: AESD's K-12 plus alternative-learning count where it publishes one, otherwise funding FTE.": "Ang \"Mga pinondohang mag-aaral\" ay ang bilang na pinaghahatian ng bawat halaga kada estudyante: ang bilang ng AESD na K-12 at alternative learning kung inilalathala nito, kung hindi ay funding FTE.",
+    "The ending fund balance comes from fiscal.wa.gov's statewide school-finance workbook.": "Ang pangwakas na balanse ng pondo ay mula sa statewide school-finance workbook ng fiscal.wa.gov."
   },
   "ko": {
     "- a flat per-student amount covering everything that is not staff pay.": "- 교직원 급여가 아닌 모든 금액을 포함하는 학생당 정액 금액입니다.",
@@ -8807,7 +8817,7 @@
     "AESD's Big 3 dashboard": "AESD의 Big 3 대시보드",
     "AESD's Big 3 dashboard ↗": "AESD의 Big 3 대시보드 ↗",
     "AESD's operating-cost figure here includes": "AESD의 운영비 수치에는",
-    "All figures are OSPI actuals for": "모든 수치는 다음 연도의 OSPI 실적치입니다:",
+    "Unless a section names another source or year, figures are OSPI actuals for": "섹션에 다른 출처나 연도가 표시되지 않은 한, 수치는 다음 연도의 OSPI 실적치입니다:",
     "All four steps with a worked example using real district numbers.": "실제 학군 수치를 사용한 계산 예시와 함께 네 단계를 모두 설명합니다.",
     "All numbers come from OSPI records for": "모든 수치는 다음 연도의 OSPI 기록에서 나옵니다:",
     "All orders in the case: 2012 decision, 2014 contempt, 2015 sanctions, 2018 termination": "이 사건의 모든 명령: 2012년 판결, 2014년 법정 모욕 결정, 2015년 제재, 2018년 사건 종결",
@@ -9592,7 +9602,7 @@
     "rate set for 2025-26, while the spending it is compared against is 2024-25 actuals, so the two sit one year apart. The slider also models a single flat rate and leaves out the separate": "은 2025-26년에 설정된 단가인 반면, 비교 대상 지출은 2024-25년 실적치라서 두 값은 1년 차이가 있습니다. 또한 슬라이더는 단일 정액 단가만 모델링하며, 별도의 다음 항목은 제외합니다:",
     "rates a school district's general fund by how many days its ending fund balance would cover, and rates anything under": "는 학군 일반 기금을 기말 기금 잔고로 며칠을 버틸 수 있는지로 평가하며,",
     "rather than a grant.": "이며, 보조금이 아닙니다.",
-    "rather than a round number - and why it steps back down to $2,179 in": "딱 떨어지는 숫자가 아닌 이유 - 그리고 다음 연도에 $2,179로 다시 내려가는 이유:",
+    "rather than a round number - and why it steps back down to $2,196 in": "딱 떨어지는 숫자가 아닌 이유 - 그리고 다음 연도에 $2,196로 다시 내려가는 이유:",
     "RCW 28A.150.260": "RCW 28A.150.260",
     "RCW 28A.150.260 defines a prototype for each grade span. These are the school-level staffing allocations for all three; faded figures are fractions of a full-time position.": "RCW 28A.150.260은 학년 구간별 프로토타입을 정의합니다. 아래는 세 프로토타입 모두의 학교 단위 인력 배정이며, 흐리게 표시된 수치는 전일제 직위의 소수점 몫입니다.",
     "RCW 28A.150.390": "RCW 28A.150.390",
@@ -10263,6 +10273,8 @@
     "Over 95%": "95% 이상",
     "State limits cap the levy voters approved": "주정부의 추가 부담금 상한선 유권자가 승인함",
     "How K-12 schools are funded in Washington State": "워싱턴주에서 K-12 학교에 자금을 지원하는 방법",
-    "Guides": "안내"
+    "Guides": "안내",
+    "Funded students is the count each per-student figure divides by: AESD's K-12 plus alternative-learning count where it publishes one, otherwise funding FTE.": "'자금 지원 학생'은 학생당 금액을 나눌 때 쓰는 학생 수입니다: AESD가 발표한 경우 AESD의 K-12 및 대안 학습 학생 수, 그렇지 않으면 자금 FTE입니다.",
+    "The ending fund balance comes from fiscal.wa.gov's statewide school-finance workbook.": "기말잔고는 fiscal.wa.gov의 주 전체 학교 재정 워크북에서 가져왔습니다."
   }
 }

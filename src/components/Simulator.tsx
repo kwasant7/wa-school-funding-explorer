@@ -390,7 +390,7 @@ const BASELINE_ELL_PER_STUDENT = 1_800;
 const SPED_BASELINE_MULTIPLIER = simulatorControl('spedMultiplier')!.baseline;
 
 /*
-  Today's substitute allowance - days per funded certificated position and the
+  Today's substitute allowance - days per funded teacher and the
   daily rate - comes from the apportionment workbook's State Constants through
   cost-gaps.json, so the card quotes the budget's figures rather than a copy.
   The statewide day-equivalent (what districts actually paid, expressed in the
@@ -765,7 +765,7 @@ const LEVERS = [
     bill: (
       <>
         Set each year in the state operating budget and carried into OSPI&apos;s
-        apportionment workbook: {SUB_DAYS} days per certificated position at{' '}
+        apportionment workbook: {SUB_DAYS} days per funded teacher at{' '}
         {fmtMoneyCents(SUB_RATE)} a day in {COST_GAPS_YEAR}.
       </>
     ),
@@ -774,7 +774,8 @@ const LEVERS = [
         The prototypical school model generates certificated instructional
         positions - teachers, librarians, counselors - and the budget adds{' '}
         <strong className="text-ink">{SUB_DAYS} substitute days</strong> for each
-        one at a daily rate it sets, as part of the basic education allocation.
+        funded teacher at a daily rate it sets, as part of the basic education
+        allocation.
         Nothing ties those days to sick leave, training or the long-term
         absences a year brings: statewide, districts paid about{' '}
         <strong className="text-ink">
@@ -2186,8 +2187,8 @@ export default function Simulator() {
               are this site&apos;s own readings of OSPI&apos;s {COST_GAPS_YEAR}{' '}
               files, not AESD figures. The substitute allowance is the
               apportionment workbook&apos;s explicit substitute allocation (
-              {SUB_DAYS} days at {fmtMoneyCents(SUB_RATE)} per funded certificated
-              position); the pay it is compared with is certificated temporary
+              {SUB_DAYS} days at {fmtMoneyCents(SUB_RATE)} per funded
+              teacher); the pay it is compared with is certificated temporary
               salaries (NCES object 120) in the teaching activity, which can
               include temporary staff who are not substitutes. A district&apos;s
               &ldquo;actually pays&rdquo; is that pay expressed in days: {SUB_DAYS}{' '}

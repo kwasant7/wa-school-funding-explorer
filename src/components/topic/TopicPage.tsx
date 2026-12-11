@@ -177,7 +177,7 @@ export function GapTable({
                 </Link>
               </th>
               <td className="py-2 pr-4 text-right tabular-nums">
-                {fmtInt(Math.round(r.fte))}
+                {fmtInt(Math.round(r.students))}
               </td>
               <td className="py-2 pr-4 text-right tabular-nums">
                 {fmtSignedMoney(r.gap)}
@@ -189,6 +189,11 @@ export function GapTable({
           ))}
         </tbody>
       </table>
+      <p className="mt-2 text-xs text-ink-muted">
+        Funded students is the count each per-student figure divides by:
+        AESD&apos;s K-12 plus alternative-learning count where it publishes one,
+        otherwise funding FTE.
+      </p>
     </div>
   );
 }

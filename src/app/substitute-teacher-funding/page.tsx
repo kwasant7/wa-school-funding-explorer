@@ -52,7 +52,7 @@ export default function SubstituteTeacherFundingPage() {
         <>
           Washington&apos;s funding formula pays for substitute teachers at{' '}
           <strong className="text-ink">{DAYS} days</strong> per funded
-          certificated position, at {fmtMoneyCents(RATE)} a day. In{' '}
+          teacher, at {fmtMoneyCents(RATE)} a day. In{' '}
           {COST_GAPS_YEAR} that came to{' '}
           <strong className="text-ink">{fmtMoney(gap.allocated)}</strong>{' '}
           statewide, while districts paid{' '}
@@ -99,7 +99,8 @@ export default function SubstituteTeacherFundingPage() {
           The prototypical school model generates certificated instructional
           positions - classroom teachers, librarians, counselors and the other
           roles the statute funds - and the state budget adds {DAYS} substitute
-          days for each one at a daily rate it sets, {fmtMoneyCents(RATE)} in{' '}
+          days for each funded teacher at a daily rate it sets,{' '}
+          {fmtMoneyCents(RATE)} in{' '}
           {COST_GAPS_YEAR}. The money is part of the basic education allocation,
           not a separate grant: a district can spend it as it sees fit, and it
           can spend other money on substitutes.

@@ -9,6 +9,25 @@ const H = 120;
 const PAD = { top: 14, right: 52, bottom: 20, left: 8 };
 
 /**
+ * Gridline values on round numbers (1, 2 or 5 times a power of ten), at the
+ * widest spacing that still puts two of them inside the plot. Lines drawn at
+ * fixed fractions of the range carried labels such as "$17,106", which read as
+ * two more data points rather than as a scale.
+ */
+function gridValues(lo: number, hi: number): number[] {
+  const pow = 10 ** Math.floor(Math.log10(hi - lo));
+  for (const m of [5, 2, 1, 0.5, 0.2, 0.1]) {
+    const step = m * pow;
+    const first = Math.ceil(lo / step);
+    const last = Math.floor(hi / step);
+    if (last > first) {
+      return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step);
+    }
+  }
+  return [];
+}
+
+/**
  * Small single-series line chart across school years. Direct end label carries
  * the latest value; hover reveals each point.
  */
@@ -52,7 +71,10 @@ export default function TrendChart({
   if (run.length) runs.push(run);
 
   const lastIdx = points.map((p) => p.value).lastIndexOf(values[values.length - 1]);
-  const gridVals = [lo + (hi - lo) * 0.15, lo + (hi - lo) * 0.85];
+  // A series that barely moves can round two gridlines to the same label.
+  const gridVals = gridValues(lo, hi).filter(
+    (g, i, all) => i === 0 || format(g) !== format(all[i - 1])
+  );
   const active = hover !== null && points[hover].value !== null ? hover : null;
 
   return (

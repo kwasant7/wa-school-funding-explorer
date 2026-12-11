@@ -307,7 +307,7 @@ export const KNOWLEDGE: readonly Chunk[] = [
   {
     id: 'substitutes',
     title: 'Substitute teacher funding',
-    text: "The prototypical school model funds substitute teachers at four days per funded certificated position, at a daily rate the state budget sets each year. The allowance is part of the basic education allocation, not a separate grant, and nothing ties it to actual sick leave, training days or long-term absences. Statewide, districts' temporary certificated teaching pay runs several times the allowance; each district's own figures are in the 'Beyond the Big 3' block on its page, for the one school year the site holds. The spending figure counts all certificated temporary pay in teaching, so it can include temporary teachers who are not substitutes.",
+    text: "The prototypical school model funds substitute teachers at four days per funded teacher, at a daily rate the state budget sets each year. The allowance is part of the basic education allocation, not a separate grant, and nothing ties it to actual sick leave, training days or long-term absences. Statewide, districts' temporary certificated teaching pay runs several times the allowance; each district's own figures are in the 'Beyond the Big 3' block on its page, for the one school year the site holds. The spending figure counts all certificated temporary pay in teaching, so it can include temporary teachers who are not substitutes.",
     sourceIds: ['site-substitutes', 'site-districts', 'ospi-apportionment'],
     keywords: ['substitute', 'substitutes', 'sub', 'subs', 'temporary', 'sick leave', 'cover', 'four days', 'absence'],
   },

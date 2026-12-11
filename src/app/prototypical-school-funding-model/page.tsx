@@ -138,7 +138,7 @@ export default function PrototypicalModelPage() {
           <strong className="text-ink">regionalization factor</strong>, an
           uplift set off local housing values that pays more per position where
           hiring costs more (RCW 28A.150.412). Benefits are added on top, and
-          each certificated position carries a small allowance for{' '}
+          each funded teacher carries a small allowance for{' '}
           <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
             substitute days
           </Link>

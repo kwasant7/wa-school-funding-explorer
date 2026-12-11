@@ -22,7 +22,16 @@ import spendingJson from '@/data/spending.json';
 import { isSchoolDistrict } from '@/lib/entity';
 import regionalizationJson from '@/data/regionalization.json';
 import districtsJson from '@/data/districts.json';
-import { fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtSignedMoney, pct } from '@/lib/format';
+import {
+  alignPair,
+  fmtInt,
+  fmtMoney,
+  fmtMoneyCents,
+  fmtMoneyFull,
+  fmtMoneyOnGrid,
+  fmtSignedMoney,
+  pct,
+} from '@/lib/format';
 import {
   COST_GAPS_FORMULA,
   COST_GAPS_YEAR,
@@ -539,19 +548,29 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
         />
       </div>
 
-      {firstBalance && lastBalance && firstBalance !== lastBalance && (
-        <p className="mt-4 text-sm text-ink-secondary">
-          <span data-no-translate>{d.name}</span>&apos;s fund balance went from{' '}
-          {fmtSignedMoney(firstBalance.value).replace('+', '')} at the end of{' '}
-          {firstBalance.label} to {fmtSignedMoney(lastBalance.value).replace('+', '')}{' '}
-          at the end of {lastBalance.label}, a{' '}
-          <strong className={lastBalance.value < firstBalance.value ? 'text-critical' : 'text-good'}>
-            {lastBalance.value < firstBalance.value ? 'drop' : 'rise'} of{' '}
-            {fmtMoney(Math.abs(lastBalance.value - firstBalance.value))}
-          </strong>
-          .
-        </p>
-      )}
+      {firstBalance && lastBalance && firstBalance !== lastBalance && (() => {
+        /*
+          Both balances and the change go onto one rounding grid, so the two
+          figures printed subtract to the third. Rounded separately, Yakima
+          read "$28.0M to $25.8M, a drop of $2.3M". The grid stops at $100K so
+          a small balance beside a large one keeps its size: Bellevue's −$694K
+          would otherwise print as −$1M.
+        */
+        const shown = alignPair(lastBalance.value, firstBalance.value, 2, 100_000);
+        return (
+          <p className="mt-4 text-sm text-ink-secondary">
+            <span data-no-translate>{d.name}</span>&apos;s fund balance went from{' '}
+            {fmtMoneyOnGrid(shown.b, shown.step)} at the end of{' '}
+            {firstBalance.label} to {fmtMoneyOnGrid(shown.a, shown.step)}{' '}
+            at the end of {lastBalance.label}, a{' '}
+            <strong className={shown.gap < 0 ? 'text-critical' : 'text-good'}>
+              {shown.gap < 0 ? 'drop' : 'rise'} of{' '}
+              {fmtMoneyOnGrid(Math.abs(shown.gap), shown.step)}
+            </strong>
+            .
+          </p>
+        );
+      })()}
       <p className="mt-2 text-xs text-ink-muted">
         OSPI F-196 actuals; fund balance and reserve ratio from fiscal.wa.gov.
         Bars show each year&apos;s revenue minus spending. The fund balance also

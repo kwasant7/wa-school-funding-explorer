@@ -406,7 +406,7 @@ export default function DistrictPage({ params }: Params) {
             are already inside {p.gaps.length > 0 ? 'the MSOC line above' : 'MSOC'},
             so that row is a closer look at MSOC, not an addition to it.
             Substitute pay is funded at {COST_GAPS_FORMULA.substituteDays} days
-            per funded certificated position, at{' '}
+            per funded teacher, at{' '}
             {fmtMoneyCents(COST_GAPS_FORMULA.substituteRatePerDay)} a day.
           </p>
           {p.beyondBig3.rows.length > 0 && (
@@ -640,7 +640,12 @@ export default function DistrictPage({ params }: Params) {
                   <>No enrichment levy approved for this year</>
                 ) : p.levy.maxLevy > 0 && p.levy.levy >= 0.95 * p.levy.maxLevy ? (
                   <>
-                    {Math.floor((100 * p.levy.levy) / p.levy.maxLevy)}% of the most
+                    {/* Rounded, but never "100%" for a levy still under the limit. */}
+                    {Math.min(
+                      p.levy.levy < p.levy.maxLevy ? 99 : 100,
+                      Math.round((100 * p.levy.levy) / p.levy.maxLevy)
+                    )}
+                    % of the most
                     state law allows ({fmtMoneyFull(p.levy.maxLevy)})
                   </>
                 ) : (
@@ -775,6 +780,8 @@ export default function DistrictPage({ params }: Params) {
               )}
             </p>
             <p className="mt-2 text-sm text-ink-muted">
+              The ending fund balance comes from fiscal.wa.gov&apos;s statewide
+              school-finance workbook.{' '}
               The 60-day benchmark comes from the State Auditor&apos;s Financial
               Intelligence Tool, which adopts the Government Finance Officers
               Association&apos;s two-month guideline. It is not a legal
@@ -851,7 +858,8 @@ export default function DistrictPage({ params }: Params) {
           </Link>
         </div>
         <p className="mt-6 text-sm text-ink-muted">
-          All figures are OSPI actuals for {p.schoolYear}, the most recent school
+          Unless a section names another source or year, figures are OSPI
+          actuals for {p.schoolYear}, the most recent school
           year with published F-196 revenue. Browse{' '}
           <Link href="/districts" className="text-accent hover:underline">
             all {DISTRICT_REFS.length} Washington districts and charters

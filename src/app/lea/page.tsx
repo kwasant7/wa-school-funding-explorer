@@ -241,7 +241,7 @@ export default function LeaPage() {
         the goal carries a one-year enhancement, which the 2026 session cut
         from $250 to $150 for {levyData.calendarYear}. That is why the goal is{' '}
         {fmtMoneyFull(LEA.leaThresholdPerPupil)} in {levyData.calendarYear}{' '}
-        rather than a round number - and why it steps back down to $2,179 in{' '}
+        rather than a round number - and why it steps back down to $2,196 in{' '}
         {levyData.calendarYear + 1}, when the enhancement drops away.
       </p>
 

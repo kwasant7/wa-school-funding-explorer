@@ -487,7 +487,7 @@ export default function SourcesPage() {
             ; its funding is the workbook&apos;s substitute allocation,{' '}
             {COST_GAPS_FORMULA.substituteDays} days at{' '}
             {money2(COST_GAPS_FORMULA.substituteRatePerDay)} per funded
-            certificated position. Safety-net applications and awards are read
+            teacher. Safety-net applications and awards are read
             from OSPI&apos;s{' '}
             <Ext href={COST_GAPS_SAFETY_NET_URL}>
               {COST_GAPS_YEAR} Safety Net Application Summary
