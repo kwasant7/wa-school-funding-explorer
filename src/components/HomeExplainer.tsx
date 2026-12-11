@@ -12,24 +12,31 @@ import ClassSizeViz from '@/components/interactive/ClassSizeViz';
 import FundingJourney from '@/components/interactive/FundingJourney';
 import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
 import { yearData as yearDataFor } from '@/lib/data';
-import { initialDistrictCode, writeSelectedDistrict } from '@/lib/selected-district';
+import {
+  DEFAULT_DISTRICT_CODE,
+  initialDistrictCode,
+  writeSelectedDistrict,
+} from '@/lib/selected-district';
 
 export default function HomeExplainer() {
   const [year, setYear] = useState(LATEST);
-  const [selectedDistrict, setSelectedDistrict] = useState<District | null>(null);
+  /*
+    Opens on the default district rather than on none, so the page the server
+    sends already carries the whole explainer. Starting empty and filling it in
+    after load left about a hundred words in that HTML: everything below the picker is
+    written about one district, and a crawler that does not run JavaScript, or
+    one whose JavaScript failed, saw none of it.
+  */
+  const [selectedDistrict, setSelectedDistrict] = useState<District | null>(
+    () =>
+      yearData(LATEST).districts.find((d) => d.code === DEFAULT_DISTRICT_CODE) ?? null
+  );
   /*
     Whatever the visitor picked on this page or any other - the Simulator and
     Take Action already restore it the same way. `restored` flips exactly once
     after that check, and keys DistrictQuickFind so it remounts with the right
-    initial district instead of the empty state it opened with.
-  */
-  /*
-    A first-time visitor has nothing saved, and the page used to open with no
-    district at all: every per-district panel below sat empty until they
-    thought to pick one, which reads as a page that hasn't finished loading
-    rather than one waiting for input. It falls back to the site-wide default
-    district so there is always something real on screen to react to.
-    A saved choice always wins - this only fills the empty case.
+    initial district instead of the default it opened with. A first-time
+    visitor has nothing saved and stays on that default.
   */
   const [restored, setRestored] = useState(false);
   useEffect(() => {

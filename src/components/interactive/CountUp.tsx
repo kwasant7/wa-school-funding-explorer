@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { isCrawler } from '@/lib/crawler';
 import { fmtInt, fmtMoney, fmtMoneyFull } from '@/lib/format';
 
 const FORMATS = {
@@ -50,6 +51,10 @@ export default function CountUp({
     if (!el || started.current) return;
     // Reduced motion: keep the real figure on screen, never animate it.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Nor for a crawler. Google's renderer recorded the home page with two
+    // tiles a quarter of the way up - "School districts 70", "Average per
+    // student $4,698" - because that is where they were when it looked.
+    if (isCrawler(navigator.userAgent)) return;
 
     let frame = 0;
     let settle: ReturnType<typeof setTimeout>;
