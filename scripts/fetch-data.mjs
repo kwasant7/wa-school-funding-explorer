@@ -597,7 +597,7 @@ async function main() {
     enrollment:
       'OSPI Report Card Enrollment by school year (data.wa.gov), district totals, all grades',
     fundingEnrollment:
-      'OSPI Final Enrollment Summary, annual-average K-12 FTE including ALE plus Running Start at college FTE (P-223/P-223RS)',
+      'OSPI Final Enrollment Summary, annual-average FTE: K-12 including ALE, plus Running Start, Open Doors, Transitional Kindergarten and non-standard-year K-12 (P-223/P-223RS)',
     finance:
       'OSPI F-196 General Fund revenue actuals by school year (ospi.k12.wa.us/safs-data-files)',
     generated: new Date().toISOString().slice(0, 10),
