@@ -999,7 +999,9 @@ const smallScaleIssue: Builder = (m) => {
   const proto = onlyHigh ? PROTOTYPES.high.proto : PROTOTYPES.elementary.proto;
   const modelSchools = onlyHigh ? `${proto}-student high schools` : `${proto}-student schools`;
   if (m.fte >= proto) return null;
-  const noun = isSchoolDistrict(m.record) ? 'district' : 'school';
+  // Whole sentences per noun, not a spliced-in word: the translation
+  // dictionary looks sentences up whole, and "district" alone has no entry.
+  const isDistrict = isSchoolDistrict(m.record);
   const students = fmtInt(Math.round(m.fte));
   const small = m.alloc?.smallSchool;
   const addedUnits = small ? small.cis + small.cas + small.cls : 0;
@@ -1007,7 +1009,7 @@ const smallScaleIssue: Builder = (m) => {
     kind: 'versus',
     aLabel: 'Students in the state model school',
     a: proto,
-    bLabel: `Students in this whole ${noun}`,
+    bLabel: isDistrict ? 'Students in this whole district' : 'Students in this whole school',
     b: Math.round(m.fte),
     gapLabel: 'One building costs the same either way',
     format: 'plain',
@@ -1016,8 +1018,10 @@ const smallScaleIssue: Builder = (m) => {
   if (addedUnits > 0) {
     return {
       id: 'smallScale',
-      title: `A very small ${noun}`,
-      fact: `The state formula is built around ${modelSchools}, and this ${noun} has ${students} students. The state's small-school rules add about ${addedUnits.toFixed(1)} staff positions on top of the formula so its schools have a minimum staff, but costs like a building and buses do not shrink with enrollment.`,
+      title: isDistrict ? 'A very small district' : 'A very small school',
+      fact: isDistrict
+        ? `The state formula is built around ${modelSchools}, and this district has ${students} students. The state's small-school rules add about ${addedUnits.toFixed(1)} staff positions on top of the formula so its schools have a minimum staff, but costs like a building and buses do not shrink with enrollment.`
+        : `The state formula is built around ${modelSchools}, and this school has ${students} students. The state's small-school rules add about ${addedUnits.toFixed(1)} staff positions on top of the formula so its schools have a minimum staff, but costs like a building and buses do not shrink with enrollment.`,
       visual,
       refs: [BILLS.review, BILLS.budget],
       severity: 40,
@@ -1027,7 +1031,9 @@ const smallScaleIssue: Builder = (m) => {
   return {
     id: 'smallScale',
     title: 'Too small for the state formula',
-    fact: `The state funds schools using a pretend ${proto}-student school. This whole ${noun} has ${students} students and gets none of the state's extra small-school staff, so it gets a fraction of a nurse and a fraction of a counselor.`,
+    fact: isDistrict
+      ? `The state funds schools using a pretend ${proto}-student school. This whole district has ${students} students and gets none of the state's extra small-school staff, so it gets a fraction of a nurse and a fraction of a counselor.`
+      : `The state funds schools using a pretend ${proto}-student school. This whole school has ${students} students and gets none of the state's extra small-school staff, so it gets a fraction of a nurse and a fraction of a counselor.`,
     visual: { ...visual, gapLabel: 'One nurse costs the same either way' },
     refs: [BILLS.review, BILLS.budget],
     severity: 45,

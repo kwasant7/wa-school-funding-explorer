@@ -71,10 +71,18 @@ export function appliedToSafetyNet(sn: SafetyNetRecord): boolean {
  * has two meanings here - "applied and got nothing" and "never applied" - and
  * the page must not let a reader confuse them. Shared by the district page
  * and the explorer so the two never word the same year differently.
+ *
+ * Each sentence is one template literal, and each phrase that changes with a
+ * number ("1 high-cost student" / "240 high-cost students") is a whole phrase
+ * of its own: the language switcher translates a template as a pattern, and
+ * a word like "were" pasted in on its own would stay English.
  */
 export function safetyNetSentence(name: string, year: string, sn: SafetyNetRecord): string {
   if (sn.hniRequested > 0) {
-    const students = sn.hniRequested === 1 ? 'student' : 'students';
+    const requested =
+      sn.hniRequested === 1 ? '1 high-cost student' : `${fmtInt(sn.hniRequested)} high-cost students`;
+    const approved =
+      sn.hniAwarded === 1 ? '1 was approved' : `${fmtInt(sn.hniAwarded)} were approved`;
     // "$5.7M of the $5.7M requested" is what rounding does to a near-full
     // award, so an exact match is said in words and a near match in full.
     const award =
@@ -83,24 +91,15 @@ export function safetyNetSentence(name: string, year: string, sn: SafetyNetRecor
         : fmtMoney(sn.hniAwardAmount) === fmtMoney(sn.hniRequestAmount)
           ? `${fmtMoneyFull(sn.hniAwardAmount)} of the ${fmtMoneyFull(sn.hniRequestAmount)} requested`
           : `${fmtMoney(sn.hniAwardAmount)} of the ${fmtMoney(sn.hniRequestAmount)} requested`;
-    const base =
-      `In ${year} ${name} asked OSPI's special education safety net for help with ` +
-      `${fmtInt(sn.hniRequested)} high-cost ${students}; ${fmtInt(sn.hniAwarded)} ` +
-      `${sn.hniAwarded === 1 ? 'was' : 'were'} approved, for ${award}.`;
+    const base = `In ${year} ${name} asked OSPI's special education safety net for help with ${requested}; ${approved}, for ${award}.`;
     return sn.ciAwardAmount > 0
       ? `${base} It also received ${fmtMoney(sn.ciAwardAmount)} in community-impact safety-net funding.`
       : base;
   }
   if (sn.ciRequestAmount > 0) {
-    return (
-      `In ${year} ${name} applied to OSPI's special education safety net for community-impact ` +
-      `funding only, and received ${fmtMoney(sn.ciAwardAmount)} of the ${fmtMoney(sn.ciRequestAmount)} requested.`
-    );
+    return `In ${year} ${name} applied to OSPI's special education safety net for community-impact funding only, and received ${fmtMoney(sn.ciAwardAmount)} of the ${fmtMoney(sn.ciRequestAmount)} requested.`;
   }
-  return (
-    `${name} did not apply to OSPI's special education safety net in ${year}, the fund a ` +
-    "district can turn to when one student's services cost far more than the formula provides."
-  );
+  return `${name} did not apply to OSPI's special education safety net in ${year}, the fund a district can turn to when one student's services cost far more than the formula provides.`;
 }
 
 /**

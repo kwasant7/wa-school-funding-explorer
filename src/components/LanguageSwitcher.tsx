@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { publishLanguage } from '@/lib/language-store';
+import { translateText, type Dictionary } from '@/lib/translate';
 
 const LANGUAGES = [
   { code: 'en', label: 'English', controlLabel: 'Language' },
@@ -29,7 +31,6 @@ const STORAGE_KEY = 'wa-funding-language';
 const SKIP_SELECTOR =
   '[data-no-translate], script, style, noscript, code, pre, textarea, select, option';
 
-type Dictionary = Record<string, string>;
 let translationsPromise: Promise<Record<string, Dictionary>> | null = null;
 
 function loadTranslations() {
@@ -60,10 +61,21 @@ function collectTextNodes(root: Node) {
     makes a node translatable is where it sits in the DOM, not what alphabet
     it happens to be showing right now.
   */
+  /*
+    The length test applies to the English source, not to what the node shows
+    now. A one-character translation ("Home" -> "홈", "State" -> "州") fails a
+    length test on its current text, so a node already in the records has to
+    be collected regardless - otherwise switching back left it frozen in the
+    previous language.
+  */
   const addIfTranslatable = (node: Text) => {
     const parent = node.parentElement;
     const text = node.nodeValue ?? '';
-    if (parent && !parent.closest(SKIP_SELECTOR) && text.trim().length > 1) {
+    if (
+      parent &&
+      !parent.closest(SKIP_SELECTOR) &&
+      (records.has(node) || text.trim().length > 1)
+    ) {
       nodes.push(node);
     }
   };
@@ -100,7 +112,7 @@ const records = new WeakMap<Text, NodeRecord>();
  * since those never appear as literal text in the source the dictionary was
  * built from) is left exactly as written in English.
  */
-function applyDictionary(root: Node, dictionary: Dictionary) {
+function applyDictionary(root: Node, dictionary: Dictionary, language: LanguageCode) {
   for (const node of collectTextNodes(root)) {
     const current = node.nodeValue ?? '';
     let record = records.get(node);
@@ -121,7 +133,7 @@ function applyDictionary(root: Node, dictionary: Dictionary) {
     const match = record.source.match(/^(\s*)([\s\S]*?)(\s*)$/);
     if (!match) continue;
     const [, lead, body, trail] = match;
-    const translated = body ? dictionary[body] : undefined;
+    const translated = body ? translateText(body, dictionary, language) : undefined;
     const next = translated ? `${lead}${translated}${trail}` : record.source;
     record.rendered = translated ? next : undefined;
     if (node.nodeValue !== next) node.nodeValue = next;
@@ -140,8 +152,10 @@ export default function LanguageSwitcher() {
   const applyToDocument = (targetLanguage: LanguageCode) => {
     const dictionary =
       targetLanguage === 'en' ? {} : dictionariesRef.current?.[targetLanguage] ?? {};
-    applyDictionary(document.body, dictionary);
+    applyDictionary(document.body, dictionary, targetLanguage);
     document.documentElement.lang = targetLanguage;
+    // <Trans> sentences render their own translation from this.
+    publishLanguage(targetLanguage, dictionary);
   };
 
   const applyLanguage = async (targetLanguage: LanguageCode) => {
@@ -181,7 +195,7 @@ export default function LanguageSwitcher() {
       clearTimeout(observerTimerRef.current);
       observerTimerRef.current = setTimeout(() => {
         const dictionary = dictionariesRef.current?.[languageRef.current] ?? {};
-        for (const root of roots) applyDictionary(root, dictionary);
+        for (const root of roots) applyDictionary(root, dictionary, languageRef.current);
       }, 30);
     });
     observer.observe(document.body, { childList: true, subtree: true });

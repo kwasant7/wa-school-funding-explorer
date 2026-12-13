@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import JsonLd from '@/components/JsonLd';
 import { isSchoolDistrict } from '@/lib/entity';
 import StatTile from '@/components/StatTile';
+import Trans from '@/components/Trans';
 import { DISTRICT_REFS, districtBySlug, districtPath } from '@/lib/district-slug';
 import { districtProfile, districtMetaDescription } from '@/lib/district-profile';
 import { LATEST } from '@/lib/years';
@@ -150,21 +151,24 @@ export default function DistrictPage({ params }: Params) {
 
       <header className="pt-4">
         <p className="text-sm font-semibold text-accent uppercase tracking-wide">
-          {p.county} County · {p.esd}
+          <Trans t="{county} County · {esd}" values={{ county: p.county, esd: p.esd }} />
         </p>
         <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight">
-          {p.name} funding
+          <Trans t="{name} funding" values={{ name: p.name }} />
         </h1>
         <p className="mt-4 text-lg text-ink-secondary">
-          In {p.schoolYear}, {p.name} reported{' '}
-          <strong className="text-ink">{fmtMoneyFull(rev.total)}</strong> in
-          general-fund revenue for{' '}
-          <strong className="text-ink">{fmtInt(Math.round(p.fundingFte))}</strong>{' '}
-          funded students ({fmtInt(p.headcount)} enrolled in the October
-          headcount), or{' '}
-          <strong className="text-ink">{fmtMoneyFull(p.perPupil)}</strong> per
-          student. The statewide median is{' '}
-          {fmtMoneyFull(p.statewideMedianPerPupil)}.
+          <Trans
+            t="In {year}, {name} reported {revenue} in general-fund revenue for {students} funded students ({headcount} enrolled in the October headcount), or {perStudent} per student. The statewide median is {median}."
+            values={{
+              year: p.schoolYear,
+              name: p.name,
+              revenue: <strong className="text-ink">{fmtMoneyFull(rev.total)}</strong>,
+              students: <strong className="text-ink">{fmtInt(Math.round(p.fundingFte))}</strong>,
+              headcount: fmtInt(p.headcount),
+              perStudent: <strong className="text-ink">{fmtMoneyFull(p.perPupil)}</strong>,
+              median: fmtMoneyFull(p.statewideMedianPerPupil),
+            }}
+          />
         </p>
       </header>
 
@@ -196,7 +200,10 @@ export default function DistrictPage({ params }: Params) {
               // The newest year's ending balances are not out yet.
               <>
                 Fund balance as a share of annual spending
-                <span> · end of {p.balanceYear}</span>
+                <span>
+                  {' · '}
+                  <Trans t="end of {year}" values={{ year: p.balanceYear }} />
+                </span>
               </>
             )
           }
@@ -212,7 +219,10 @@ export default function DistrictPage({ params }: Params) {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">
-              {p.name} general-fund revenue by source, {p.schoolYear}
+              <Trans
+                t="{name} general-fund revenue by source, {year}"
+                values={{ name: p.name, year: p.schoolYear }}
+              />
             </caption>
             <thead>
               <tr className="border-b border-line text-left">
@@ -247,11 +257,17 @@ export default function DistrictPage({ params }: Params) {
           </table>
         </div>
         <p className="mt-3 text-sm text-ink-muted">
-          Source: OSPI F-196 general-fund revenue actuals, {p.schoolYear}. See{' '}
-          <Link href="/sources" className="text-accent hover:underline">
-            Sources &amp; Methodology
-          </Link>{' '}
-          for the revenue codes behind each row.
+          <Trans
+            t="Source: OSPI F-196 general-fund revenue actuals, {year}. See {sources} for the revenue codes behind each row."
+            values={{
+              year: p.schoolYear,
+              sources: (
+                <Link href="/sources" className="text-accent hover:underline">
+                  <Trans t="Sources & Methodology" />
+                </Link>
+              ),
+            }}
+          />
           {rev.state + rev.local + rev.federal + rev.other !== rev.total && (
             <>
               {' '}
@@ -294,13 +310,15 @@ export default function DistrictPage({ params }: Params) {
             that can trail the rest of the page by a year.
           */}
           <p className="mt-2 text-sm text-ink-muted">
-            Figures in this section are for {p.analysisYear}.
+            <Trans t="Figures in this section are for {year}." values={{ year: p.analysisYear }} />
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm">
               <caption className="sr-only">
-                {p.name} Big 3 program cost compared with the funding it
-                receives, {p.analysisYear}
+                <Trans
+                  t="{name} Big 3 program cost compared with the funding it receives, {year}"
+                  values={{ name: p.name, year: p.analysisYear }}
+                />
               </caption>
               <thead>
                 <tr className="border-b border-line text-left">
@@ -336,20 +354,26 @@ export default function DistrictPage({ params }: Params) {
           </div>
           {p.coveredLocally > 0 && (
             <p className="mt-3">
-              Where funding fell short, {p.name} covered about{' '}
-              <strong>{fmtMoney(p.coveredLocally)}</strong> from its own general
-              money beyond what the programs&apos; dedicated funding paid for in{' '}
-              {p.analysisYear}.
+              <Trans
+                t="Where funding fell short, {name} covered about {amount} from its own general money beyond what the programs' dedicated funding paid for in {year}."
+                values={{
+                  name: p.name,
+                  amount: <strong>{fmtMoney(p.coveredLocally)}</strong>,
+                  year: p.analysisYear,
+                }}
+              />
               {p.msocAhead > 0 && (
                 <>
                   {' '}
-                  MSOC funding, which is not restricted to its own use, exceeded its cost by{' '}
-                  <strong>{fmtMoney(p.msocAhead)}</strong>.{' '}
+                  <Trans
+                    t="MSOC funding, which is not restricted to its own use, exceeded its cost by {amount}."
+                    values={{ amount: <strong>{fmtMoney(p.msocAhead)}</strong> }}
+                  />{' '}
                   {p.coveredLocally > p.msocAhead ? (
-                    <>
-                      After subtracting that, the remaining shortfall is{' '}
-                      <strong>{fmtMoney(p.coveredLocally - p.msocAhead)}</strong>.
-                    </>
+                    <Trans
+                      t="After subtracting that, the remaining shortfall is {amount}."
+                      values={{ amount: <strong>{fmtMoney(p.coveredLocally - p.msocAhead)}</strong> }}
+                    />
                   ) : (
                     <>That is more than the shortfall.</>
                   )}
@@ -359,62 +383,62 @@ export default function DistrictPage({ params }: Params) {
           )}
           {aleContractsMaterial(p.metrics) && (
             <p className="mt-3 text-sm text-ink-muted">
-              The MSOC cost above includes{' '}
-              <strong className="text-ink-secondary">
-                {fmtMoney(p.metrics.spend?.msocBig3AleContracts ?? 0)}
-              </strong>{' '}
-              that {p.name}&apos;s alternative learning (online) program paid
-              outside providers to teach its students - teaching more than a true
-              operating cost, which AESD&apos;s definition folds in here. The brief
-              sets it apart when it weighs this program.
+              <Trans
+                t="The MSOC cost above includes {amount} that {name}'s alternative learning (online) program paid outside providers to teach its students - teaching more than a true operating cost, which AESD's definition folds in here. The brief sets it apart when it weighs this program."
+                values={{
+                  amount: (
+                    <strong className="text-ink-secondary">
+                      {fmtMoney(p.metrics.spend?.msocBig3AleContracts ?? 0)}
+                    </strong>
+                  ),
+                  name: p.name,
+                }}
+              />
             </p>
           )}
           {p.gaps.some((g) => g.key === 'sped' && g.gap > 0) && (
             <p className="mt-3 text-sm text-ink-muted">
-              The special education figures are {p.analysisYear}, before E2SSB 5263
-              took effect September 1, 2025, raising the special-education
-              multiplier and removing the enrollment cap. These actuals predate
-              that change and do not measure the gap under the current formula.
+              <Trans
+                t="The special education figures are {year}, before E2SSB 5263 took effect September 1, 2025, raising the special-education multiplier and removing the enrollment cap. These actuals predate that change and do not measure the gap under the current formula."
+                values={{ year: p.analysisYear }}
+              />
             </p>
           )}
           <p className="mt-3 text-sm text-ink-muted">
-            {p.gaps[0].aesd ? (
-              <>
-                These figures follow{' '}
-                <a
-                  href="https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-accent hover:underline"
-                >
-                  AESD&apos;s Big 3 dashboard ↗
-                </a>
-                , computed from OSPI F-196 actuals and apportionment - the same
-                definition OSPI and the Legislature use. &ldquo;Funding&rdquo;
-                counts every revenue line for a program: state, federal special
-                education (IDEA) and Medicaid money, and payments from other
-                districts. Per-student amounts divide by AESD&apos;s K-12 plus
-                alternative-learning student count. Read more on{' '}
-              </>
-            ) : (
-              <>
-                AESD publishes no Big 3 line for this school, so these are the
-                site&apos;s own state-program figures - cost and the state
-                allocation plus other program revenue. Read more on{' '}
-              </>
-            )}
-            <Link href="/special-education-funding" className="text-accent hover:underline">
-              special education funding
-            </Link>
-            ,{' '}
-            <Link href="/msoc-funding" className="text-accent hover:underline">
-              MSOC
-            </Link>{' '}
-            and{' '}
-            <Link href="/school-transportation-funding" className="text-accent hover:underline">
-              student transportation
-            </Link>
-            .
+            <Trans
+              t={
+                p.gaps[0].aesd
+                  ? "These figures follow {dashboard}, computed from OSPI F-196 actuals and apportionment - the same definition OSPI and the Legislature use. “Funding” counts every revenue line for a program: state, federal special education (IDEA) and Medicaid money, and payments from other districts. Per-student amounts divide by AESD's K-12 plus alternative-learning student count. Read more on {sped}, {msoc} and {transportation}."
+                  : "AESD publishes no Big 3 line for this school, so these are the site's own state-program figures - cost and the state allocation plus other program revenue. Read more on {sped}, {msoc} and {transportation}."
+              }
+              values={{
+                dashboard: (
+                  <a
+                    href="https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent hover:underline"
+                  >
+                    <Trans t="AESD's Big 3 dashboard ↗" />
+                  </a>
+                ),
+                sped: (
+                  <Link href="/special-education-funding" className="text-accent hover:underline">
+                    <Trans t="special education funding" />
+                  </Link>
+                ),
+                msoc: (
+                  <Link href="/msoc-funding" className="text-accent hover:underline">
+                    MSOC
+                  </Link>
+                ),
+                transportation: (
+                  <Link href="/school-transportation-funding" className="text-accent hover:underline">
+                    <Trans t="student transportation" />
+                  </Link>
+                ),
+              }}
+            />
           </p>
         </Section>
       )}
@@ -425,20 +449,28 @@ export default function DistrictPage({ params }: Params) {
           title="Beyond the Big 3: utilities, insurance and substitutes"
         >
           <p className="text-ink-secondary">
-            Two more costs the formula funds at a fixed rate, against what{' '}
-            {p.name} spent in {p.beyondBig3.schoolYear}. Utilities and insurance
-            are already inside {p.gaps.length > 0 ? 'the MSOC line above' : 'MSOC'},
-            so that row is a closer look at MSOC, not an addition to it.
-            Substitute pay is funded at {COST_GAPS_FORMULA.substituteDays} days
-            per funded teacher, at{' '}
-            {fmtMoneyCents(COST_GAPS_FORMULA.substituteRatePerDay)} a day.
+            <Trans
+              t={
+                p.gaps.length > 0
+                  ? 'Two more costs the formula funds at a fixed rate, against what {name} spent in {year}. Utilities and insurance are already inside the MSOC line above, so that row is a closer look at MSOC, not an addition to it. Substitute pay is funded at {days} days per funded teacher, at {rate} a day.'
+                  : 'Two more costs the formula funds at a fixed rate, against what {name} spent in {year}. Utilities and insurance are already inside MSOC, so that row is a closer look at MSOC, not an addition to it. Substitute pay is funded at {days} days per funded teacher, at {rate} a day.'
+              }
+              values={{
+                name: p.name,
+                year: p.beyondBig3.schoolYear,
+                days: COST_GAPS_FORMULA.substituteDays,
+                rate: fmtMoneyCents(COST_GAPS_FORMULA.substituteRatePerDay),
+              }}
+            />
           </p>
           {p.beyondBig3.rows.length > 0 && (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">
-                  {p.name} utilities, insurance and substitute pay compared with
-                  the formula&apos;s allowance, {p.beyondBig3.schoolYear}
+                  <Trans
+                    t="{name} utilities, insurance and substitute pay compared with the formula's allowance, {year}"
+                    values={{ name: p.name, year: p.beyondBig3.schoolYear }}
+                  />
                 </caption>
                 <thead>
                   <tr className="border-b border-line text-left">
@@ -477,23 +509,22 @@ export default function DistrictPage({ params }: Params) {
             {safetyNetSentence(p.name, p.beyondBig3.schoolYear, p.beyondBig3.safetyNet)}
           </p>
           <p className="mt-3 text-sm text-ink-muted">
-            These follow AESD&apos;s dashboard, computed from OSPI&apos;s
-            F-196 and apportionment files. Utilities and insurance are
-            F-196 activities 65 and 68 in districtwide support, against the
-            utilities part of the MSOC rate (
-            {fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent)} per
-            general-education student). Temporary staff pay is the temporary
-            salaries of teachers and other school staff, which can include
-            staff who are not substitutes. Per-student amounts use the same student
-            count as the Big 3 table. Read more on{' '}
-            <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
-              substitute teacher funding
-            </Link>{' '}
-            and{' '}
-            <Link href="/msoc-funding" className="text-accent hover:underline">
-              MSOC
-            </Link>
-            .
+            <Trans
+              t="These follow AESD's dashboard, computed from OSPI's F-196 and apportionment files. Utilities and insurance are F-196 activities 65 and 68 in districtwide support, against the utilities part of the MSOC rate ({rate} per general-education student). Temporary staff pay is the temporary salaries of teachers and other school staff, which can include staff who are not substitutes. Per-student amounts use the same student count as the Big 3 table. Read more on {substitutes} and {msoc}."
+              values={{
+                rate: fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent),
+                substitutes: (
+                  <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
+                    <Trans t="substitute teacher funding" />
+                  </Link>
+                ),
+                msoc: (
+                  <Link href="/msoc-funding" className="text-accent hover:underline">
+                    MSOC
+                  </Link>
+                ),
+              }}
+            />
           </p>
         </Section>
       )}
@@ -503,7 +534,7 @@ export default function DistrictPage({ params }: Params) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <caption className="sr-only">
-                {p.name} revenue and enrollment by school year
+                <Trans t="{name} revenue and enrollment by school year" values={{ name: p.name }} />
               </caption>
               <thead>
                 <tr className="border-b border-line text-left">
@@ -535,25 +566,33 @@ export default function DistrictPage({ params }: Params) {
           </div>
           {p.enrollmentChange != null && (
             <p className="mt-3 text-ink-secondary">
-              Funded enrollment has{' '}
-              {p.enrollmentChange >= 0 ? 'grown' : 'fallen'} by{' '}
-              <strong className="text-ink">
-                {Math.abs(p.enrollmentChange).toFixed(1)}%
-              </strong>{' '}
-              since 2019-20. Because most state funding follows enrollment, that
-              change moves the district&apos;s allocation directly.
+              <Trans
+                t={
+                  p.enrollmentChange >= 0
+                    ? "Funded enrollment has grown by {change} since 2019-20. Because most state funding follows enrollment, that change moves the district's allocation directly."
+                    : "Funded enrollment has fallen by {change} since 2019-20. Because most state funding follows enrollment, that change moves the district's allocation directly."
+                }
+                values={{
+                  change: (
+                    <strong className="text-ink">
+                      {Math.abs(p.enrollmentChange).toFixed(1)}%
+                    </strong>
+                  ),
+                }}
+              />
             </p>
           )}
           <p className="mt-3 text-sm text-ink-muted">
-            Dollars are nominal - not adjusted for inflation. Explore these
-            trends as charts in the{' '}
-            <Link
-              href={`/districts?d=${p.code}`}
-              className="text-accent hover:underline"
-            >
-              interactive District Explorer
-            </Link>
-            .
+            <Trans
+              t="Dollars are nominal - not adjusted for inflation. Explore these trends as charts in the {explorer}."
+              values={{
+                explorer: (
+                  <Link href={`/districts?d=${p.code}`} className="text-accent hover:underline">
+                    <Trans t="interactive District Explorer" />
+                  </Link>
+                ),
+              }}
+            />
           </p>
         </Section>
       )}
@@ -567,7 +606,10 @@ export default function DistrictPage({ params }: Params) {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">
-              {p.name} student demographics compared with the statewide share
+              <Trans
+                t="{name} student demographics compared with the statewide share"
+                values={{ name: p.name }}
+              />
             </caption>
             <thead>
               <tr className="border-b border-line text-left">
@@ -622,7 +664,7 @@ export default function DistrictPage({ params }: Params) {
           <dl className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="card p-4">
               <dt className="stat-label">
-                Voter-approved levy, {LEVY_CALENDAR_YEAR}
+                <Trans t="Voter-approved levy, {year}" values={{ year: LEVY_CALENDAR_YEAR }} />
               </dt>
               <dd className="text-xl font-semibold">{fmtMoneyFull(p.levy.levy)}</dd>
               <dd className="mt-1 text-xs text-ink-muted">
@@ -632,7 +674,9 @@ export default function DistrictPage({ params }: Params) {
               </dd>
             </div>
             <div className="card p-4">
-              <dt className="stat-label">Levy rate, {LEVY_CALENDAR_YEAR}</dt>
+              <dt className="stat-label">
+                <Trans t="Levy rate, {year}" values={{ year: LEVY_CALENDAR_YEAR }} />
+              </dt>
               <dd className="text-xl font-semibold">
                 ${p.levy.payableLevyRate.toFixed(2)}
                 <span className="text-sm font-normal text-ink-muted">
@@ -654,24 +698,25 @@ export default function DistrictPage({ params }: Params) {
                       values.
                     </>
                   ) : (
-                    <>
-                      Set by the state&apos;s per-student limit (
-                      {fmtMoneyFull(p.levy.payableLevy)}), not the $2.50 rate
-                      limit. OSPI estimate, from current property values.
-                    </>
+                    <Trans
+                      t="Set by the state's per-student limit ({limit}), not the $2.50 rate limit. OSPI estimate, from current property values."
+                      values={{ limit: fmtMoneyFull(p.levy.payableLevy) }}
+                    />
                   )
                 ) : p.levy.levy === 0 ? (
                   <>No enrichment levy approved for this year</>
                 ) : p.levy.maxLevy > 0 && p.levy.levy >= 0.95 * p.levy.maxLevy ? (
-                  <>
-                    {/* Rounded, but never "100%" for a levy still under the limit. */}
-                    {Math.min(
-                      p.levy.levy < p.levy.maxLevy ? 99 : 100,
-                      Math.round((100 * p.levy.levy) / p.levy.maxLevy)
-                    )}
-                    % of the most
-                    state law allows ({fmtMoneyFull(p.levy.maxLevy)})
-                  </>
+                  <Trans
+                    t="{share}% of the most state law allows ({max})"
+                    values={{
+                      // Rounded, but never "100%" for a levy still under the limit.
+                      share: Math.min(
+                        p.levy.levy < p.levy.maxLevy ? 99 : 100,
+                        Math.round((100 * p.levy.levy) / p.levy.maxLevy)
+                      ),
+                      max: fmtMoneyFull(p.levy.maxLevy),
+                    }}
+                  />
                 ) : (
                   <>OSPI estimate, from current property values</>
                 )}
@@ -679,45 +724,55 @@ export default function DistrictPage({ params }: Params) {
             </div>
             <div className="card p-4">
               <dt className="stat-label">
-                Local Effort Assistance received, {LEA_SCHOOL_YEAR}
+                <Trans t="Local Effort Assistance received, {year}" values={{ year: LEA_SCHOOL_YEAR }} />
               </dt>
               <dd className="text-xl font-semibold">
                 {fmtMoneyFull(p.levy.actualLea)}
               </dd>
               <dd className="mt-1 text-xs text-ink-muted">
-                School year {LEA_SCHOOL_YEAR} (September to August), from the
-                district&apos;s financial report
+                <Trans
+                  t="School year {year} (September to August), from the district's financial report"
+                  values={{ year: LEA_SCHOOL_YEAR }}
+                />
               </dd>
             </div>
           </dl>
           {levyCapped && (
             <p className="mt-4">
-              On OSPI&apos;s current projection, state law blocks about{' '}
-              <strong>{fmtMoney(p.levy.levy - p.levy.payableLevy)}</strong> of the
-              levy voters approved here for {LEVY_CALENDAR_YEAR}: that much is above
-              the{' '}
-              {rateCapBinds
-                ? 'limit of $2.50 per $1,000 of assessed value'
-                : 'statutory per-student limit'}
-              , so the district cannot collect it without a change to state law
-              rather than a new election.
+              <Trans
+                t={
+                  rateCapBinds
+                    ? "On OSPI's current projection, state law blocks about {amount} of the levy voters approved here for {year}: that much is above the limit of $2.50 per $1,000 of assessed value, so the district cannot collect it without a change to state law rather than a new election."
+                    : "On OSPI's current projection, state law blocks about {amount} of the levy voters approved here for {year}: that much is above the statutory per-student limit, so the district cannot collect it without a change to state law rather than a new election."
+                }
+                values={{
+                  amount: <strong>{fmtMoney(p.levy.levy - p.levy.payableLevy)}</strong>,
+                  year: LEVY_CALENDAR_YEAR,
+                }}
+              />
             </p>
           )}
           <p className="mt-3 text-sm text-ink-muted">
-            Levy amounts are OSPI&apos;s and include elections through{' '}
-            {LEVY_ELECTIONS_THROUGH}; a levy passed since then is not shown yet.{' '}
-            {p.levy.eligible
-              ? 'This district qualifies for Local Effort Assistance.'
-              : 'This district does not qualify for Local Effort Assistance - its property base raises more than the statewide goal at the standard rate.'}{' '}
-            The full formula is walked through step by step on{' '}
-            <Link href="/lea" className="text-accent hover:underline">
-              how Local Effort Assistance works
-            </Link>
-            , with more context on{' '}
-            <Link href="/school-levies-and-lea" className="text-accent hover:underline">
-              school levies and LEA
-            </Link>
-            .
+            <Trans
+              t={
+                p.levy.eligible
+                  ? "Levy amounts are OSPI's and include elections through {date}; a levy passed since then is not shown yet. This district qualifies for Local Effort Assistance. The full formula is walked through step by step on {lea}, with more context on {levies}."
+                  : "Levy amounts are OSPI's and include elections through {date}; a levy passed since then is not shown yet. This district does not qualify for Local Effort Assistance - its property base raises more than the statewide goal at the standard rate. The full formula is walked through step by step on {lea}, with more context on {levies}."
+              }
+              values={{
+                date: LEVY_ELECTIONS_THROUGH,
+                lea: (
+                  <Link href="/lea" className="text-accent hover:underline">
+                    <Trans t="how Local Effort Assistance works" />
+                  </Link>
+                ),
+                levies: (
+                  <Link href="/school-levies-and-lea" className="text-accent hover:underline">
+                    <Trans t="school levies and LEA" />
+                  </Link>
+                ),
+              }}
+            />
           </p>
         </Section>
       )}
@@ -735,20 +790,26 @@ export default function DistrictPage({ params }: Params) {
             label="Ending fund balance"
             value={p.fundBalance != null ? fmtMoneyFull(p.fundBalance) : 'Not reported'}
             note={
+              // Each case a whole template, so the language switcher can
+              // match it as one pattern.
               p.reserveRatio == null
                 ? undefined
-                : `${p.balanceYear === p.schoolYear ? '' : `End of ${p.balanceYear} · `}${
-                    p.reserveRatio < 0
-                      ? `${p.reserveRatio}% of spending`
-                      : `${p.reserveRatio}% of spending, about ${reserveDays(p.reserveRatio)} days`
-                  }`
+                : p.balanceYear === p.schoolYear
+                  ? p.reserveRatio < 0
+                    ? `${p.reserveRatio}% of spending`
+                    : `${p.reserveRatio}% of spending, about ${reserveDays(p.reserveRatio)} days`
+                  : p.reserveRatio < 0
+                    ? `End of ${p.balanceYear} · ${p.reserveRatio}% of spending`
+                    : `End of ${p.balanceYear} · ${p.reserveRatio}% of spending, about ${reserveDays(p.reserveRatio)} days`
             }
           />
         </div>
         {p.fundBalance != null && p.balanceYear !== p.schoolYear && (
           <p className="mt-4 text-ink-secondary">
-            Year-end fund balances for {p.schoolYear} are not published yet.
-            The most recent on record are from the end of {p.balanceYear}.
+            <Trans
+              t="Year-end fund balances for {year} are not published yet. The most recent on record are from the end of {balanceYear}."
+              values={{ year: p.schoolYear, balanceYear: p.balanceYear }}
+            />
           </p>
         )}
         {(() => {
@@ -759,12 +820,18 @@ export default function DistrictPage({ params }: Params) {
           if (!balanceGapIsMaterial(p.surplus, change, p.expenditures) || change == null) return null;
           return (
             <p className="mt-4 text-ink-secondary">
-              The fund balance itself {change < 0 ? 'fell' : 'rose'}{' '}
-              {fmtMoneyFull(Math.abs(change))} in {p.schoolYear}. The{' '}
-              {fmtMoneyFull(Math.abs(change - p.surplus))} difference from revenue
-              minus spending comes from general-fund money moved to other district
-              funds, such as capital projects, which the spending total leaves out,
-              or from adjustments to earlier years&apos; books.
+              <Trans
+                t={
+                  change < 0
+                    ? "The fund balance itself fell {change} in {year}. The {difference} difference from revenue minus spending comes from general-fund money moved to other district funds, such as capital projects, which the spending total leaves out, or from adjustments to earlier years' books."
+                    : "The fund balance itself rose {change} in {year}. The {difference} difference from revenue minus spending comes from general-fund money moved to other district funds, such as capital projects, which the spending total leaves out, or from adjustments to earlier years' books."
+                }
+                values={{
+                  change: fmtMoneyFull(Math.abs(change)),
+                  year: p.schoolYear,
+                  difference: fmtMoneyFull(Math.abs(change - p.surplus)),
+                }}
+              />
             </p>
           );
         })()}
@@ -773,16 +840,18 @@ export default function DistrictPage({ params }: Params) {
             <p className="mt-4 text-ink-secondary">
               {p.reserveRatio < 0 ? (
                 p.reserveRatio > RESERVE_MARGINAL_NEGATIVE_PCT ? (
-                  <>
-                    The district&apos;s general-fund balance ended {p.balanceYear}{' '}
-                    just below zero ({p.reserveRatio}% of spending): its savings
-                    were used up, leaving a small shortfall to carry into the
-                    next year
-                    {p.balanceYearSurplus < 0
-                      ? `, after a ${fmtMoney(Math.abs(p.balanceYearSurplus))} deficit for the year`
-                      : ''}
-                    .
-                  </>
+                  <Trans
+                    t={
+                      p.balanceYearSurplus < 0
+                        ? "The district's general-fund balance ended {year} just below zero ({ratio}% of spending): its savings were used up, leaving a small shortfall to carry into the next year, after a {deficit} deficit for the year."
+                        : "The district's general-fund balance ended {year} just below zero ({ratio}% of spending): its savings were used up, leaving a small shortfall to carry into the next year."
+                    }
+                    values={{
+                      year: p.balanceYear,
+                      ratio: p.reserveRatio,
+                      deficit: fmtMoney(Math.abs(p.balanceYearSurplus)),
+                    }}
+                  />
                 ) : (
                   <>
                     A negative fund balance means the district has spent all of
@@ -790,28 +859,20 @@ export default function DistrictPage({ params }: Params) {
                   </>
                 )
               ) : p.reserveRatio >= RESERVE_BENCHMARK_PCT ? (
-                <>
-                  A fund balance of {p.reserveRatio}% of spending would run the
-                  district for about {reserveDays(p.reserveRatio)} days. That
-                  meets the State Auditor&apos;s benchmark of at least 60 days
-                  (about 16% of a year&apos;s spending).
-                </>
+                <Trans
+                  t="A fund balance of {ratio}% of spending would run the district for about {days} days. That meets the State Auditor's benchmark of at least 60 days (about 16% of a year's spending)."
+                  values={{ ratio: p.reserveRatio, days: reserveDays(p.reserveRatio) }}
+                />
               ) : p.reserveRatio >= RESERVE_THIN_PCT ? (
-                <>
-                  A fund balance of {p.reserveRatio}% of spending would run the
-                  district for about {reserveDays(p.reserveRatio)} days. That is
-                  short of the State Auditor&apos;s benchmark of at least 60 days
-                  (about 16% of a year&apos;s spending), and the Auditor rates a
-                  general fund below it as concerning.
-                </>
+                <Trans
+                  t="A fund balance of {ratio}% of spending would run the district for about {days} days. That is short of the State Auditor's benchmark of at least 60 days (about 16% of a year's spending), and the Auditor rates a general fund below it as concerning."
+                  values={{ ratio: p.reserveRatio, days: reserveDays(p.reserveRatio) }}
+                />
               ) : (
-                <>
-                  A fund balance of {p.reserveRatio}% of spending would run the
-                  district for about {reserveDays(p.reserveRatio)} days - less
-                  than one month, and well short of the State Auditor&apos;s
-                  benchmark of at least 60 days (about 16% of a year&apos;s
-                  spending).
-                </>
+                <Trans
+                  t="A fund balance of {ratio}% of spending would run the district for about {days} days - less than one month, and well short of the State Auditor's benchmark of at least 60 days (about 16% of a year's spending)."
+                  values={{ ratio: p.reserveRatio, days: reserveDays(p.reserveRatio) }}
+                />
               )}
             </p>
             <p className="mt-2 text-sm text-ink-muted">
@@ -827,10 +888,23 @@ export default function DistrictPage({ params }: Params) {
         )}
         {oversight && (
           <p className="mt-3 rounded-lg border border-line bg-surface p-4 text-sm">
-            OSPI lists {p.name} under{' '}
-            {oversight.level === 'enhanced' ? 'enhanced financial oversight' : 'binding conditions'}
-            {oversight.since ? `; its most recent update was in ${oversight.since}` : ''}.{' '}
-            {oversight.detail} Checked {OVERSIGHT_CHECKED_ON}.
+            <Trans
+              t={
+                oversight.level === 'enhanced'
+                  ? oversight.since
+                    ? 'OSPI lists {name} under enhanced financial oversight; its most recent update was in {since}. {detail} Checked {checked}.'
+                    : 'OSPI lists {name} under enhanced financial oversight. {detail} Checked {checked}.'
+                  : oversight.since
+                    ? 'OSPI lists {name} under binding conditions; its most recent update was in {since}. {detail} Checked {checked}.'
+                    : 'OSPI lists {name} under binding conditions. {detail} Checked {checked}.'
+              }
+              values={{
+                name: p.name,
+                since: oversight.since,
+                detail: oversight.detail,
+                checked: OVERSIGHT_CHECKED_ON,
+              }}
+            />
           </p>
         )}
       </Section>
@@ -841,7 +915,9 @@ export default function DistrictPage({ params }: Params) {
             href={`/districts?d=${p.code}`}
             className="card p-4 hover:border-accent transition-colors"
           >
-            <p className="font-semibold">Charts for {p.name}</p>
+            <p className="font-semibold">
+              <Trans t="Charts for {name}" values={{ name: p.name }} />
+            </p>
             <p className="mt-1 text-sm text-ink-secondary">
               Revenue trends, fund balance and need-vs-funding, interactively.
             </p>
@@ -893,17 +969,26 @@ export default function DistrictPage({ params }: Params) {
           </Link>
         </div>
         <p className="mt-6 text-sm text-ink-muted">
-          Unless a section names another source or year, figures are OSPI
-          actuals for {p.schoolYear}
-          {/* A closed school, or a district with no published headcount in
-              the newest year, stops a year earlier than the rest. */}
-          {p.schoolYear === LATEST
-            ? ', the most recent school year with published F-196 revenue. Browse'
-            : ', the latest school year this site has for it. Browse'}{' '}
-          <Link href="/districts" className="text-accent hover:underline">
-            all {DISTRICT_REFS.length} Washington districts and charters
-          </Link>
-          .
+          <Trans
+            t={
+              // A closed school, or a district with no published headcount in
+              // the newest year, stops a year earlier than the rest.
+              p.schoolYear === LATEST
+                ? 'Unless a section names another source or year, figures are OSPI actuals for {year}, the most recent school year with published F-196 revenue. Browse {all}.'
+                : 'Unless a section names another source or year, figures are OSPI actuals for {year}, the latest school year this site has for it. Browse {all}.'
+            }
+            values={{
+              year: p.schoolYear,
+              all: (
+                <Link href="/districts" className="text-accent hover:underline">
+                  <Trans
+                    t="all {count} Washington districts and charters"
+                    values={{ count: DISTRICT_REFS.length }}
+                  />
+                </Link>
+              ),
+            }}
+          />
         </p>
       </Section>
     </div>

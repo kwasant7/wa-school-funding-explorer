@@ -1,0 +1,1188 @@
+{
+  "terms": [
+    {
+      "en": "allocation (state allocation, basic education allocation)",
+      "match": "\\ballocations?\\b",
+      "es": {
+        "use": "asignación",
+        "avoid": []
+      },
+      "zh": {
+        "use": "拨款（州拨款）",
+        "avoid": [
+          "(?<!拨款)分配",
+          "国家.{0,8}(拨款|分配)"
+        ]
+      },
+      "vi": {
+        "use": "khoản phân bổ (phân bổ của tiểu bang)",
+        "avoid": []
+      },
+      "ru": {
+        "use": "ассигнования (ассигнования штата)",
+        "avoid": [
+          "[Рр]аспредел",
+          "[Вв]ыделени[еяюи]"
+        ]
+      },
+      "tl": {
+        "use": "alokasyon",
+        "avoid": [
+          "\\b[Pp]aglalaan\\b"
+        ]
+      },
+      "ko": {
+        "use": "할당액 (state allocation = 주 할당액, basic education allocation = 기본 교육 할당액)",
+        "avoid": [
+          "급여\\s?배분",
+          "초과\\s?비용 배분",
+          "최종 배분 수치",
+          "주 배정액"
+        ]
+      }
+    },
+    {
+      "en": "apportionment (OSPI's monthly state payments to districts)",
+      "match": "\\bapportionment",
+      "es": {
+        "use": "prorrateo",
+        "avoid": [
+          "(extracto|total)( final| mensual)? de distribuci[oó]n"
+        ]
+      },
+      "zh": {
+        "use": "拨款（OSPI 每月向学区拨付的州拨款）",
+        "avoid": [
+          "(?<!拨款)分配"
+        ]
+      },
+      "vi": {
+        "use": "phân bổ (apportionment) - khoản tiểu bang chi trả hằng tháng qua OSPI",
+        "avoid": [
+          "phần chia"
+        ]
+      },
+      "ru": {
+        "use": "выплаты штата округам (apportionment)",
+        "avoid": [
+          "[Рр]аскладк",
+          "[Рр]аспредел"
+        ]
+      },
+      "tl": {
+        "use": "apportionment",
+        "avoid": [
+          "kabuuang bahagi sa likod",
+          "paghahati-hati na extract"
+        ]
+      },
+      "ko": {
+        "use": "배분 (OSPI 배분 자료, 배분 공식, 월별 배분 추출)",
+        "avoid": [
+          "OSPI(?:의)? 할당",
+          "할당 최종",
+          "할당 공식",
+          "할당 AAFTE",
+          "월 할당량"
+        ]
+      }
+    },
+    {
+      "en": "enrichment levy",
+      "match": "enrichment levy|enrichment levies",
+      "es": {
+        "use": "impuesto local de enriquecimiento",
+        "avoid": [
+          "grav[aá]men",
+          "impuestos? al enriquecimiento",
+          "sobre el enriquecimiento"
+        ]
+      },
+      "zh": {
+        "use": "充实征税",
+        "avoid": [
+          "丰富税",
+          "富豪税",
+          "浓缩税"
+        ]
+      },
+      "vi": {
+        "use": "thuế bổ sung (enrichment levy)",
+        "avoid": [
+          "làm giàu"
+        ]
+      },
+      "ru": {
+        "use": "дополнительный сбор (enrichment levy)",
+        "avoid": [
+          "обогащени"
+        ]
+      },
+      "tl": {
+        "use": "enrichment levy",
+        "avoid": [
+          "pagpapayaman"
+        ]
+      },
+      "ko": {
+        "use": "보충 교육세",
+        "avoid": [
+          "농축",
+          "부담금",
+          "부과금"
+        ]
+      }
+    },
+    {
+      "en": "levy (local property tax approved by voters)",
+      "match": "\\blev(y|ies)\\b",
+      "es": {
+        "use": "impuesto local",
+        "avoid": [
+          "grav[aá]men"
+        ]
+      },
+      "zh": {
+        "use": "征税（地方征税）",
+        "avoid": [
+          "地方税(?!——|（)",
+          "税收",
+          "征费",
+          "征收率"
+        ]
+      },
+      "vi": {
+        "use": "thuế địa phương (thuế tài sản do cử tri phê duyệt)",
+        "avoid": [
+          "làm giàu",
+          "khoản phí trường học",
+          "trả phí",
+          "giới hạn mức thu\\."
+        ]
+      },
+      "ru": {
+        "use": "сбор (местный сбор)",
+        "avoid": []
+      },
+      "tl": {
+        "use": "levy (hal. lokal na levy, levy na inaprubahan ng mga botante)",
+        "avoid": [
+          "\\b[Pp]ataw\\b",
+          "[Pp]agpapataw",
+          "\\b[Ss]ingil\\b",
+          "naaprubahang buwis sa paaralan",
+          "buwis na ipinasa",
+          "maliban sa isang buwis"
+        ]
+      },
+      "ko": {
+        "use": "교육세",
+        "avoid": [
+          "부과금",
+          "부담금",
+          "징수금",
+          "농축"
+        ]
+      }
+    },
+    {
+      "en": "Local Effort Assistance (LEA)",
+      "match": "Local Effort Assistance",
+      "es": {
+        "use": "Asistencia de Esfuerzo Local",
+        "avoid": [
+          "Asistencia al Esfuerzo Local"
+        ]
+      },
+      "zh": {
+        "use": "地方努力援助",
+        "avoid": []
+      },
+      "vi": {
+        "use": "Hỗ trợ Nỗ lực Địa phương (LEA)",
+        "avoid": []
+      },
+      "ru": {
+        "use": "Local Effort Assistance (LEA)",
+        "avoid": [
+          "помощ[а-яё]* на местном уровне"
+        ]
+      },
+      "tl": {
+        "use": "Local Effort Assistance (LEA)",
+        "avoid": [
+          "Tulong sa Lokal na Pagsusumikap"
+        ]
+      },
+      "ko": {
+        "use": "지역 노력 지원(LEA)",
+        "avoid": []
+      }
+    },
+    {
+      "en": "program (special education program, state program)",
+      "match": "\\bprograms?\\b",
+      "es": {
+        "use": "programa",
+        "avoid": []
+      },
+      "zh": {
+        "use": "项目",
+        "avoid": [
+          "计划",
+          "节目",
+          "方案",
+          "课程"
+        ]
+      },
+      "vi": {
+        "use": "chương trình",
+        "avoid": []
+      },
+      "ru": {
+        "use": "программа",
+        "avoid": []
+      },
+      "tl": {
+        "use": "programa",
+        "avoid": [
+          "\\bprograms? \\d",
+          "Saang F-196 program\\b"
+        ]
+      },
+      "ko": {
+        "use": "프로그램",
+        "avoid": []
+      }
+    },
+    {
+      "en": "school district / district",
+      "match": "\\bdistricts?\\b",
+      "es": {
+        "use": "distrito escolar / distrito",
+        "avoid": []
+      },
+      "zh": {
+        "use": "学区",
+        "avoid": [
+          "(?<!学)地区(?!劳动力)"
+        ]
+      },
+      "vi": {
+        "use": "học khu",
+        "avoid": [
+          "khu học chánh",
+          "quận(?! \\(county\\)|-học khu)",
+          "cử tri trong khu vực",
+          "với chính khu vực",
+          "khu vực này đứng",
+          "quy mô khu vực",
+          "trường học khu vực"
+        ]
+      },
+      "ru": {
+        "use": "округ (школьный округ)",
+        "avoid": [
+          "район"
+        ]
+      },
+      "tl": {
+        "use": "distrito (distrito ng paaralan)",
+        "avoid": []
+      },
+      "ko": {
+        "use": "학군",
+        "avoid": [
+          "교육구",
+          "지역구",
+          "(?:^|[^가-힣])지구"
+        ]
+      }
+    },
+    {
+      "en": "charter school",
+      "match": "\\bcharters?\\b",
+      "es": {
+        "use": "escuela charter",
+        "avoid": [
+          "escuelas? aut[oó]nomas?"
+        ]
+      },
+      "zh": {
+        "use": "特许学校",
+        "avoid": []
+      },
+      "vi": {
+        "use": "trường bán công (charter)",
+        "avoid": [
+          "đặc quyền"
+        ]
+      },
+      "ru": {
+        "use": "чартерная школа",
+        "avoid": [
+          "[Хх]арти[яию]"
+        ]
+      },
+      "tl": {
+        "use": "charter school",
+        "avoid": []
+      },
+      "ko": {
+        "use": "차터 스쿨",
+        "avoid": []
+      }
+    },
+    {
+      "en": "tribal compact school",
+      "match": "tribal compact",
+      "es": {
+        "use": "escuela de convenio tribal",
+        "avoid": [
+          "compactas?"
+        ]
+      },
+      "zh": {
+        "use": "部落协定学校",
+        "avoid": [
+          "紧凑"
+        ]
+      },
+      "vi": {
+        "use": "trường theo hiệp ước bộ lạc",
+        "avoid": [
+          "nhỏ gọn"
+        ]
+      },
+      "ru": {
+        "use": "школа по договору с племенем",
+        "avoid": [
+          "компактн",
+          "государственно-племенн",
+          "племенн[а-яё]* школ"
+        ]
+      },
+      "tl": {
+        "use": "tribal compact school",
+        "avoid": []
+      },
+      "ko": {
+        "use": "부족 협약 학교",
+        "avoid": [
+          "컴팩트"
+        ]
+      }
+    },
+    {
+      "en": "enrollment",
+      "match": "\\benrollment",
+      "es": {
+        "use": "inscripción",
+        "avoid": [
+          "\\bmatr[ií]culas?\\b"
+        ]
+      },
+      "zh": {
+        "use": "入学人数",
+        "avoid": [
+          "入学率",
+          "招生",
+          "注册(人数|计数|摘要|情况)",
+          "LEA 注册"
+        ]
+      },
+      "vi": {
+        "use": "số học sinh ghi danh",
+        "avoid": [
+          "tuyển sinh",
+          "việc đăng ký",
+          "lượt đăng ký",
+          "học sinh đăng ký FTE"
+        ]
+      },
+      "ru": {
+        "use": "численность учащихся",
+        "avoid": [
+          "зачислени",
+          "набор(?!ы? данных| компонент)",
+          "регистрац"
+        ]
+      },
+      "tl": {
+        "use": "enrollment",
+        "avoid": [
+          "[Pp]agpapatala"
+        ]
+      },
+      "ko": {
+        "use": "등록 (등록 학생 수 / 등록 인원)",
+        "avoid": [
+          "등록률"
+        ]
+      }
+    },
+    {
+      "en": "funded students / funding FTE",
+      "match": "funded students?|funding FTE",
+      "es": {
+        "use": "estudiantes financiados / FTE de financiamiento",
+        "avoid": [
+          "financiamiento FTE",
+          "FTE de financiaci[oó]n"
+        ]
+      },
+      "zh": {
+        "use": "计入拨款的学生 / 资助 FTE",
+        "avoid": [
+          "FTE ?资金",
+          "每项资助"
+        ]
+      },
+      "vi": {
+        "use": "học sinh được tài trợ / FTE tài trợ",
+        "avoid": [
+          "tài trợ FTE",
+          "sinh viên"
+        ]
+      },
+      "ru": {
+        "use": "финансируемые учащиеся; FTE для финансирования",
+        "avoid": [
+          "ЭПЗ",
+          "финансировани[ея] (?:ЭПЗ|FTE)",
+          "финансируем[а-яё]* студент"
+        ]
+      },
+      "tl": {
+        "use": "pinondohang mag-aaral; funding FTE",
+        "avoid": [
+          "[Pp]agpopondo (sa|ng) (OSPI na )?FTE",
+          "pinondohan ng mga mag-aaral"
+        ]
+      },
+      "ko": {
+        "use": "지원금 산정 학생 수 / 지원금 산정 FTE",
+        "avoid": [
+          "자금 (?:조달 |지원 )?FTE",
+          "자금(?:을)? 지원(?:을)? ?받는 학생",
+          "자금 지원 학생",
+          "재정 지원을 받는 학생"
+        ]
+      }
+    },
+    {
+      "en": "headcount (October headcount)",
+      "match": "headcount",
+      "es": {
+        "use": "recuento (recuento de octubre)",
+        "avoid": [
+          "plantilla",
+          "recuento de personal"
+        ]
+      },
+      "zh": {
+        "use": "10 月在册人数",
+        "avoid": [
+          "员工人数",
+          "10 ?月份的?(学生)?人数"
+        ]
+      },
+      "vi": {
+        "use": "sĩ số (sĩ số tháng 10)",
+        "avoid": [
+          "số lượng nhân viên"
+        ]
+      },
+      "ru": {
+        "use": "октябрьская численность учащихся",
+        "avoid": [
+          "численност[а-яё]* персонала"
+        ]
+      },
+      "tl": {
+        "use": "October headcount",
+        "avoid": [
+          "bilang ng Oktubre"
+        ]
+      },
+      "ko": {
+        "use": "10월 인원수",
+        "avoid": []
+      }
+    },
+    {
+      "en": "special education",
+      "match": "special education|special-education",
+      "es": {
+        "use": "educación especial",
+        "avoid": []
+      },
+      "zh": {
+        "use": "特殊教育",
+        "avoid": []
+      },
+      "vi": {
+        "use": "giáo dục đặc biệt",
+        "avoid": []
+      },
+      "ru": {
+        "use": "специальное образование",
+        "avoid": []
+      },
+      "tl": {
+        "use": "espesyal na edukasyon",
+        "avoid": []
+      },
+      "ko": {
+        "use": "특수교육",
+        "avoid": []
+      }
+    },
+    {
+      "en": "student transportation",
+      "match": "\\btransportation\\b",
+      "es": {
+        "use": "transporte (transporte estudiantil)",
+        "avoid": []
+      },
+      "zh": {
+        "use": "学生交通",
+        "avoid": [
+          "(?<!交通)运输(?!车辆)"
+        ]
+      },
+      "vi": {
+        "use": "đưa đón học sinh",
+        "avoid": [
+          "giao thông",
+          "vận chuyển",
+          "^vận tải$"
+        ]
+      },
+      "ru": {
+        "use": "транспорт (подвоз учащихся)",
+        "avoid": [
+          "студенческ[а-яё]* транспорт"
+        ]
+      },
+      "tl": {
+        "use": "transportasyon (transportasyon ng mag-aaral)",
+        "avoid": []
+      },
+      "ko": {
+        "use": "통학 교통",
+        "avoid": [
+          "운송",
+          "교통안전망"
+        ]
+      }
+    },
+    {
+      "en": "MSOC (materials, supplies and operating costs)",
+      "match": "operating costs",
+      "es": {
+        "use": "materiales, suministros y costos operativos (MSOC)",
+        "avoid": [
+          "\\bcostes?\\b"
+        ]
+      },
+      "zh": {
+        "use": "运营成本（材料、用品和运营成本）",
+        "avoid": []
+      },
+      "vi": {
+        "use": "chi phí vận hành",
+        "avoid": [
+          "chi phí hoạt động",
+          "và hoạt động đặc biệt"
+        ]
+      },
+      "ru": {
+        "use": "эксплуатационные расходы",
+        "avoid": [
+          "операционн[а-яё]* расход"
+        ]
+      },
+      "tl": {
+        "use": "materyales, supply at gastos sa pagpapatakbo (MSOC)",
+        "avoid": [
+          "gastos sa operasyon"
+        ]
+      },
+      "ko": {
+        "use": "자재, 소모품 및 운영비(MSOC) / 운영비",
+        "avoid": []
+      }
+    },
+    {
+      "en": "prototypical school (model)",
+      "match": "prototypical",
+      "es": {
+        "use": "escuela prototípica / modelo prototípico",
+        "avoid": []
+      },
+      "zh": {
+        "use": "原型学校（模型）",
+        "avoid": []
+      },
+      "vi": {
+        "use": "trường học nguyên mẫu",
+        "avoid": [
+          "trường học mẫu"
+        ]
+      },
+      "ru": {
+        "use": "прототипная школьная модель",
+        "avoid": []
+      },
+      "tl": {
+        "use": "prototypical na modelo ng paaralan",
+        "avoid": []
+      },
+      "ko": {
+        "use": "프로토타입 학교 (모델)",
+        "avoid": [
+          "원형 학교"
+        ]
+      }
+    },
+    {
+      "en": "fund balance",
+      "match": "fund balance",
+      "es": {
+        "use": "saldo del fondo",
+        "avoid": [
+          "equilibrio de fondos?"
+        ]
+      },
+      "zh": {
+        "use": "资金余额",
+        "avoid": [
+          "(?<!普通)基金余额"
+        ]
+      },
+      "vi": {
+        "use": "số dư quỹ",
+        "avoid": [
+          "cân đối quỹ",
+          "số dư vốn",
+          "cân bằng quỹ"
+        ]
+      },
+      "ru": {
+        "use": "остаток средств",
+        "avoid": [
+          "баланс",
+          "сальдо"
+        ]
+      },
+      "tl": {
+        "use": "balanse ng pondo",
+        "avoid": [
+          "balanse ng pondo ay nagmula sa"
+        ]
+      },
+      "ko": {
+        "use": "기금 잔고",
+        "avoid": [
+          "펀드",
+          "자금 잔(?:고|액)"
+        ]
+      }
+    },
+    {
+      "en": "reserves / reserve ratio",
+      "match": "\\breserves?\\b|reserve ratio",
+      "es": {
+        "use": "reservas / ratio de reservas",
+        "avoid": [
+          "coeficientes? de reservas?"
+        ]
+      },
+      "zh": {
+        "use": "储备金 / 储备金比率",
+        "avoid": [
+          "准备金"
+        ]
+      },
+      "vi": {
+        "use": "dự trữ / tỷ lệ dự trữ",
+        "avoid": []
+      },
+      "ru": {
+        "use": "резервы; коэффициент резервирования",
+        "avoid": [
+          "норм[а-яё]* резерв"
+        ]
+      },
+      "tl": {
+        "use": "reserba; ratio ng reserba",
+        "avoid": []
+      },
+      "ko": {
+        "use": "예비금 / 예비금 비율",
+        "avoid": [
+          "준비금",
+          "지급준비율"
+        ]
+      }
+    },
+    {
+      "en": "general fund",
+      "match": "general fund|general-fund",
+      "es": {
+        "use": "fondo general",
+        "avoid": []
+      },
+      "zh": {
+        "use": "普通基金",
+        "avoid": [
+          "一般基金",
+          "普通资金"
+        ]
+      },
+      "vi": {
+        "use": "quỹ chung",
+        "avoid": []
+      },
+      "ru": {
+        "use": "общий фонд",
+        "avoid": [
+          "[Оо]бщ[а-яё]* (?:доход|расход)[а-яё]* фонда"
+        ]
+      },
+      "tl": {
+        "use": "pangkalahatang pondo",
+        "avoid": [
+          "\\b(sa|ang) general fund\\b",
+          "General-fund revenue ayon"
+        ]
+      },
+      "ko": {
+        "use": "일반 기금",
+        "avoid": [
+          "일반 자금"
+        ]
+      }
+    },
+    {
+      "en": "revenue",
+      "match": "\\brevenues?\\b",
+      "es": {
+        "use": "ingresos",
+        "avoid": []
+      },
+      "zh": {
+        "use": "收入",
+        "avoid": []
+      },
+      "vi": {
+        "use": "doanh thu",
+        "avoid": [
+          "thu nhập(?! thấp)"
+        ]
+      },
+      "ru": {
+        "use": "доходы",
+        "avoid": []
+      },
+      "tl": {
+        "use": "kita",
+        "avoid": [
+          "revenue ayon sa source",
+          "per-student revenue"
+        ]
+      },
+      "ko": {
+        "use": "수익",
+        "avoid": []
+      }
+    },
+    {
+      "en": "spending / expenditures",
+      "match": "\\bspending\\b|expenditures?",
+      "es": {
+        "use": "gasto / gastos",
+        "avoid": []
+      },
+      "zh": {
+        "use": "支出",
+        "avoid": []
+      },
+      "vi": {
+        "use": "chi tiêu",
+        "avoid": []
+      },
+      "ru": {
+        "use": "расходы",
+        "avoid": []
+      },
+      "tl": {
+        "use": "paggasta",
+        "avoid": [
+          "\\b[Pp]aggastos\\b"
+        ]
+      },
+      "ko": {
+        "use": "지출",
+        "avoid": []
+      }
+    },
+    {
+      "en": "shortfall",
+      "match": "shortfall",
+      "es": {
+        "use": "faltante",
+        "avoid": [
+          "(?<!\\{)d[eé]ficit(?! de \\{)"
+        ]
+      },
+      "zh": {
+        "use": "缺口",
+        "avoid": []
+      },
+      "vi": {
+        "use": "thiếu hụt",
+        "avoid": [
+          "số dư(?! quỹ)"
+        ]
+      },
+      "ru": {
+        "use": "дефицит (нехватка средств)",
+        "avoid": [
+          "отрицательный остаток(?! средств)",
+          "недостач"
+        ]
+      },
+      "tl": {
+        "use": "kakulangan",
+        "avoid": []
+      },
+      "ko": {
+        "use": "부족분 (금액을 말할 때는 부족액)",
+        "avoid": [
+          "부족 이상"
+        ]
+      }
+    },
+    {
+      "en": "special education safety net",
+      "match": "safety net|safety-net",
+      "es": {
+        "use": "red de seguridad de educación especial",
+        "avoid": []
+      },
+      "zh": {
+        "use": "安全网",
+        "avoid": []
+      },
+      "vi": {
+        "use": "lưới an toàn giáo dục đặc biệt",
+        "avoid": []
+      },
+      "ru": {
+        "use": "страховочная сеть",
+        "avoid": []
+      },
+      "tl": {
+        "use": "safety net (safety net para sa espesyal na edukasyon)",
+        "avoid": []
+      },
+      "ko": {
+        "use": "안전망 (특수교육 안전망)",
+        "avoid": [
+          "교통안전망"
+        ]
+      }
+    },
+    {
+      "en": "substitute (teacher)",
+      "match": "\\bsubstitutes?\\b",
+      "es": {
+        "use": "sustituto (maestro sustituto)",
+        "avoid": []
+      },
+      "zh": {
+        "use": "代课教师",
+        "avoid": []
+      },
+      "vi": {
+        "use": "giáo viên dạy thay",
+        "avoid": []
+      },
+      "ru": {
+        "use": "замена учителей (учитель на замену)",
+        "avoid": []
+      },
+      "tl": {
+        "use": "substitute teacher (mga substitute)",
+        "avoid": [
+          "\\bmga kapalit\\b"
+        ]
+      },
+      "ko": {
+        "use": "대체 교사",
+        "avoid": []
+      }
+    },
+    {
+      "en": "binding conditions (OSPI oversight status)",
+      "match": "binding conditions",
+      "es": {
+        "use": "condiciones vinculantes",
+        "avoid": []
+      },
+      "zh": {
+        "use": "约束条件",
+        "avoid": [
+          "具有约束力条件"
+        ]
+      },
+      "vi": {
+        "use": "điều kiện ràng buộc",
+        "avoid": []
+      },
+      "ru": {
+        "use": "обязательные условия",
+        "avoid": []
+      },
+      "tl": {
+        "use": "binding conditions",
+        "avoid": [
+          "[Mm]ay-bisang (mga )?k[ou]ndisyon"
+        ]
+      },
+      "ko": {
+        "use": "구속 조건(binding conditions)",
+        "avoid": [
+          "구속력 있는 조건"
+        ]
+      }
+    },
+    {
+      "en": "enhanced financial oversight",
+      "match": "enhanced financial oversight",
+      "es": {
+        "use": "supervisión financiera reforzada",
+        "avoid": [
+          "supervisi[oó]n financiera mejorada"
+        ]
+      },
+      "zh": {
+        "use": "加强财务监督",
+        "avoid": []
+      },
+      "vi": {
+        "use": "giám sát tài chính tăng cường",
+        "avoid": [
+          "tăng cường giám sát"
+        ]
+      },
+      "ru": {
+        "use": "усиленный финансовый надзор",
+        "avoid": []
+      },
+      "tl": {
+        "use": "pinaigting na pangangasiwa sa pananalapi",
+        "avoid": [
+          "[Pp]inahusay na pangangasiwa"
+        ]
+      },
+      "ko": {
+        "use": "강화된 재정 감독",
+        "avoid": []
+      }
+    },
+    {
+      "en": "basic education",
+      "match": "basic education",
+      "es": {
+        "use": "educación básica",
+        "avoid": []
+      },
+      "zh": {
+        "use": "基础教育",
+        "avoid": []
+      },
+      "vi": {
+        "use": "giáo dục cơ bản",
+        "avoid": []
+      },
+      "ru": {
+        "use": "базовое образование",
+        "avoid": []
+      },
+      "tl": {
+        "use": "pangunahing edukasyon",
+        "avoid": [
+          "batayang edukasyon",
+          "pangunahing alokasyon ng edukasyon"
+        ]
+      },
+      "ko": {
+        "use": "기본 교육",
+        "avoid": []
+      }
+    },
+    {
+      "en": "low income / low-income students",
+      "match": "low.income",
+      "es": {
+        "use": "de bajos ingresos / estudiantes de bajos ingresos",
+        "avoid": []
+      },
+      "zh": {
+        "use": "低收入（学生）",
+        "avoid": []
+      },
+      "vi": {
+        "use": "thu nhập thấp / học sinh thu nhập thấp",
+        "avoid": []
+      },
+      "ru": {
+        "use": "из малообеспеченных семей",
+        "avoid": [
+          "учащ[а-яё]*[^.;]{0,12}с низк[а-яё]* доход",
+          "имеют низкий доход"
+        ]
+      },
+      "tl": {
+        "use": "mababa ang kita (mga mag-aaral na mababa ang kita)",
+        "avoid": []
+      },
+      "ko": {
+        "use": "저소득층 (저소득층 학생)",
+        "avoid": []
+      }
+    },
+    {
+      "en": "English learners",
+      "match": "English learners?",
+      "es": {
+        "use": "estudiantes de inglés",
+        "avoid": []
+      },
+      "zh": {
+        "use": "英语学习者",
+        "avoid": []
+      },
+      "vi": {
+        "use": "người học tiếng Anh",
+        "avoid": []
+      },
+      "ru": {
+        "use": "изучающие английский язык",
+        "avoid": []
+      },
+      "tl": {
+        "use": "mag-aaral ng Ingles",
+        "avoid": []
+      },
+      "ko": {
+        "use": "영어 학습자",
+        "avoid": []
+      }
+    },
+    {
+      "en": "the Legislature",
+      "match": "\\bLegislature\\b",
+      "es": {
+        "use": "la Legislatura",
+        "avoid": []
+      },
+      "zh": {
+        "use": "立法机关",
+        "avoid": []
+      },
+      "vi": {
+        "use": "Cơ quan Lập pháp",
+        "avoid": []
+      },
+      "ru": {
+        "use": "Законодательное собрание",
+        "avoid": []
+      },
+      "tl": {
+        "use": "Lehislatura",
+        "avoid": []
+      },
+      "ko": {
+        "use": "주 의회",
+        "avoid": []
+      }
+    },
+    {
+      "en": "school year (September-August) vs calendar year",
+      "match": "school year|calendar year",
+      "es": {
+        "use": "año escolar / año calendario",
+        "avoid": []
+      },
+      "zh": {
+        "use": "学年（9 月至次年 8 月）/ 日历年",
+        "avoid": [
+          "(?<!日)历年"
+        ]
+      },
+      "vi": {
+        "use": "năm học / năm dương lịch",
+        "avoid": []
+      },
+      "ru": {
+        "use": "учебный год / календарный год",
+        "avoid": []
+      },
+      "tl": {
+        "use": "school year; calendar year",
+        "avoid": []
+      },
+      "ko": {
+        "use": "학년도 (school year) / 역년 (calendar year)",
+        "avoid": [
+          "학년별"
+        ]
+      }
+    },
+    {
+      "en": "actuals (reported actual figures)",
+      "match": "\\bactuals\\b",
+      "es": {
+        "use": "datos reales",
+        "avoid": []
+      },
+      "zh": {
+        "use": "实际值",
+        "avoid": [
+          "实际情况"
+        ]
+      },
+      "vi": {
+        "use": "số liệu thực tế",
+        "avoid": [
+          "(^|: )thực tế(?! -)",
+          "báo cáo thực tế",
+          "tệp thực tế",
+          "từ thực tế"
+        ]
+      },
+      "ru": {
+        "use": "фактические данные",
+        "avoid": [
+          "[Фф]акт(?:ы|ов|ам|ах)(?![а-яё])"
+        ]
+      },
+      "tl": {
+        "use": "actuals (aktwal na datos)",
+        "avoid": []
+      },
+      "ko": {
+        "use": "실적치",
+        "avoid": [
+          "F-196 실제",
+          "[“\\\"]실제 [–-]",
+          "^실제 [–-]"
+        ]
+      }
+    }
+  ]
+}

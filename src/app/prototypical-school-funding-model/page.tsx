@@ -4,6 +4,7 @@ import { TopicPage, TopicSection } from '@/components/topic/TopicPage';
 import { pageMetadata } from '@/lib/site-metadata';
 import { ALLOCATION_TOTALS, ALLOCATION_YEAR, SMALL_SCHOOL_TOTALS } from '@/lib/topic-stats';
 import { fmtMoney, pct } from '@/lib/format';
+import Trans from '@/components/Trans';
 import {
   CENTRAL_ADMIN_RATE,
   CLASS_SIZE,
@@ -47,15 +48,21 @@ export default function PrototypicalModelPage() {
       description={DESCRIPTION}
       path="/prototypical-school-funding-model/"
       lede={
-        <>
-          Washington does not fund districts by reimbursing their actual
+        <Trans
+          t="Washington does not fund districts by reimbursing their actual
           payroll. It runs one statewide recipe - the prototypical school model
-          - that converts a district&apos;s enrollment into a number of funded
-          staff positions and operating dollars. In {ALLOCATION_YEAR} it
-          produced {fmtMoney(a.basicEducation)} of basic education funding,{' '}
-          {pct(a.basicEducation, a.total)} of the {fmtMoney(a.total)} the state
-          sent districts, and salaries and benefits are {staffShare} of it.
-        </>
+          - that converts a district's enrollment into a number of funded
+          staff positions and operating dollars. In {year} it produced {basic}
+          of basic education funding, {share} of the {total} the state sent
+          districts, and salaries and benefits are {staff} of it."
+          values={{
+            year: ALLOCATION_YEAR,
+            basic: fmtMoney(a.basicEducation),
+            share: pct(a.basicEducation, a.total),
+            total: fmtMoney(a.total),
+            staff: staffShare,
+          }}
+        />
       }
       related={[
         {
@@ -442,12 +449,19 @@ export default function PrototypicalModelPage() {
 
       <TopicSection id="what-it-generates" title={`What the model generated statewide in ${ALLOCATION_YEAR}`}>
         <p>
-          Rolled up across every district, the basic education allocation the
-          model drives came to {fmtMoney(a.basicEducation)} -{' '}
-          {pct(a.basicEducation, a.total)} of the {fmtMoney(a.total)} the state
-          sent districts in {ALLOCATION_YEAR}. The rest is special education,
-          transportation, the categorical programs and levy equalization. These
-          four components are the whole of it.
+          <Trans
+            t="Rolled up across every district, the basic education allocation
+            the model drives came to {basic} - {share} of the {total} the state
+            sent districts in {year}. The rest is special education,
+            transportation, the categorical programs and levy equalization.
+            These four components are the whole of it."
+            values={{
+              basic: fmtMoney(a.basicEducation),
+              share: pct(a.basicEducation, a.total),
+              total: fmtMoney(a.total),
+              year: ALLOCATION_YEAR,
+            }}
+          />
         </p>
         <div className="not-prose grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="card p-4">
