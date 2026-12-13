@@ -9,6 +9,7 @@ import {
 import levyData from '@/data/levy.json';
 import districtsJson from '@/data/districts.json';
 import { RESERVE_BENCHMARK_PCT } from '@/lib/reserves';
+import { BIG3_DASHBOARD_URL, BIG3_YEAR } from '@/lib/big3';
 import {
   COST_GAPS_FORMULA,
   COST_GAPS_SAFETY_NET_URL,
@@ -475,6 +476,32 @@ export default function SourcesPage() {
             transportation excludes buses bought through the Transportation
             Vehicle Fund. Script:{' '}
             <code className="text-ink">scripts/build-program-spending.mjs</code>.
+          </p>
+        </div>
+
+        <div className="mt-4 card p-5 text-sm text-ink-secondary space-y-2">
+          <h3 className="text-base font-bold text-ink">
+            The Big 3 (district pages, the District Explorer and the briefs)
+          </h3>
+          <p>
+            The Big 3 figures - funding and cost for special education,
+            transportation and MSOC, and the student count the gaps are
+            divided by - are computed from OSPI&apos;s files on the
+            definitions of{' '}
+            <Ext href={BIG3_DASHBOARD_URL}>AESD&apos;s Big 3 dashboard</Ext>;
+            nothing is read from the dashboard itself. Costs, and the funding
+            for special education and transportation, come from the{' '}
+            {BIG3_YEAR} F-196 general fund files. MSOC funding and the student
+            count come from OSPI&apos;s August 2025 monthly apportionment
+            extract, the month the dashboard is built on; OSPI&apos;s final
+            extract, posted in January 2026, revised some enrollments
+            afterward. Checked against the dashboard in December 2026, every
+            figure matches to the cent except the MSOC cost of 30 districts
+            that have no high school. The dashboard takes off what such a
+            district pays the high school district that serves its students,
+            using a form OSPI does not publish; this site uses the payment
+            booked in the F-196 instead. Script:{' '}
+            <code className="text-ink">scripts/build-big3.py</code>.
           </p>
         </div>
 

@@ -278,8 +278,8 @@ export default function SpecialEducationFundingPage() {
           cost.
         </p>
         <p className="text-sm text-ink-muted">
-          Sources: AESD&apos;s Big 3 dashboard, from OSPI apportionment and F-196
-          actuals, {ANALYSIS_YEAR}. Full detail on{' '}
+          Sources: OSPI apportionment and F-196 actuals, {ANALYSIS_YEAR}, on
+          the definitions of AESD&apos;s Big 3 dashboard. Full detail on{' '}
           <Link href="/sources" className="text-accent hover:underline">
             Sources &amp; Methodology
           </Link>

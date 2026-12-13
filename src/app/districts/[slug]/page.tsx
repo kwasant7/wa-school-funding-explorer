@@ -365,7 +365,7 @@ export default function DistrictPage({ params }: Params) {
               </strong>{' '}
               that {p.name}&apos;s alternative learning (online) program paid
               outside providers to teach its students - teaching more than a true
-              operating cost, which AESD&apos;s figure folds in here. The brief
+              operating cost, which AESD&apos;s definition folds in here. The brief
               sets it apart when it weighs this program.
             </p>
           )}
@@ -380,7 +380,7 @@ export default function DistrictPage({ params }: Params) {
           <p className="mt-3 text-sm text-ink-muted">
             {p.gaps[0].aesd ? (
               <>
-                These are the same figures as{' '}
+                These figures follow{' '}
                 <a
                   href="https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9"
                   target="_blank"
@@ -389,7 +389,7 @@ export default function DistrictPage({ params }: Params) {
                 >
                   AESD&apos;s Big 3 dashboard ↗
                 </a>
-                , built from OSPI F-196 actuals and apportionment - the same
+                , computed from OSPI F-196 actuals and apportionment - the same
                 definition OSPI and the Legislature use. &ldquo;Funding&rdquo;
                 counts every revenue line for a program: state, federal special
                 education (IDEA) and Medicaid money, and payments from other

@@ -1,7 +1,7 @@
 /**
  * The "Big 3" - special education, transportation and MSOC - for one district,
- * as AESD's Big 3 dashboard reports it (see scripts/fetch-big3.py for how the
- * figures are defined and where they come from).
+ * computed from OSPI's files on the definitions of AESD's Big 3 dashboard (see
+ * scripts/build-big3.py for the definitions and how closely the two agree).
  *
  * One place does the arithmetic so the brief, its PDF and anything else that
  * quotes these gaps cannot drift apart: a gap is what a program costs minus the
@@ -18,14 +18,14 @@ export type Big3Record = Record<Big3Key, Big3Program> & {
 };
 
 export const BIG3_YEAR: string = big3Json.schoolYear;
-/** AESD's public Big 3 dashboard, the report these figures are read from. */
+/** AESD's public Big 3 dashboard, whose definitions these figures follow. */
 export const BIG3_DASHBOARD_URL =
   'https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9';
 const BIG3 = big3Json.districts as Record<string, Big3Record>;
 
 export const BIG3_KEYS: readonly Big3Key[] = ['sped', 'transportation', 'msoc'];
 
-/** AESD's figures for this district, or null where it publishes none. */
+/** The district's Big 3 figures, or null where AESD's dashboard has no line for it. */
 export function big3For(code: string): Big3Record | null {
   return BIG3[code] ?? null;
 }

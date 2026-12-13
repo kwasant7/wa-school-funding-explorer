@@ -274,8 +274,8 @@ export default function StatewideProfile({ year }: { year: string }) {
           transportation, and everyday operating costs <strong>the Big 3</strong>:
           the three places the state formula falls furthest short of what running
           a district actually costs. Here is each one for all {big3.entities}{' '}
-          districts, charter schools and tribal compact schools together, added
-          up from the figures AESD publishes for each.
+          districts, charter schools and tribal compact schools together, worked
+          out from OSPI&apos;s records the way AESD&apos;s Big 3 dashboard does.
         </p>
 
         <div className="mt-5 grid gap-6 sm:grid-cols-3 sm:gap-4">
@@ -318,7 +318,7 @@ export default function StatewideProfile({ year }: { year: string }) {
         </p>
 
         <p className="mt-3 text-xs text-ink-muted">
-          Added up from{' '}
+          These figures follow{' '}
           <a
             href={BIG3_DASHBOARD_URL}
             target="_blank"
@@ -327,7 +327,7 @@ export default function StatewideProfile({ year }: { year: string }) {
           >
             AESD&apos;s Big 3 dashboard ↗
           </a>
-          , built from F-196 actuals and OSPI apportionment. AESD&apos;s own
+          , computed from OSPI&apos;s F-196 actuals and apportionment files. AESD&apos;s own
           statewide totals differ by about $1M or less per program, because its
           list and this site&apos;s differ by a handful of very small districts
           and charter schools. &ldquo;Funding&rdquo; counts every source that

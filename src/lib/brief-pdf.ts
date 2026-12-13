@@ -698,7 +698,7 @@ function drawBrief(
   const footer =
     `OSPI records for ${meta.year}; levy and bills use their own dates` +
     (page.big3
-      ? '. The Big 3 figures are those of the AESD Big 3 dashboard, built from OSPI F-196 actuals and apportionment.'
+      ? '. The Big 3 figures follow the AESD Big 3 dashboard, computed from OSPI F-196 actuals and apportionment.'
       : '.') +
     " Each problem is ranked against Washington's school districts; charter and tribal compact schools are left out of that comparison. Not an official fiscal or legal source: " +
     'an independent civic education project, not affiliated with OSPI, any school district, or the Washington State Legislature. ' +

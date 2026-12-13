@@ -309,18 +309,28 @@ the actual is two years older).
 
 ### The Big 3 (District Explorer card, brief and one-page PDF)
 
-**Source:** the Association of Educational Service Districts' (AESD) Big 3
-dashboard, a public Power BI report built from OSPI's F-196 actuals and
-apportionment data: https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9. The site prints AESD's
-own figures so that the card, the brief and the PDF match the dashboard
-exactly. [`scripts/fetch-big3.py`](scripts/fetch-big3.py) asks the report's
-public query endpoint for each district's 2024-25 revenue and cost in the three
-programs, plus the student count AESD divides by, and writes
-`src/data/big3.json`. The arithmetic (cost minus funding; a total that counts
-only the programs that fall short) lives in `src/lib/big3.ts`.
+**Source:** OSPI's files only. The figures follow the definitions of the
+Association of Educational Service Districts' (AESD) Big 3 dashboard, a public
+Power BI report built from the same OSPI data
+(https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9),
+so that the card, the brief and the PDF show what the dashboard shows - but
+nothing is read from the dashboard. [`scripts/build-big3.py`](scripts/build-big3.py)
+computes each district's 2024-25 funding and cost in the three programs, plus
+the student count the gaps are divided by, and writes `src/data/big3.json`. The
+arithmetic (cost minus funding; a total that counts only the programs that fall
+short) lives in `src/lib/big3.ts`.
 
-What AESD counts, worked out by matching the dashboard to the F-196 files to
-the cent for Lake Washington, Bellevue and Tacoma:
+Inputs (all in `scripts/raw`): the 2024-25 F-196 general-fund expenditure
+detail and revenue CSVs, and **`Extract Aug 2425.xlsx`**, the August 2025
+monthly apportionment extract from OSPI's
+[`2425_Extract_Files.zip`](https://ospi.k12.wa.us/sites/default/files/safs/2425_Extract_Files.zip).
+The August month is deliberate: AESD built its 2024-25 MSOC funding and student
+counts on it, and OSPI's final extract (January 2026) revised some enrollments
+afterward - Bellevue's grades 9-12 fell by 53 FTE. Using the final extract
+instead would move MSOC funding and the student count away from the dashboard
+for the districts OSPI revised.
+
+The definitions:
 
 - **Special education** - cost is F-196 programs 21 and 24; funding is every
   general-fund revenue code ending in 21 or 24 (state special education 3121 and
@@ -329,17 +339,33 @@ the cent for Lake Washington, Bellevue and Tacoma:
 - **Transportation** - cost is program 99; funding is every revenue code ending
   in 99 (state operations 4199, other state agencies 4399, payments from other
   districts 7199).
-- **MSOC** (Materials, Supplies, and Operating Costs) - the same expenditure
-  scope as `build-program-spending.mjs`'s "MSOC (Big 3)"; AESD sources the
-  alternative-learning (ALE) students in its funding side separately.
-- **Students** - K-12 basic plus ALE students, without Running Start and
-  dropout reengagement.
+- **MSOC** (Materials, Supplies, and Operating Costs) - cost is the same
+  expenditure scope as `build-program-spending.mjs`'s "MSOC (Big 3)", with
+  contracted ALE teaching left in. Funding is the extract's general-education
+  MSOC (Z390) plus CTE MSOC (Z164, 146A), plus two amounts for
+  alternative-learning (ALE) students: ALE FTE x the regular MSOC rate
+  ($1,533.02), and grade 9-12 ALE FTE x 8% of the lab-science MSOC rate
+  ($204.03).
+- **Students** - K-12 regular enrollment plus ALE and transition-to-kindergarten
+  students, without Running Start and dropout reengagement.
+
+**How closely this matches the dashboard** (its 2024-25 tables, 319 entities x
+7 figures, compared on 2026-12-12): 2,202 of 2,233 values are equal to the
+cent, including every funding figure, every student count and every special
+education and transportation cost. The 31 that differ are the MSOC cost of
+districts with no high school (30 of them are on this site). The dashboard
+takes off what such a district pays the high-school district serving its
+students, from a form OSPI does not publish as data; the script uses the
+payment booked to F-196 program 01, activity 29. The difference is under
+$50,000 in all but two (Grapeview +$144,019, Keller -$141,504) and nets to
+about $9,000 statewide.
 
 "Funding" is therefore not "what the state pays": it includes federal and
 inter-district money, and a federal dollar counts on both sides. The district
-profile page prints these same AESD figures. Its allocation-versus-spending
-pairs, which use the state allocation only, are the fallback for an entity AESD
-publishes no line for.
+profile page prints these same figures. Its allocation-versus-spending pairs,
+which use the state allocation only, are the fallback for the one entity the
+dashboard has no line for (Whatcom Intergenerational High School), which
+`build-big3.py` leaves out to match.
 
 ### Utilities & insurance, substitutes, and the special-education safety net
 

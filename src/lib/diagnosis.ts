@@ -1178,11 +1178,11 @@ function statsFor(m: Metrics): BriefStat[] {
           ? big3Totals(m.big3).total
           : Math.max(0, m.spedGap) + Math.max(0, m.msocGap) + Math.max(0, m.transGap)
       ),
-      // AESD's total, as on the Big 3 card - which for a few online-ALE
-      // districts includes contracted teaching the site leaves out elsewhere.
+      // The total on AESD's definitions, as on the Big 3 card - which for a few
+      // online-ALE districts includes contracted teaching the site leaves out elsewhere.
       note:
         m.big3 && aleContractsMaterial(m)
-          ? `AESD figure; includes ${fmtMoney(m.spend?.msocBig3AleContracts ?? 0)} of contracted online (ALE) teaching`
+          ? `AESD definition; includes ${fmtMoney(m.spend?.msocBig3AleContracts ?? 0)} of contracted online (ALE) teaching`
           : coveredNote(m),
     },
   ];

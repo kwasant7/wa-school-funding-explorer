@@ -73,8 +73,8 @@ function regionalizationFor(code: string, year: string) {
 }
 
 /*
-  The Big 3 card shows AESD's Big 3 dashboard figures for one closed year,
-  2024-25 (see scripts/fetch-big3.py), so it reads big3.json directly rather
+  The Big 3 card shows figures on AESD's Big 3 dashboard definitions for one
+  closed year, 2024-25 (see scripts/build-big3.py), so it reads big3.json directly rather
   than going through the year-switched series, and names that year regardless
   of which year the charts above show.
 */
@@ -700,8 +700,8 @@ function Big3Card({ district: d }: { district: District }) {
         transportation, and everyday operating costs <strong>the Big 3</strong>:
         the three places the state formula falls furthest short of what running
         a district actually costs. Here is each one for{' '}
-        <span data-no-translate>{d.name}</span>, using the figures AESD publishes
-        from OSPI&apos;s records.
+        <span data-no-translate>{d.name}</span>, worked out from OSPI&apos;s
+        records the way AESD&apos;s Big 3 dashboard does.
       </p>
 
       <div className="mt-5 grid gap-6 sm:grid-cols-3 sm:gap-4">
@@ -757,7 +757,7 @@ function Big3Card({ district: d }: { district: District }) {
       )}
 
       <p className="mt-3 text-xs text-ink-muted">
-        These are the same figures as{' '}
+        These figures follow{' '}
         <a
           href="https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9"
           target="_blank"
@@ -766,11 +766,11 @@ function Big3Card({ district: d }: { district: District }) {
         >
           AESD&apos;s Big 3 dashboard ↗
         </a>
-        , built from F-196 actuals and OSPI apportionment.
+        , computed from OSPI&apos;s F-196 actuals and apportionment files.
       </p>
       {aleContracts > 100_000 && aleContracts > 0.05 * big3.msoc.cost && (
         <p className="mt-2 text-xs text-ink-muted">
-          AESD&apos;s operating-cost figure here includes{' '}
+          On AESD&apos;s definition, the operating cost here includes{' '}
           <strong className="text-ink-secondary">{fmtMoney(aleContracts)}</strong>{' '}
           that the district&apos;s alternative learning (online) program paid
           outside providers to teach its students - teaching more than a
