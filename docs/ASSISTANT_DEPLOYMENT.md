@@ -293,7 +293,7 @@ Pick whichever fits:
 | 403 `Origin not allowed.` | Same as above, or a direct call with no `Origin` | Send an allowed `Origin` header. |
 | 429 | Rate limited | Expected under rapid questioning. Raise the limits in `wrangler.jsonc` if genuinely too tight. |
 | 503 `Assistant is not configured.` | Secret missing | `wrangler secret put OPENAI_API_KEY`. |
-| 502 with a `supportCode` | Upstream OpenAI failure | The code is the OpenAI request id — look it up in the OpenAI dashboard logs. Usually billing or a quota limit. |
+| 502 with a `supportCode` | OpenAI turned the call down | Run `npm run tail` in `assistant-worker` and ask the guide a question: the `assistant_failure` line carries `upstreamStatus` and `upstreamCode`. 401 `invalid_api_key` is the key, 429 `insufficient_quota` is billing or a budget limit, 404 `model_not_found` is the model. The `supportCode` is the OpenAI request id. |
 | 504 | Model took over 25s | Usually transient. If persistent, lower `OPENAI_MAX_OUTPUT_TOKENS`. |
 | 422 "could not produce a reliable answer" | Output was truncated or failed schema validation | Raise `OPENAI_MAX_OUTPUT_TOKENS`. |
 | Answers are in the wrong language | The site's `<html lang>` is not what you expect | The assistant follows `document.documentElement.lang`, which `LanguageSwitcher` sets. |

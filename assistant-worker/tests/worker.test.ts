@@ -16,7 +16,7 @@ import { RESPONSE_SCHEMA, RESPONSE_SCHEMA_NAME } from '../src/schema.ts';
 import { SYSTEM_PROMPT } from '../src/systemPrompt.ts';
 import { statewideSection } from '../src/statewide.ts';
 import { districtHistorySection, districtSection } from '../src/district.ts';
-import { atLeast } from '../src/openai.ts';
+import { atLeast, readUpstreamError } from '../src/openai.ts';
 import { phraseNotes } from '../src/phrases.ts';
 
 const STATEWIDE = {
@@ -476,6 +476,40 @@ describe('reasoning effort floor', () => {
  * rule was in the prompt - so the disambiguation is attached to the request
  * rather than inferred.
  */
+describe('upstream failure logging', () => {
+  it('keeps the status and the provider labels that say why a call failed', () => {
+    const error = Object.assign(new Error('You exceeded your current quota.'), {
+      status: 429,
+      code: 'insufficient_quota',
+      type: 'insufficient_quota',
+    });
+    assert.deepEqual(readUpstreamError(error), {
+      upstreamStatus: 429,
+      upstreamCode: 'insufficient_quota',
+      upstreamType: 'insufficient_quota',
+    });
+  });
+
+  it('never carries the error message, which can quote the request', () => {
+    const error = Object.assign(new Error('Invalid value: "a visitor question"'), {
+      status: 400,
+      code: null,
+      type: 'invalid_request_error',
+    });
+    assert.ok(!JSON.stringify(readUpstreamError(error)).includes('visitor question'));
+  });
+
+  it('reports a call that never got an answer as having no status', () => {
+    for (const error of [new Error('Connection error.'), null, 'boom']) {
+      assert.deepEqual(readUpstreamError(error), {
+        upstreamStatus: null,
+        upstreamCode: null,
+        upstreamType: null,
+      });
+    }
+  });
+});
+
 describe('question disambiguation', () => {
   it('reads a slash as "per" and asks for the dollar figure', () => {
     for (const question of [

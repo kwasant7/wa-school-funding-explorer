@@ -8,9 +8,11 @@
  * never sees it and never contacts OpenAI directly.
  *
  * Logging is deliberately thin: request IDs, outcome codes, and sizes, never
- * the visitor's question or the model's answer. When something breaks, the
- * OpenAI request ID is what you need to look it up in the provider dashboard,
- * and it is returned to the caller as an opaque support code only on 5xx.
+ * the visitor's question or the model's answer. A call the provider turns down
+ * also logs its HTTP status and error code, which say why. When something
+ * breaks, the OpenAI request ID is what you need to look it up in the provider
+ * dashboard, and it is returned to the caller as an opaque support code only
+ * on 5xx.
  */
 import { corsHeaders, isAllowedOrigin, jsonResponse, parseAllowedOrigins } from './cors.ts';
 import { checkRateLimit, type RateLimitEnv } from './rateLimit.ts';
@@ -139,6 +141,10 @@ export default {
             event: 'assistant_failure',
             code: outcome.code,
             openaiRequestId: outcome.requestId,
+            // Set only when the provider turned the call down; absent otherwise.
+            upstreamStatus: outcome.upstreamStatus,
+            upstreamCode: outcome.upstreamCode,
+            upstreamType: outcome.upstreamType,
             messageChars: clean.message.length,
             knowledgeChunks: clean.knowledge.length,
             historyTurns: clean.history.length,

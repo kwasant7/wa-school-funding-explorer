@@ -78,7 +78,21 @@ export type OpenAiEnv = {
 
 export type CallOutcome =
   | { ok: true; result: WorkerResponse; requestId: string | null }
-  | { ok: false; code: 'refusal' | 'incomplete' | 'invalid' | 'upstream' | 'timeout'; requestId: string | null };
+  | ({
+      ok: false;
+      code: 'refusal' | 'incomplete' | 'invalid' | 'upstream' | 'timeout';
+      requestId: string | null;
+    } & Partial<UpstreamError>);
+
+/** How the provider turned a call down. Present only on an `upstream` failure. */
+export type UpstreamError = {
+  /** HTTP status, or null when the call never got an answer. */
+  upstreamStatus: number | null;
+  /** The provider's own code, such as `insufficient_quota` or `invalid_api_key`. */
+  upstreamCode: string | null;
+  /** The provider's error class, such as `invalid_request_error`. */
+  upstreamType: string | null;
+};
 
 const LANGUAGE_NAMES: Record<string, string> = {
   en: 'English',
@@ -187,6 +201,22 @@ function readRequestId(error: unknown): string | null {
     if (typeof id === 'string') return id;
   }
   return null;
+}
+
+/**
+ * What the owner needs to tell an expired key from an empty balance or a
+ * retired model: the status and the provider's two short labels. The error's
+ * message is left behind on purpose, because it can quote the request.
+ */
+export function readUpstreamError(error: unknown): UpstreamError {
+  const from = (error && typeof error === 'object' ? error : {}) as Record<string, unknown>;
+  const label = (value: unknown) =>
+    typeof value === 'string' && value ? value.slice(0, 64) : null;
+  return {
+    upstreamStatus: typeof from.status === 'number' ? from.status : null,
+    upstreamCode: label(from.code),
+    upstreamType: label(from.type),
+  };
 }
 
 export async function callModel(
@@ -306,6 +336,11 @@ export async function callModel(
     };
   } catch (error) {
     if (signal.aborted) return { ok: false, code: 'timeout', requestId: null };
-    return { ok: false, code: 'upstream', requestId: readRequestId(error) };
+    return {
+      ok: false,
+      code: 'upstream',
+      requestId: readRequestId(error),
+      ...readUpstreamError(error),
+    };
   }
 }
