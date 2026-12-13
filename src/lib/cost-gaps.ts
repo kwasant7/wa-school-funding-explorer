@@ -14,9 +14,9 @@ import type { ProgramGap, RankedDistrict } from '@/lib/topic-stats';
  * Application Summary; the definitions, and the checks against the December
  * 2026 complaint's figures, are in that script's docstring and DATA_SOURCES.md.
  *
- * These are the site's own readings of OSPI's files, not AESD's published
- * figures, which is why they live apart from big3.ts and are labelled as the
- * site's own wherever they appear.
+ * Like big3.ts they follow the definitions of AESD's dashboard and are
+ * computed from OSPI's files. They live apart from it because they are not
+ * part of the Big 3 total: utilities and insurance already sit inside MSOC.
  */
 
 export type CostGapMeasure = 'utilitiesInsurance' | 'substitutes';
@@ -104,7 +104,7 @@ export function safetyNetSentence(name: string, year: string, sn: SafetyNetRecor
 }
 
 /**
- * A district's temporary certificated pay in the formula's own unit: the
+ * A district's temporary staff pay in the formula's own unit: the
  * substitute days per funded position that would have cost what it actually
  * spent. The allowance is days x rate x positions, so the positions cancel
  * and the figure is simply days x spent / funded. Null where either side is

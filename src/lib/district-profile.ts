@@ -299,7 +299,7 @@ function beyondBig3(m: Metrics): BeyondBig3 | null {
     rows.push(row('utilities', 'Utilities & insurance (part of MSOC)', r.utilitiesInsurance));
   }
   if (hasMeasure(r.substitutes)) {
-    rows.push(row('substitutes', 'Substitute & other temporary teacher pay', r.substitutes));
+    rows.push(row('substitutes', 'Substitute & other temporary staff pay', r.substitutes));
   }
   const applied = appliedToSafetyNet(r.safetyNet);
 

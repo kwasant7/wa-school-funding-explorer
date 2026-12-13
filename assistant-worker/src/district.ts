@@ -232,15 +232,15 @@ export function districtSection(
         "from the utilities part of the formula's MSOC rate (a slice of MSOC, not money on top of it)"
       ),
       pair(
-        'Substitute and other temporary teacher pay',
+        'Substitute and other temporary staff pay',
         costGaps.substitutes,
         'of formula substitute allowance (a few days of cover per funded teacher)'
       ),
     ].filter(Boolean);
     if (parts.length > 0) {
       lines.push(
-        `Two fixed-rate formula lines for ${costYear}, this website's own reading of OSPI's F-196 ` +
-          `rather than AESD figures. ${parts.join('. ')}.`
+        `Two fixed-rate formula lines for ${costYear}, computed from OSPI's files on the ` +
+          `definitions of AESD's dashboard. ${parts.join('. ')}.`
       );
     }
 

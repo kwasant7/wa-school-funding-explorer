@@ -5,7 +5,7 @@
  * district context.
  *
  * The figures asserted below are the ones scripts/build-cost-gaps.py checked
- * against the December 2026 complaint, so a regenerated file that drifts from
+ * against AESD's dashboard and the December 2026 complaint, so a regenerated file that drifts from
  * them is caught here rather than on a district page.
  *
  * Run with `npm test`.
@@ -55,10 +55,10 @@ describe('cost-gaps data', () => {
   it('matches the figures checked against the complaint', () => {
     const tacoma = costGapsFor(TACOMA)!;
     assert.equal(tacoma.safetyNet.hniRequested, 180);
-    assert.equal(Math.round(tacoma.utilitiesInsurance.spent / 1e4), 1641);
-    assert.equal(Math.round(tacoma.utilitiesInsurance.funded / 1e4), 1166);
-    assert.equal(Math.round(tacoma.substitutes.spent / 1e4), 467);
-    assert.equal(Math.round(tacoma.substitutes.funded / 1e4), 82);
+    assert.equal(Math.round(tacoma.utilitiesInsurance.spent / 1e4), 1607);
+    assert.equal(Math.round(tacoma.utilitiesInsurance.funded / 1e4), 1193);
+    assert.equal(Math.round(tacoma.substitutes.spent / 1e4), 470);
+    assert.equal(Math.round(tacoma.substitutes.funded / 1e4), 81);
     assert.equal(costGapsFor('17414')!.safetyNet.hniRequested, 317);
     assert.equal(costGapsFor('39007')!.safetyNet.hniRequested, 78);
   });

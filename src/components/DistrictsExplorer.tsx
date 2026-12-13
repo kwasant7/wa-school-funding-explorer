@@ -585,10 +585,10 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
 
 /**
  * Two more fixed-rate lines beside the Big 3, and the special education
- * safety net, from this site's own reading of OSPI's F-196 and apportionment
- * files rather than AESD's dashboard - which is why they get a card of their
- * own under the Big 3 and never join its total. Utilities and insurance are
- * a part of the MSOC line above, so adding them in would count them twice.
+ * safety net, computed from OSPI's F-196 and apportionment files on the
+ * definitions of AESD's dashboard. They get a card of their own under the
+ * Big 3 and never join its total: utilities and insurance are a part of the
+ * MSOC line above, so adding them in would count them twice.
  */
 function BeyondBig3Card({ district: d }: { district: District }) {
   const r = costGapsFor(d.code);
@@ -612,7 +612,7 @@ function BeyondBig3Card({ district: d }: { district: District }) {
   if (hasMeasure(r.substitutes)) {
     rows.push({
       key: 'substitutes',
-      title: 'Substitute & other temporary teacher pay',
+      title: 'Substitute & other temporary staff pay',
       detail: `${COST_GAPS_FORMULA.substituteDays} funded days per teacher at ${fmtMoneyCents(COST_GAPS_FORMULA.substituteRatePerDay)}${perStudent(r.substitutes)}`,
       pair: r.substitutes,
     });
@@ -626,9 +626,9 @@ function BeyondBig3Card({ district: d }: { district: District }) {
       <h2 className="font-semibold">Beyond the Big 3 ({COST_GAPS_YEAR})</h2>
       <p className="mt-0.5 text-sm text-ink-secondary">
         Two more costs the formula funds at a fixed rate, and the fund a district
-        can turn to for its most expensive special education students. These are
-        this site&apos;s own readings of OSPI&apos;s files, not AESD&apos;s
-        figures, and they are not added to the Big 3 total above.
+        can turn to for its most expensive special education students. These
+        follow AESD&apos;s dashboard, computed from OSPI&apos;s files, and they
+        are not added to the Big 3 total above.
       </p>
 
       {rows.length > 0 && (
@@ -649,7 +649,7 @@ function BeyondBig3Card({ district: d }: { district: District }) {
         {safetyNetSentence(d.name, COST_GAPS_YEAR, r.safetyNet)}
       </p>
       <p className="mt-3 text-xs text-ink-muted">
-        Temporary teacher pay can include staff who are not substitutes. Read
+        Temporary staff pay can include staff who are not substitutes. Read
         more on{' '}
         <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
           substitute teacher funding

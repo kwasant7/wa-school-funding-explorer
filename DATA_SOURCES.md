@@ -373,7 +373,8 @@ dashboard has no line for (Whatcom Intergenerational High School), which
 cost-versus-funding measures that the December 2026 complaint by Lake
 Washington, Tacoma and Yakima (King County Superior Court no. 26-2-38226-3 SEA,
 https://www.pacificalawgroup.com/wp-content/uploads/2026/12/districts-v-state-complaint.pdf)
-cites from AESD, recomputed from OSPI's own files by
+cites from AESD, computed from OSPI's own files on the definitions of AESD's
+dashboard by
 [`scripts/build-cost-gaps.py`](scripts/build-cost-gaps.py). `src/lib/cost-gaps.ts`
 reads it for the utilities section of `/msoc-funding/`, the safety-net section
 of `/special-education-funding/`, the `/substitute-teacher-funding/` page, the
@@ -386,17 +387,24 @@ and the safety-net PDF's URL, so the pages quote the data rather than a
 literal.
 
 - **Utilities & insurance** - spent is F-196 activities 65 (utilities) and 68
-  (insurance) across all programs, from the 2024-25 expenditure file above.
-  Funded is the utilities slice of formula MSOC: every "Total MSOC
-  Utilities-*" item of the 2024-25 apportionment workbook (`2425_extract-final.zip`,
-  the one `build-state-allocation.py` reads) plus ALE students × the regular
-  utilities rate ($438.43), the way `msocBig3` imputes ALE MSOC.
-- **Substitutes** - spent is certificated temporary salaries (object 2, NCES
-  object 120) in teaching (activity 27), from the child expenditure file
-  `.../2025-12/24-25-actuals-child-general-fund-expenditures.csv`. NCES 120 is
-  "temporary salaries", so it can include temporary staff who are not
-  substitutes. Funded is the formula's substitute allocation, 4 days × $151.86
-  per funded teacher (workbook items Z353, Z475, Z122, Z136, Z108 and TKZ353).
+  (insurance) in districtwide support (program 97), every object except
+  salaries and benefits (2, 3, 4), from the child expenditure file
+  `.../2025-12/24-25-actuals-child-general-fund-expenditures.csv`. Funded is the
+  utilities slice of formula MSOC for general education and CTE - items Z140,
+  Z158, Z167 and Z176 of the 2024-25 final apportionment workbook
+  (`2425_extract-final.zip`, the one `build-state-allocation.py` reads) - plus
+  ALE and transitional kindergarten students × the regular utilities rate
+  ($438.43), plus all of the small-school MSOC (M91), which the formula pays as
+  one amount with no utilities part of its own.
+- **Substitutes** - spent is temporary salaries (NCES object 120) of
+  certificated and classified staff (objects 2 and 3) in programs 01, 02, 31
+  and 34, activities 22-27 and 35, from the same child expenditure file. NCES
+  120 is "temporary salaries", so it can include temporary staff who are not
+  substitutes; certificated staff in teaching are 82% of the statewide total.
+  Funded is the formula's substitute allocation, 4 days × $151.86 per funded
+  teacher (items Z353, Z475, Z122 and Z136 of the **August 2025** monthly
+  extract, `Extract Aug 2425.xlsx` - see the Big 3 section), plus the same
+  allowance for ALE students at one teacher per 28.74 FTE.
 - **Safety net** - requests and awards (students and dollars, High Need
   Individual and Community Impact) from OSPI's 2024-25 Safety Net Application
   Summary, https://ospi.k12.wa.us/sites/default/files/2025-11/snetapps-2425.pdf
@@ -404,14 +412,20 @@ literal.
   everyone else is zero. Three applicants are not districts (ESD 112 and the
   state schools for the blind and for the deaf) and are left out.
 
-Checked against the complaint's 2024-25 figures: the safety-net counts (317,
-180 and 78 students) and the substitute funding match; substitute spending
-matches for Lake Washington and Tacoma but comes out $1.2M higher for Yakima;
-utilities and insurance are within $0.4M on both sides for all three.
-Statewide, the net gaps are $156M (utilities & insurance) and $195M
-(substitutes) against AESD's $141M and $189M. AESD has not published its
-definitions, so these are this site's reading of the F-196, not AESD's
-numbers.
+Each measure follows the extract AESD's table was built on: the August 2025
+month for substitutes, the final extract for utilities. Compared with the
+dashboard's 2024-25 tables on 2026-12-12, in whole dollars and for the site's
+entities each table lists: utilities spent equal for 313 of 313, utilities
+funded for 312 of 313 (one differs by $1 of rounding), substitutes spent and
+funded for 314 of 314. Statewide over the site's 315 entities, the net gaps are
+$138.7M (utilities & insurance) and $189.5M (substitutes); the complaint cites
+AESD's $141M and $189M.
+
+Checked against the complaint's 2024-25 figures for Lake Washington, Tacoma
+and Yakima: the safety-net counts (317, 180 and 78 students), substitute
+funding and substitute spending match; utilities and insurance are within
+$0.1M except Tacoma's funding ($11.9M here, $11.6M in the complaint), where the
+dashboard has since added 648 transitional kindergarten students.
 
 ### The statewide profile (`/districts?d=all`)
 

@@ -477,14 +477,14 @@ export default function DistrictPage({ params }: Params) {
             {safetyNetSentence(p.name, p.beyondBig3.schoolYear, p.beyondBig3.safetyNet)}
           </p>
           <p className="mt-3 text-sm text-ink-muted">
-            These are this site&apos;s own readings of OSPI&apos;s F-196 and
-            apportionment files, not AESD figures. Utilities and insurance are
-            F-196 activities 65 and 68 across every program, against the
+            These follow AESD&apos;s dashboard, computed from OSPI&apos;s
+            F-196 and apportionment files. Utilities and insurance are
+            F-196 activities 65 and 68 in districtwide support, against the
             utilities part of the MSOC rate (
             {fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent)} per
-            general-education student). Temporary teacher pay is certificated
-            temporary salaries in teaching, which can include temporary staff
-            who are not substitutes. Per-student amounts use the same student
+            general-education student). Temporary staff pay is the temporary
+            salaries of teachers and other school staff, which can include
+            staff who are not substitutes. Per-student amounts use the same student
             count as the Big 3 table. Read more on{' '}
             <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
               substitute teacher funding

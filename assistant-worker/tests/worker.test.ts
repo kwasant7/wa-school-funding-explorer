@@ -514,9 +514,9 @@ describe('district cost gaps', () => {
     const text = districtSection(DISTRICT, 'primary') ?? '';
     assert.match(text, /formula lines for 2024-25/);
     assert.match(text, /Utilities and insurance: spent \$16\.4 million/);
-    assert.match(text, /Substitute and other temporary teacher pay: spent \$4\.7 million/);
+    assert.match(text, /Substitute and other temporary staff pay: spent \$4\.7 million/);
     assert.match(text, /safety net, 2024-25: applied for 180 high-cost students, 180 approved/);
-    assert.match(text, /this website's own reading of OSPI's F-196/);
+    assert.match(text, /computed from OSPI's files on the definitions of AESD's dashboard/);
   });
 
   it('says a non-applicant did not apply rather than received nothing', () => {

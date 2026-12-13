@@ -19,7 +19,7 @@ import { fmtMoney, fmtMoneyCents, fmtMoneyFull } from '@/lib/format';
 const TITLE = 'Substitute Teacher Funding in Washington Schools | K12Funding.org';
 const H1 = 'Substitute teachers: what the formula funds and what districts pay';
 const DESCRIPTION =
-  'Washington funds substitute teachers at a few days per funded position. See the formula allowance, what districts actually paid for temporary teachers, and the gap by district.';
+  'Washington funds substitute teachers at a few days per funded position. See the formula allowance, what districts actually paid for temporary staff, and the gap by district.';
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
@@ -57,8 +57,8 @@ export default function SubstituteTeacherFundingPage() {
           <strong className="text-ink">{fmtMoney(gap.allocated)}</strong>{' '}
           statewide, while districts paid{' '}
           <strong className="text-ink">{fmtMoney(gap.spent)}</strong> for
-          temporary certificated teaching staff - about {multiple} times the
-          allowance.
+          substitutes and other temporary school staff - about {multiple} times
+          the allowance.
         </>
       }
       related={[
@@ -110,7 +110,7 @@ export default function SubstituteTeacherFundingPage() {
           long-term absences a year brings, and nothing in the formula ties the
           allowance to any of them. The comparison below is the result: the{' '}
           {DAYS}-day allowance against what districts actually paid for temporary
-          teaching staff.
+          school staff.
         </p>
       </TopicSection>
 
@@ -123,11 +123,11 @@ export default function SubstituteTeacherFundingPage() {
             gap={gap.gap}
             districtsAbove={gap.districtsAbove}
             districtsCompared={gap.districtsCompared}
-            costNote="Certificated temporary pay in teaching"
+            costNote="Temporary pay for school staff"
           />
         </div>
         <p>
-          Statewide, temporary certificated teaching pay came to{' '}
+          Statewide, temporary school staff pay came to{' '}
           <strong className="text-ink">
             {fmtMoneyFull(gap.spent / STATEWIDE.fundingEnrollment)}
           </strong>{' '}
@@ -165,15 +165,17 @@ export default function SubstituteTeacherFundingPage() {
 
       <TopicSection id="caveats" title="How to read these numbers">
         <p>
-          Spending is certificated salaries (F-196 object 2) coded to temporary
-          salaries (NCES object 120) in the teaching activity (27), from
+          Spending is temporary salaries (NCES object 120) paid to teachers
+          and other school staff (F-196 objects 2 and 3) in basic education,
+          alternative learning and career and technical education, from
           OSPI&apos;s {COST_GAPS_YEAR} expenditure detail. &ldquo;Temporary&rdquo;
           is wider than &ldquo;substitute&rdquo;: a teacher hired on a one-year
           temporary contract is counted here too, so a district&apos;s figure
           can run above what it reports as substitute cost. Funding is the
           formula&apos;s explicit substitute allocation in OSPI&apos;s
-          apportionment workbook, for basic education, career and technical
-          education, skill centers and transitional kindergarten.
+          apportionment extract, for basic education, small schools and career
+          and technical education, plus the same allowance for
+          alternative-learning students.
         </p>
         <p>
           The allowance is a funding assumption, not a cap: nothing stops a
@@ -181,11 +183,11 @@ export default function SubstituteTeacherFundingPage() {
           comes from money the formula generated for something else.
         </p>
         <p className="text-sm text-ink-muted">
-          AESD publishes a similar comparison, which the December 2026 complaint
-          by Lake Washington, Tacoma and Yakima against the state (King County
-          Superior Court no. 26-2-38226-3 SEA) cites. AESD has not published
-          its definitions, so the figures here are this site&apos;s reading of
-          OSPI&apos;s files, not AESD&apos;s. Full detail on{' '}
+          Both sides follow AESD&apos;s dashboard, whose comparison the
+          December 2026 complaint by Lake Washington, Tacoma and Yakima against
+          the state (King County Superior Court no. 26-2-38226-3 SEA) cites.
+          The figures are computed from OSPI&apos;s files and equal the
+          dashboard&apos;s. Full detail on{' '}
           <Link href="/sources" className="text-accent hover:underline">
             Sources &amp; Methodology
           </Link>

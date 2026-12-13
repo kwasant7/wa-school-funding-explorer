@@ -168,7 +168,7 @@ function actualSpendPerUnit(leverId: LeverId, record: DistrictRecord): number | 
         : null;
     }
     case 'substituteDays': {
-      // Temporary certificated teaching pay in the formula's own unit: the
+      // Temporary school staff pay in the formula's own unit: the
       // substitute days per funded position it would take to cover it.
       const pair = costGapsFor(code)?.substitutes;
       return pair ? substituteDayEquivalent(pair) : null;
@@ -781,7 +781,7 @@ const LEVERS = [
         <strong className="text-ink">
           {Math.round(SUB_STATEWIDE.spent / SUB_STATEWIDE.allocated)} times
         </strong>{' '}
-        the allowance for temporary certificated teaching staff in{' '}
+        the allowance for substitutes and other temporary school staff in{' '}
         {COST_GAPS_YEAR}. The slider raises the number of funded days, and each
         district&apos;s cost is its own allowance scaled up.
         {/*
@@ -1331,7 +1331,7 @@ function LeverBar({
     unit, rather than in dollars: a district's dollar figure is just its own
     allowance scaled, so the days say the same thing without a position count
     the reader cannot check. The dashed line is the days it would take to cover
-    what the district actually paid for temporary certificated teaching.
+    what the district actually paid for temporary school staff.
   */
   if (lever.id === 'substituteDays') {
     const pair = costGapsFor(district.record.code)?.substitutes ?? null;
@@ -1410,7 +1410,7 @@ function LeverBar({
           <p className="mt-4 text-sm text-ink-secondary">
             <span data-no-translate>{name}</span> paid{' '}
             <strong className="text-ink">{fmtMoney(pair.spent)}</strong> for
-            temporary certificated teaching staff in {COST_GAPS_YEAR}, against a{' '}
+            substitutes and other temporary school staff in {COST_GAPS_YEAR}, against a{' '}
             <strong className="text-ink">{fmtMoney(pair.funded)}</strong>{' '}
             allowance - the equivalent of about{' '}
             <strong className="text-ink">{days(spent)}</strong> per funded
@@ -1423,7 +1423,7 @@ function LeverBar({
         ) : (
           <p className="mt-4 text-sm text-ink-secondary">
             OSPI&apos;s {COST_GAPS_YEAR} files carry no substitute allowance or
-            temporary teaching pay for <span data-no-translate>{name}</span>, so
+            temporary staff pay for <span data-no-translate>{name}</span>, so
             there is nothing to compare here.
           </p>
         )}
@@ -1495,8 +1495,8 @@ function LeverBar({
       ? aesdTransport.transportation.cost - aesdTransport.transportation.revenue
       : null;
   /*
-    MSOC only: the utilities and insurance part of the rate, from this site's
-    own F-196 reading rather than AESD's figures, so the one cost a district
+    MSOC only: the utilities and insurance part of the rate, from
+    cost-gaps.json (AESD's definition), so the one cost a district
     can least adjust is visible inside the whole-MSOC comparison. Per student
     uses the card's own denominator, funding FTE, which is also what the rate
     is paid on.
@@ -2184,17 +2184,17 @@ export default function Simulator() {
             </li>
             <li>
               The substitute lever and the utilities line inside the MSOC card
-              are this site&apos;s own readings of OSPI&apos;s {COST_GAPS_YEAR}{' '}
-              files, not AESD figures. The substitute allowance is the
-              apportionment workbook&apos;s explicit substitute allocation (
+              follow AESD&apos;s dashboard, computed from OSPI&apos;s {COST_GAPS_YEAR}{' '}
+              files. The substitute allowance is the
+              apportionment extract&apos;s explicit substitute allocation (
               {SUB_DAYS} days at {fmtMoneyCents(SUB_RATE)} per funded
-              teacher); the pay it is compared with is certificated temporary
-              salaries (NCES object 120) in the teaching activity, which can
+              teacher); the pay it is compared with is the temporary
+              salaries (NCES object 120) of teachers and other school staff, which can
               include temporary staff who are not substitutes. A district&apos;s
               &ldquo;actually pays&rdquo; is that pay expressed in days: {SUB_DAYS}{' '}
               × what it paid ÷ its allowance. Raising the days scales each
               district&apos;s own allowance by the same proportion. Utilities and
-              insurance are F-196 activities 65 and 68, against the{' '}
+              insurance are F-196 activities 65 and 68 in districtwide support, against the{' '}
               {fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent)} utilities
               part of the MSOC rate.
             </li>

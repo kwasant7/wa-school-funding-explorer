@@ -516,21 +516,27 @@ export default function SourcesPage() {
             district&apos;s &ldquo;Beyond the Big 3&rdquo; block (on its own page
             and in the District Explorer), and in the Policy Simulator&apos;s
             substitute-teacher lever and MSOC card. Utilities and
-            insurance spending is F-196 activities 65 and 68 across all
-            programs, from the expenditure CSV above; its funding is the
-            utilities part of every MSOC rate in the apportionment workbook
+            insurance spending is F-196 activities 65 and 68 in districtwide
+            support (program 97), without salaries and benefits; its funding
+            is the utilities part of the general-education and
+            career-and-technical MSOC rates in the final apportionment workbook
             ({money2(COST_GAPS_FORMULA.utilitiesPerStudent)} per
-            general-education student) plus the same allowance for
-            alternative-learning students. Substitute spending is certificated
-            temporary salaries (NCES object 120) in the teaching activity, from
+            general-education student), the same allowance for
+            alternative-learning and transitional kindergarten students, and
+            all of the MSOC paid for small schools. Substitute spending is
+            temporary salaries (NCES object 120) of certificated and classified
+            staff in basic education, alternative learning and career and
+            technical education (activities 22-27 and 35). Both come from
             the{' '}
             <Ext href="https://ospi.k12.wa.us/safs-data-files">
               expenditure detail file
             </Ext>
-            ; its funding is the workbook&apos;s substitute allocation,{' '}
+            . Substitute funding is the substitute allocation in the August
+            2025 monthly extract,{' '}
             {COST_GAPS_FORMULA.substituteDays} days at{' '}
             {money2(COST_GAPS_FORMULA.substituteRatePerDay)} per funded
-            teacher. Safety-net applications and awards are read
+            teacher, plus the same allowance for alternative-learning students
+            at one teacher per 28.74. Safety-net applications and awards are read
             from OSPI&apos;s{' '}
             <Ext href={COST_GAPS_SAFETY_NET_URL}>
               {COST_GAPS_YEAR} Safety Net Application Summary
@@ -538,14 +544,14 @@ export default function SourcesPage() {
             ; a district absent from it did not apply.
           </p>
           <p>
-            AESD publishes similar comparisons, cited in the December 2026
-            complaint by Lake Washington, Tacoma and Yakima against the state,
-            but not its definitions. Checked against the complaint&apos;s
-            figures, the safety-net counts and substitute funding match for all
-            three districts; utilities and insurance are within $0.4M on both
-            sides; substitute spending matches for two and runs $1.2M higher for
-            Yakima, where temporary staff who are not substitutes appear to be
-            included. Script:{' '}
+            Utilities and insurance and substitute pay follow the definitions
+            of AESD&apos;s dashboard, whose comparisons the December 2026
+            complaint by Lake Washington, Tacoma and Yakima against the state
+            cites. Checked against the dashboard in December 2026, in whole
+            dollars, the four figures of every district it lists are equal
+            except one utilities funding figure that differs by $1. Each follows the
+            extract the dashboard used: the August 2025 month for substitutes,
+            the final extract for utilities. Script:{' '}
             <code className="text-ink">scripts/build-cost-gaps.py</code>.
           </p>
         </div>

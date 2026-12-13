@@ -342,9 +342,9 @@ export default function StatewideProfile({ year }: { year: string }) {
         <p className="mt-0.5 text-sm text-ink-secondary">
           Two more costs the formula funds at a fixed rate, and the fund
           districts can turn to for their most expensive special education
-          students, across the same {utilities.districtsCompared}. These are
-          this site&apos;s own readings of OSPI&apos;s files, not AESD&apos;s
-          figures, and they are not added to the Big 3 total above.
+          students, across the same {utilities.districtsCompared}. These
+          follow AESD&apos;s dashboard, computed from OSPI&apos;s files, and
+          they are not added to the Big 3 total above.
         </p>
 
         <div className="mt-5 grid gap-6 sm:grid-cols-2 sm:gap-4">
@@ -355,7 +355,7 @@ export default function StatewideProfile({ year }: { year: string }) {
             funding={utilities.allocated}
           />
           <Big3Gap
-            title="Substitute & other temporary teacher pay"
+            title="Substitute & other temporary staff pay"
             detail={`${COST_GAPS_FORMULA.substituteDays} funded days per teacher at ${fmtMoneyCents(COST_GAPS_FORMULA.substituteRatePerDay)} · over that in ${substitutes.districtsAbove} of the ${substitutes.districtsCompared}`}
             cost={substitutes.spent}
             funding={substitutes.allocated}
@@ -373,7 +373,7 @@ export default function StatewideProfile({ year }: { year: string }) {
           safety-net funding.
         </p>
         <p className="mt-3 text-xs text-ink-muted">
-          Temporary teacher pay can include staff who are not substitutes. Read
+          Temporary staff pay can include staff who are not substitutes. Read
           more on{' '}
           <Link href="/substitute-teacher-funding" className="text-accent hover:underline">
             substitute teacher funding

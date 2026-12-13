@@ -197,7 +197,7 @@ export default function MsocFundingPage() {
             gap={utilities.gap}
             districtsAbove={utilities.districtsAbove}
             districtsCompared={utilities.districtsCompared}
-            costNote="F-196 utilities and insurance, all programs"
+            costNote="F-196 utilities and insurance, districtwide support"
           />
         </div>
         <p>
@@ -224,13 +224,15 @@ export default function MsocFundingPage() {
           />
         </div>
         <p className="text-sm text-ink-muted">
-          Spending is F-196 activities 65 (utilities) and 68 (insurance) across
-          every program. Funding is the utilities part of each MSOC rate in
-          OSPI&apos;s apportionment workbook, plus the same allowance for
-          alternative-learning students - a slice of the MSOC funding above,
-          not money on top of it. AESD publishes a similar comparison without
-          its definitions, so these are this site&apos;s figures, not
-          AESD&apos;s. SB 6310, which died in its first committee, would have
+          Spending is F-196 activities 65 (utilities) and 68 (insurance) in
+          districtwide support, leaving out salaries and benefits. Funding is
+          the utilities part of the general-education and career-and-technical
+          MSOC rates in OSPI&apos;s apportionment workbook, the same allowance
+          for alternative-learning and transitional kindergarten students, and
+          all of the MSOC paid for small schools - a slice of the MSOC funding
+          above, not money on top of it. Both sides follow AESD&apos;s
+          dashboard and are computed from OSPI&apos;s files. SB 6310, which
+          died in its first committee, would have
           funded these two costs on local actuals instead of a flat rate.
         </p>
       </TopicSection>
