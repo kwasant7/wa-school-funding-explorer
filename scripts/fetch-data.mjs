@@ -50,7 +50,7 @@ const EXPENDITURE_FILES = {
 // The funding-enrollment sheet for a year is found by its name, which is the
 // label ("2025-26"): OSPI adds each new year as the first sheet, so sheet
 // numbers move every year.
-const YEARS = [
+const PUBLISHED_YEARS = [
   { label: '2019-20', enrollmentId: 'gtd3-scga', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2019-2020' },
   { label: '2020-21', enrollmentId: 'nvpc-yr7b', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2020-2021' },
   { label: '2021-22', enrollmentId: 'ymi4-syjv', revenueFile: 'gf-revenues-1922.csv', expenditureFile: 'gf-exp-1922.csv', revenueYear: '2021-2022' },
@@ -70,6 +70,15 @@ const YEARS = [
   only together with those files.
 */
 const ANALYSIS_YEAR = '2024-25';
+
+/*
+  The years the site shows: none newer than ANALYSIS_YEAR. 2025-26 revenue,
+  spending and enrollment are published, and from 2026-12-11 to 2026-12-13
+  the site showed them - but beside 2024-25 Big 3 figures and end-of-2024-25
+  balances, so one district page described two school years. Every page now
+  stays on one year; moving ANALYSIS_YEAR forward brings the newer row in.
+*/
+const YEARS = PUBLISHED_YEARS.filter((year) => year.label <= ANALYSIS_YEAR);
 
 // F-196 general fund revenue rollup codes
 const ROLLUP_CODES = {

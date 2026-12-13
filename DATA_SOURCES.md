@@ -8,13 +8,17 @@ pipeline is [`scripts/fetch-data.mjs`](scripts/fetch-data.mjs); run
 
 ### Which school year each part of the site is on
 
-The site carries two "current" years, both written to `src/data/years.json`
-by `fetch-data.mjs`:
+The whole site is on **2024-25**. `src/data/years.json` carries two years,
+both written by `fetch-data.mjs`, and today they are the same:
 
-- **`latest` = 2025-26** - revenue, spending, enrollment, funding FTE and
+- **`latest` = 2024-25** - revenue, spending, enrollment, funding FTE and
   student groups (`history.json`). The header, the home page's top figures,
   the District Explorer, the statewide profile, the map and the top of each
-  district page use it.
+  district page use it. `fetch-data.mjs` publishes no year newer than
+  `ANALYSIS_YEAR`: from 2026-12-11 to 2026-12-13 `latest` was 2025-26, and a
+  district page put 2025-26 revenue beside 2024-25 Big 3 figures and
+  end-of-2024-25 balances. The 2025-26 rows come back when `ANALYSIS_YEAR`
+  moves.
 - **`analysisYear` = 2024-25** (`ANALYSIS_YEAR` in `fetch-data.mjs` and
   `src/lib/years.ts`) - everything joined by district code to a 2024-25 file:
   `districts.json`, `allocation.json`, `spending.json`, `big3.json`,
@@ -23,8 +27,8 @@ by `fetch-data.mjs`:
   one-page PDF, the Policy Simulator and the topic pages. Each names its year
   where it differs from the page's.
 
-`analysisYear` stays on 2024-25 because, as of 2026-12-11, three sources have
-no 2025-26 yet:
+Both stay on 2024-25 because, as of 2026-12-11, three sources have no 2025-26
+yet:
 
 | Source | State on 2026-12-11 |
 |---|---|
@@ -182,9 +186,10 @@ page (e.g. 2024-25:
 2021-22 combined file is mirrored in `scripts/raw` because OSPI rotates its
 exact URL).
 
-Two more 2025-26 files sit in `scripts/raw` and feed nothing yet, because the
-pages they belong to are still on 2024-25 (see "Which school year each part of
-the site is on"): the child expenditure file
+The 2025-26 files above are read in but not published yet: `fetch-data.mjs`
+writes no year after `ANALYSIS_YEAR` (see "Which school year each part of the
+site is on"). Two more 2025-26 files sit in `scripts/raw` and feed nothing
+yet: the child expenditure file
 `.../2026-12/actualschildgeneralfundexpenditures2526.csv`
 (`gf-exp-detail-2526.csv`) and the monthly apportionment extracts
 `.../safs/2526_Extract_Files.zip`.
@@ -212,9 +217,9 @@ it into `scripts/raw/fund-balance.json`, and `fetch-data.mjs` merges each
 year's balance and the prior year's into the district record. The reserve ratio
 is that balance ÷ the year's expenditures; the change in savings shown on a
 profile is this year's balance minus last year's. The workbook ends with
-2024-25: for 2025-26 the balance is `null`, and a page on 2025-26 shows the
-end-of-2024-25 balance, labelled with that year (`balanceYear` in
-`src/lib/data.ts`).
+2024-25. A year with no balance would carry `null`, and its page would show
+the latest balance labelled with that year (`balanceYear` in
+`src/lib/data.ts`); with the site on 2024-25 that fallback is not used.
 
 **Join:** finances, Report Card headcount, and funding FTE are matched on the
 5-digit county-district code (`County District Code` ↔ `districtcode` ↔
@@ -224,8 +229,8 @@ no F-196 match and are dropped for that year. An entity also drops out of a
 year when the Report Card publishes no headcount for it: Benge School
 District (01122) filed a 2025-26 F-196 and has 8.2 funding FTE in the Final
 Enrollment Summary, but the 2025-26 Report Card lists it with 0 students in
-every column, so 2025-26 counts 292 school districts and Benge's newest year
-on the site is 2024-25.
+every column, so 2025-26, once published, counts 292 school districts and
+leaves Benge on 2024-25.
 
 ### Levies & Local Effort Assistance (policy simulator)
 

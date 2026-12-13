@@ -94,9 +94,9 @@ export const ASSISTANT_SOURCES: readonly AssistantSource[] = [
   {
     id: 'data-wa-enrollment',
     label: 'OSPI Report Card Enrollment (data.wa.gov)',
-    url: 'https://data.wa.gov/resource/wvqy-yp3m',
+    url: 'https://data.wa.gov/resource/2rwv-gs2e',
     type: 'official',
-    description: 'District October headcount and student-group counts, 2025-26.',
+    description: 'District October headcount and student-group counts, 2024-25.',
   },
   {
     id: 'ospi-report-card',
@@ -398,7 +398,7 @@ export const KNOWLEDGE: readonly Chunk[] = [
   {
     id: 'data-coverage',
     title: 'Data coverage and how to verify a number',
-    text: 'This site covers school years 2019-20 through 2025-26; in 2025-26 that is 292 school districts plus charter schools and tribal compact schools (315 reporting entities in all). Revenue, spending and enrollment run through 2025-26. The Big 3 gaps, the state allocation, levy figures, the district briefs and the simulator are 2024-25, and fund balances and reserve ratios stop at 2024-25, because the final 2025-26 apportionment file, the 2025-26 ending fund balances and AESD\'s 2025-26 figures are not published yet. Enrollment and demographics come from OSPI Report Card datasets on data.wa.gov, one per year. Funding enrollment comes from OSPI final enrollment summaries on the SAFS page. Finances are F-196 General Fund actuals, also from SAFS. Fund balance and reserve ratio come from the fiscal.wa.gov school-finance workbook. Oversight status is transcribed by hand from OSPI and dated. Every dataset ID, CSV URL, statute and court record is listed on the Sources page so any figure can be traced back to its original.',
+    text: 'This site covers school years 2019-20 through 2024-25 for 293 school districts plus charter schools and tribal compact schools (315 reporting entities in all). OSPI has published 2025-26 revenue, spending and enrollment, but the site stays on 2024-25 until the final 2025-26 apportionment file, the 2025-26 ending fund balances and AESD\'s 2025-26 figures are out, so every page describes the same school year. Enrollment and demographics come from OSPI Report Card datasets on data.wa.gov, one per year. Funding enrollment comes from OSPI final enrollment summaries on the SAFS page. Finances are F-196 General Fund actuals, also from SAFS. Fund balance and reserve ratio come from the fiscal.wa.gov school-finance workbook. Oversight status is transcribed by hand from OSPI and dated. Every dataset ID, CSV URL, statute and court record is listed on the Sources page so any figure can be traced back to its original.',
     sourceIds: ['site-sources', 'ospi-safs', 'data-wa-enrollment', 'fiscal-wa-k12', 'ospi-report-card'],
     keywords: ['sources', 'verify', 'methodology', 'data', 'coverage', 'years', 'where', 'citation', 'dataset', 'download'],
   },

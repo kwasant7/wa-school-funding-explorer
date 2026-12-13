@@ -48,7 +48,6 @@ const ENROLLMENT_YEARS = [
   ['2022-23', 'dij7-mbxg'],
   ['2023-24', 'q4ba-s3jc'],
   ['2024-25', '2rwv-gs2e'],
-  ['2025-26', 'wvqy-yp3m'],
 ];
 
 const F196_FILES: [string, string][] = [
@@ -67,10 +66,6 @@ const F196_FILES: [string, string][] = [
   [
     '2024-25',
     'https://ospi.k12.wa.us/sites/default/files/2025-12/24-25-actuals-general-fund-revenues.csv',
-  ],
-  [
-    '2025-26',
-    'https://ospi.k12.wa.us/sites/default/files/2026-12/actualsgeneralfundrevenues2526.csv',
   ],
 ];
 
@@ -351,11 +346,11 @@ export default function SourcesPage() {
           scripts/fetch-data.mjs).
         */}
         <p className="mt-3 text-sm text-ink-muted">
-          2025-26 is the newest year for revenue, spending and enrollment. The
-          cost comparisons - the Big 3, the state allocation, levies, the
-          district briefs and the simulator - are still 2024-25, because
-          OSPI&apos;s final 2025-26 apportionment file, the 2025-26 ending fund
-          balances and AESD&apos;s 2025-26 figures are not published yet.
+          OSPI has published 2025-26 revenue, spending and enrollment, but not
+          the final 2025-26 apportionment file, the 2025-26 ending fund
+          balances or AESD&apos;s 2025-26 figures. So that every page describes
+          the same school year, the whole site stays on 2024-25 until those
+          are out.
         </p>
         <div className="mt-4 grid md:grid-cols-2 gap-4 items-start">
           <div className="card overflow-x-auto">
@@ -646,8 +641,7 @@ export default function SourcesPage() {
             <Ext href="https://fiscal.wa.gov/K12/K12FinanceDistrict">
               fiscal.wa.gov&apos;s K-12 finance page
             </Ext>
-            ), joined by district code. The workbook ends with 2024-25, so
-            fund balances and reserve ratios stop there until it adds 2025-26.
+            ), joined by district code.
             Script: <code className="text-ink">scripts/build-fund-balance.py</code>.
           </p>
           <p>
