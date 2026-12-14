@@ -154,8 +154,8 @@ export const SIMULATOR_CONTROLS: readonly SimulatorControlSpec[] = [
     // Today's allowance is read from the apportionment workbook's State
     // Constants, through cost-gaps.json, so the slider's floor moves with the
     // budget rather than with a literal here. 50 days reaches what about 19 in
-    // 20 districts actually paid, in day-equivalents (median 23, statewide 29,
-    // Yakima 45 - the three districts suing the state all fit).
+    // 20 districts actually paid, in day-equivalents (median 24, statewide 28,
+    // Yakima 36 - the three districts suing the state all fit).
     baseline: COST_GAPS_FORMULA.substituteDays,
     min: COST_GAPS_FORMULA.substituteDays,
     max: 50,

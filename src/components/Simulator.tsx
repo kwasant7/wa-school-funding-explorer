@@ -123,6 +123,17 @@ function stateTransportationPerStudent(
 }
 
 /**
+ * This district's own MSOC funding per funding FTE (AESD's Big 3 figure, the
+ * one the district page shows). The $1,614 rate is not what a district
+ * actually gets - Tacoma gets about $1,520 - so using the rate as "today"
+ * made real gaps look covered. Null when AESD has no figure.
+ */
+function msocFundingPerFte(code: string, fundingEnrollment: number): number | null {
+  const aesd = big3For(code);
+  return aesd && fundingEnrollment > 0 ? aesd.msoc.revenue / fundingEnrollment : null;
+}
+
+/**
  * What a district actually spent per unit on a lever's program, so the chart
  * can show the real cost next to what the state formula pays. Returns null for
  * levers with no comparable F-196 line.
@@ -453,8 +464,9 @@ const LEVERS = [
         <strong className="text-ink">
           {fmtMoneyFull(LEA.maxLevyPerPupilLarge)}
         </strong>{' '}
-        in {LEVY_SCHOOL_YEAR}. Raising the cap only increases funding if
-        the voters in the district have already approved it.
+        in {LEVY_SCHOOL_YEAR}. A higher cap is only permission to tax: the
+        money arrives only if the district&apos;s voters approve a levy that
+        big, and some already have.
       </>
     ),
     impactKey: null,
@@ -640,8 +652,8 @@ const LEVERS = [
     ),
     impactKey: 'sped',
     // max is 3.00x so the slider can always close the gap to what a district
-    // actually spends: statewide that takes about 1.57x, and the highest-cost
-    // large districts (Bellevue, Seattle) 2.4-2.7x.
+    // actually spends: statewide that takes about 1.4x, and the highest-cost
+    // large districts (Bellevue, Seattle) about 2.0x and 1.9x.
     ...bounds('spedMultiplier'),
     effect: (value: number) => `${value.toFixed(2)}× basic education`,
     unit: 'multiplier',
@@ -803,7 +815,7 @@ const LEVERS = [
     ),
     impactKey: 'substitutes',
     // max is 50 days: about 19 in 20 districts' actual temporary pay sits
-    // below that in day-equivalents (median 23, statewide 29, Yakima 45), so
+    // below that in day-equivalents (median 24, statewide 28, Yakima 36), so
     // the slider can usually reach what a district really paid.
     ...bounds('substituteDays'),
     effect: (value: number) => `${Math.round(value)} days per funded teacher`,
@@ -812,7 +824,9 @@ const LEVERS = [
     markers: [
       {
         value: SUB_STATEWIDE_DAYS,
-        label: `${Math.round(SUB_STATEWIDE_DAYS)} days · what districts actually paid`,
+        // "Subs + temp staff": the pay line counts all temporary school staff,
+        // not only substitutes, so the label says so.
+        label: `${Math.round(SUB_STATEWIDE_DAYS)} days · what districts paid subs + temp staff`,
       },
     ],
   },
@@ -1003,6 +1017,19 @@ function LeverBar({
     const pct = (v: number) => `${Math.max(0, Math.min(100, (100 * v) / scale))}%`;
     const unlocked = perStudent(room.unlocked);
     const needsVote = perStudent(room.needsVote);
+    // Two limits hold a levy back: the per-student cap AND the $2.50 tax-rate
+    // ceiling. Raising the cap only moves the first one. So the most a higher
+    // cap can ever free is what fits under the rate ceiling (Tacoma: $7.5M of
+    // its $14.3M blocked levy). The rest stays blocked whatever the cap.
+    const rateCeiling = (levy.av * LEA.maxLevyRate) / 1000;
+    const mostCapCanFree = Math.max(
+      0,
+      Math.min(room.approved, rateCeiling) - room.collectedToday
+    );
+    const blockedByRate = Math.max(
+      0,
+      room.approved - room.collectedToday - mostCapCanFree
+    );
 
     return (
       <figure>
@@ -1076,16 +1103,24 @@ function LeverBar({
         {room.cappedBelowApproved && (
           <p className="mt-4 text-sm text-ink-secondary">
             <span data-no-translate>{name}</span>&apos;s voters have already approved a levy of{' '}
-            <strong className="text-ink">{fmtMoney(room.approved)}</strong>, but
-            the {fmtMoneyFull(Math.round(cap))} cap
-            {cap !== LEA.maxLevyPerPupil
-              ? ' it qualifies for as a district above 40,000 students'
-              : ''}{' '}
+            <strong className="text-ink">{fmtMoney(room.approved)}</strong>, but{' '}
+            {/* Name the limit that actually binds: the cap, or the rate ceiling. */}
+            {mostCapCanFree === 0
+              ? 'the $2.50 per $1,000 tax-rate ceiling'
+              : cap !== LEA.maxLevyPerPupil
+                ? `the ${fmtMoneyFull(Math.round(cap))} cap it qualifies for as a district above 40,000 students`
+                : `the ${fmtMoneyFull(Math.round(cap))} cap`}{' '}
             allows an estimated{' '}
             <strong className="text-ink">{fmtMoney(room.collectedToday)}</strong> in {levyData.calendarYear} collections.
-            {room.unlocked > 0
-              ? ` Raising the cap frees ${fmtMoney(room.unlocked)} of that without another election.`
-              : ' Raising the cap is what would release the rest.'}
+            {mostCapCanFree > 0
+              ? room.unlocked > 0
+                ? ` Raising the cap frees ${fmtMoney(room.unlocked)} of that without another election.`
+                : ` Raising the cap could free up to ${fmtMoney(mostCapCanFree)} of that without another election.`
+              : ' Raising the per-student cap would not change that.'}
+            {/* Both limits bind (5 districts, Tacoma among them): say how much the cap can never reach. */}
+            {mostCapCanFree > 0 &&
+              Math.round(blockedByRate) > 0 &&
+              ` No cap change can release ${fmtMoney(blockedByRate)} of it: that part is over the $2.50 per $1,000 tax-rate ceiling.`}
           </p>
         )}
         <details className="mt-3 text-xs text-ink-secondary">
@@ -1290,9 +1325,11 @@ function LeverBar({
         </div>
         {spent != null && (
           <p className="mt-4 text-sm text-ink-secondary">
+            {/* What the district SPENDS (from all its money), not what the
+                state gives it - the gap between the two is the whole point. */}
             <span data-no-translate>{name}</span> spends{' '}
             <strong className="text-ink">{fmtMoneyFull(spentPerStudent)}</strong>{' '}
-            of state special education money per student with a disability -
+            on special education per student with a disability -
             about <strong className="text-ink">{spent.toFixed(2)}×</strong> basic
             education.{' '}
             {covered
@@ -1355,7 +1392,7 @@ function LeverBar({
           {spent != null && (
             <span className="flex items-center gap-1.5">
               <span className="inline-block w-3 border-t-2 border-dashed border-ink" />
-              What they actually pay
+              What they pay subs + other temp staff
             </span>
           )}
         </figcaption>
@@ -1374,7 +1411,7 @@ function LeverBar({
                 className="absolute top-0 z-10 whitespace-nowrap text-sm font-bold tabular-nums text-ink"
                 style={{ left: markerPct(spent, scale), transform: 'translateX(-50%)' }}
               >
-                Actually pays: {days(spent)}
+                Subs + temp staff: {days(spent)}
               </div>
             )}
             <div className="absolute inset-x-0 bottom-0 flex h-10 rounded overflow-hidden">
@@ -1398,7 +1435,7 @@ function LeverBar({
               <div
                 className="absolute bottom-0 h-10 border-l-[3px] border-dashed border-ink"
                 style={{ left: pct(spent) }}
-                title={`Actually paid the equivalent of ${days(spent)} per funded position`}
+                title={`Paid substitutes and other temporary staff the equivalent of ${days(spent)} per funded position`}
               />
             )}
           </div>
@@ -1443,6 +1480,11 @@ function LeverBar({
   const transportBase =
     stateTransportationPerStudent(district.record.code, district.record.enrollment) ??
     BASELINE_TRANSPORTATION_PER_STUDENT;
+  // MSOC works the same way: start from what this district really gets, then
+  // add the slider's increase on top.
+  const msocRate = simulatorControl('msoc')!.baseline;
+  const msocBase =
+    msocFundingPerFte(district.record.code, district.record.fundingEnrollment) ?? msocRate;
 
   // Everything else: a simple today-vs-plan per-student comparison.
   const counts: Partial<Record<LeverId, { base: number; now: number; who: string }>> = {
@@ -1457,8 +1499,8 @@ function LeverBar({
       who: `${groupCount(district.record.demo.ell, district.record.enrollment)} English learners`,
     },
     msoc: {
-      base: 1_614,
-      now: values.msoc,
+      base: msocBase,
+      now: msocBase + (values.msoc - msocRate),
       who: `${fmtInt(Math.round(district.record.fundingEnrollment))} funding FTE`,
     },
     transportation: {
@@ -1481,19 +1523,16 @@ function LeverBar({
   const added = Math.max(0, c.now - c.base);
   const covered = spent != null && c.now >= spent;
   /*
-    Transportation only: AESD's Big 3 funding and cost are both whole-dollar
-    lines, so the district-wide gap can be stated without a per-student
-    denominator at all - and it is exactly the gap AESD's dashboard, embedded
-    further down the site, publishes. The other levers mix denominators (MSOC
-    is allotted per funding FTE but spent per headcount) or are not dollars at
-    all (sped is charted as a multiplier), so they keep the per-student
-    sentence alone.
+    Transportation and MSOC: the district-wide gap in dollars, straight from
+    AESD's Big 3 (cost minus funding) - the same gap the district page shows.
+    Only stated when it is a real shortfall; a surplus is not a "gap".
   */
-  const aesdTransport = big3For(district.record.code);
-  const gapDollars =
-    lever.id === 'transportation' && aesdTransport
-      ? aesdTransport.transportation.cost - aesdTransport.transportation.revenue
+  const aesd = big3For(district.record.code);
+  const aesdGap =
+    aesd && (lever.id === 'transportation' || lever.id === 'msoc')
+      ? aesd[lever.id].cost - aesd[lever.id].revenue
       : null;
+  const gapDollars = aesdGap != null && aesdGap > 0 ? aesdGap : null;
   /*
     MSOC only: the utilities and insurance part of the rate, from
     cost-gaps.json (AESD's definition), so the one cost a district
@@ -1605,6 +1644,18 @@ function LeverBar({
           {spent > lever.max && ' That is past the top of this slider.'}
         </p>
       )}
+      {/* Poverty bonus, qualifying districts only (the rest returned above):
+          show the share too, not just the head count. */}
+      {lever.id === 'povertyBonus' && district.record.enrollment > 0 && (
+        <p className="mt-4 text-sm text-ink-secondary">
+          <span data-no-translate>{name}</span> is{' '}
+          <strong className="text-ink">
+            {((100 * district.record.demo.lowIncome) / district.record.enrollment).toFixed(0)}%
+          </strong>{' '}
+          low-income, over the 60% line, so every one of its low-income
+          students counts.
+        </p>
+      )}
       {utilities && (
         <p className="mt-2 text-sm text-ink-secondary">
           Within MSOC, {fmtMoneyCents(COST_GAPS_FORMULA.utilitiesPerStudent)} per
@@ -1660,14 +1711,20 @@ function LeverCard({
     states them in the district's terms, and the whole card agrees again. The
     slider's underlying value is untouched; only what it reads out changes.
   */
-  const districtShift =
-    lever.id === 'transportation' && district
+  // MSOC gets the same shift: its readout shows this district's own funding.
+  const msocRate = simulatorControl('msoc')!.baseline;
+  const districtShift = !district
+    ? 0
+    : lever.id === 'transportation'
       ? (stateTransportationPerStudent(
           district.record.code,
           district.record.enrollment
         ) ?? BASELINE_TRANSPORTATION_PER_STUDENT) -
         BASELINE_TRANSPORTATION_PER_STUDENT
-      : 0;
+      : lever.id === 'msoc'
+        ? (msocFundingPerFte(district.record.code, district.record.fundingEnrollment) ??
+            msocRate) - msocRate
+        : 0;
   const forDistrict = (v: number) => v + districtShift;
   const impact = district ? leverImpactFor(lever.id, values, district) : null;
   const current = district?.record.rev.total ?? 0;
@@ -1849,7 +1906,11 @@ function LeverCard({
             value={newMoney > 0 ? `+${fmtMoney(newMoney)}` : fmtMoney(0)}
             tone={newMoney > 0 ? 'good' : 'plain'}
           />
-          <CardStat label="New total" value={fmtMoney(current + newMoney)} />
+          {/* Levy room is not money in hand, so its total says "if voters use it". */}
+          <CardStat
+            label={impact.local ? 'Total if voters use it' : 'New total'}
+            value={fmtMoney(current + newMoney)}
+          />
           <CardStat
             label="Change"
             value={
@@ -1956,6 +2017,34 @@ export default function Simulator() {
     breakdown.sort((a, b) => b.amount - a.amount);
     return { state, local, unlocked, needsVote, zeroLevers, breakdown };
   }, [district, values]);
+
+  /*
+    What the whole plan costs the state: every district added up. A lawmaker
+    needs this number first - a district's share means little without the
+    price tag. Levy room is kept separate because it is local property tax,
+    not state money.
+  */
+  const statewideTotals = useMemo(() => {
+    let state = 0;
+    let local = 0;
+    let gaining = 0;
+    const byLever = new Map<LeverId, number>();
+    for (const record of data.districts) {
+      const d: SimDistrict = { record, levy: LEVY_DISTRICTS[record.code] ?? null };
+      let districtState = 0;
+      for (const lever of LEVERS) {
+        if (values[lever.id] === lever.baseline) continue;
+        const impact = leverImpactFor(lever.id, values, d);
+        const amount = impact?.newMoney ?? 0;
+        if (impact?.local) local += amount;
+        else districtState += amount;
+        byLever.set(lever.id, (byLever.get(lever.id) ?? 0) + amount);
+      }
+      state += districtState;
+      if (Math.round(districtState) > 0) gaining += 1;
+    }
+    return { state, local, gaining, total: data.districts.length, byLever };
+  }, [values]);
 
   /*
     Publish the plan to the assistant: every slider with its current and
@@ -2212,14 +2301,14 @@ export default function Simulator() {
               {COST_GAPS_YEAR} workbook rate.
             </li>
             <li>
-              The MSOC slider starts at the{' '}
+              On the MSOC card, &ldquo;today&rdquo; is the district&apos;s own{' '}
+              <strong className="text-ink">2024-25 MSOC funding</strong> per
+              funding FTE (AESD&apos;s Big 3 figure, the same one on its district
+              page), so it sits in the same year as the spending it is compared
+              with. The slider itself starts at the{' '}
               <strong className="text-ink">$1,614 per-student</strong> rate set
-              for 2025-26, while the spending it is compared against is 2024-25
-              actuals, so the two sit one year apart. The slider also models a
-              single flat rate and leaves out the separate{' '}
-              <strong className="text-ink">~$215 per-student</strong> add-on the
-              formula pays for grades 9-12, so it understates what districts
-              with high schools actually receive.
+              for 2025-26 and adds the same amount per student on top of what
+              each district already gets.
             </li>
           </ul>
         </details>
@@ -2269,21 +2358,33 @@ export default function Simulator() {
               Estimate
             </span>
           </h2>
+          {/* The big number is STATE money only. Levy room is local property
+              tax that voters must approve, so it gets its own line below. */}
           <p
             className={`mt-1 text-4xl font-bold tracking-tight ${
-              districtTotals.state + districtTotals.local > 0 ? 'text-accent-deep' : 'text-ink'
+              districtTotals.state > 0 ? 'text-accent-deep' : 'text-ink'
             }`}
           >
-            {fmtSignedMoney(districtTotals.state + districtTotals.local)}
-            {Math.round(districtTotals.state + districtTotals.local) !== 0 && (
+            {fmtSignedMoney(districtTotals.state)}
+            {Math.round(districtTotals.state) !== 0 && (
               <span className="text-base font-normal text-ink-secondary"> / year</span>
             )}
           </p>
           <p className="mt-1 text-sm text-ink-secondary">
-            {districtTotals.state + districtTotals.local === 0
-              ? 'No money from your plan reaches this district yet.'
-              : `${((100 * (districtTotals.state + districtTotals.local)) / district.record.rev.total).toFixed(2)}% on top of its ${fmtMoney(district.record.rev.total)} budget.`}
+            {Math.round(districtTotals.state) === 0
+              ? districtTotals.local > 0
+                ? 'No new state money reaches this district yet.'
+                : 'No money from your plan reaches this district yet.'
+              : `New state money: ${((100 * districtTotals.state) / district.record.rev.total).toFixed(2)}% on top of its ${fmtMoney(district.record.rev.total)} budget.`}
           </p>
+          {districtTotals.local > 0 && (
+            <p className="mt-3 text-sm text-ink-secondary">
+              Plus{' '}
+              <strong className="text-ink">{fmtSignedMoney(districtTotals.local)}</strong>{' '}
+              of local levy room: property tax the district could raise, not
+              state money, so it is not in the number above.
+            </p>
+          )}
           {/*
             Levy room splits in two. Money the cap blocks today is money voters
             have ALREADY approved, so calling all of it "if voters approve"
@@ -2362,6 +2463,57 @@ export default function Simulator() {
           )}
         </section>
       )}
+
+      {/* The plan's price for the whole state. Shown with or without a
+          district picked, so "See the cost" is always true. */}
+      <section className="mt-6 card p-5">
+        <h2 className="text-sm text-ink-secondary">
+          What your plan costs the state{' '}
+          <span className="inline-block rounded-full bg-accent-wash px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-accent-deep align-middle">
+            Estimate
+          </span>
+        </h2>
+        {!dirty ? (
+          <p className="mt-2 text-sm text-ink-secondary">
+            Move any slider below to see what your plan would cost the state.
+          </p>
+        ) : (
+          <>
+            <p className="mt-1 text-4xl font-bold tracking-tight text-ink">
+              {fmtSignedMoney(statewideTotals.state)}
+              <span className="text-base font-normal text-ink-secondary"> / year</span>
+            </p>
+            <p className="mt-1 text-sm text-ink-secondary">
+              {`New state money across Washington. ${fmtInt(statewideTotals.gaining)} of ${fmtInt(statewideTotals.total)} districts, charter and tribal compact schools get some of it.`}
+            </p>
+            {statewideTotals.local > 0 && (
+              <p className="mt-2 text-sm text-ink-secondary">
+                {`It also lets districts raise up to ${fmtMoney(statewideTotals.local)} more in local levies, if their voters approve. That is property tax, not state money.`}
+              </p>
+            )}
+            {/* Cost of each moved slider, so the price can be read back lever by lever. */}
+            <ul className="mt-4 pt-4 border-t border-line space-y-1.5 text-sm">
+              {LEVERS.filter((lever) => statewideTotals.byLever.has(lever.id)).map((lever) => (
+                <li key={lever.id} className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0">
+                    <span
+                      className="mr-2 inline-block h-2.5 w-2.5 shrink-0 rounded-sm align-middle"
+                      style={{ backgroundColor: lever.color }}
+                    />
+                    <strong className="text-ink">{lever.label}</strong>
+                  </span>
+                  <span className="shrink-0 font-bold tabular-nums text-ink">
+                    {fmtSignedMoney(statewideTotals.byLever.get(lever.id) ?? 0)}
+                    {lever.id === 'levyPerPupil' && (
+                      <span className="ml-1 font-normal text-xs text-ink-muted">local</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <div data-assistant-section="simulator-controls" className="mt-6 space-y-5">
         {!district && (
