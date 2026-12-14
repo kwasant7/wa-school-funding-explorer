@@ -46,6 +46,7 @@ import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
 import {
   STATEWIDE_CODE,
   STATEWIDE_NAME,
+  readSelectedDistrict,
   writeSelectedDistrict,
 } from '@/lib/selected-district';
 import {
@@ -109,14 +110,21 @@ export default function DistrictsExplorer() {
   const params = useSearchParams();
   const [year, setYear] = useState(LATEST);
   /*
-    No `?d=` means the whole state. The explorer opens on Washington's own
-    totals and a district is a step in from there - so the tab, and every
-    plain link to /districts, lands on the statewide profile rather than on
-    whichever district happened to be saved. A link that means one district
-    says so in its URL.
+    No `?d=` means nothing was chosen in the URL: the tab, and every plain
+    link to /districts, opens on the district the visitor picked on another
+    tab (the home page, the simulator, Take Action), the same way those tabs
+    restore it. With nothing saved it is the whole state, and `?d=all` is the
+    whole state either way. Read straight from storage while rendering - this
+    component only ever renders in the browser (see app/districts/page.tsx) -
+    so the district shows on the first paint, not after a statewide flash.
   */
   const urlCode = params.get('d');
-  const selectedCode = urlCode ?? STATEWIDE_CODE;
+  const restoredCode = useMemo(() => {
+    if (urlCode !== null) return null;
+    const saved = readSelectedDistrict();
+    return saved && yearData(LATEST).districts.some((d) => d.code === saved) ? saved : null;
+  }, [urlCode]);
+  const selectedCode = urlCode ?? restoredCode ?? STATEWIDE_CODE;
   const isStatewide = selectedCode === STATEWIDE_CODE;
   const selected = useMemo(
     () => yearData(year).districts.find((d) => d.code === selectedCode) ?? null,
@@ -192,6 +200,16 @@ export default function DistrictsExplorer() {
         : 'smooth',
     });
   }, [urlCode]);
+
+  // Put a restored district in the URL too, so the address, the back button
+  // and a copied link all match what is on screen. Declared after the scroll
+  // effect so it runs after it: marking the code as already scrolled-for keeps
+  // the page where it is, since this is not a selection made here.
+  useEffect(() => {
+    if (!restoredCode) return;
+    scrolledFor.current = restoredCode;
+    router.replace(`/districts?d=${encodeURIComponent(restoredCode)}`);
+  }, [restoredCode, router]);
 
   return (
     <>
@@ -272,8 +290,9 @@ function MissingYearNotice({
  * statewide profile.
  */
 function ClearSelectionLink() {
+  // `?d=all`, not the bare URL: the bare URL reopens the saved district.
   return (
-    <Link href="/districts" className="text-sm text-accent hover:underline">
+    <Link href={`/districts?d=${STATEWIDE_CODE}`} className="text-sm text-accent hover:underline">
       ← Clear selection
     </Link>
   );

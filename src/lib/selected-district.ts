@@ -12,13 +12,15 @@ export const SELECTED_DISTRICT_KEY = 'wa-selected-district';
  * picked one yet: the home page, Take Action and the simulator. Seattle is the
  * state's largest district and the one most visitors will recognise, and its
  * figures exercise every panel (a deficit, a thin reserve, a levy). The
- * District Explorer is the exception - it opens on the whole state.
+ * District Explorer is the exception - with nothing saved it opens on the
+ * whole state; with a saved district it opens on that, like the other tabs.
  */
 export const DEFAULT_DISTRICT_CODE = '17001';
 
 /**
  * The `?d=` value for the whole state in the District Explorer, which is also
- * what the explorer shows with no `?d=` at all. It is a view, not a district:
+ * what the explorer shows with no `?d=` and no saved district. It is a view,
+ * not a district:
  * it is never saved as the visitor's district, so Take Action and the
  * simulator - which need a real one - still open on the district picked
  * before.
