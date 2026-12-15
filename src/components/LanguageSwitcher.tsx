@@ -185,20 +185,31 @@ export default function LanguageSwitcher() {
   }, [pathname]);
 
   useEffect(() => {
+    // Nodes waiting for the next pass. Kept across callbacks so a second burst
+    // inside the debounce window adds to the first instead of replacing it.
+    const pending: Node[] = [];
     const observer = new MutationObserver((mutations) => {
       if (languageRef.current === 'en') return;
-      const roots = mutations.flatMap((m) => Array.from(m.addedNodes));
-      if (roots.length === 0) return;
+      for (const m of mutations) {
+        // A moved slider makes React rewrite an existing text node in place
+        // ("$1,800 per English learner" -> "$2,700 ..."): that is a
+        // characterData change, not an added node, and it stayed in English.
+        if (m.type === 'characterData') pending.push(m.target);
+        else pending.push(...Array.from(m.addedNodes));
+      }
+      if (pending.length === 0) return;
       // A short debounce coalesces a burst of DOM changes (e.g. selecting a
       // district mounts a dozen new cards at once) into a single pass instead
       // of one per node.
       clearTimeout(observerTimerRef.current);
       observerTimerRef.current = setTimeout(() => {
         const dictionary = dictionariesRef.current?.[languageRef.current] ?? {};
-        for (const root of roots) applyDictionary(root, dictionary, languageRef.current);
+        for (const root of pending.splice(0)) applyDictionary(root, dictionary, languageRef.current);
       }, 30);
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    // Our own writes come back here as characterData too; applyDictionary
+    // sees the text it just rendered and leaves it alone, so this settles.
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     return () => {
       observer.disconnect();
       clearTimeout(observerTimerRef.current);

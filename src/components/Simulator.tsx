@@ -7,6 +7,7 @@ import levyData from '@/data/levy.json';
 import spendingData from '@/data/spending.json';
 import allocationData from '@/data/allocation.json';
 import DistrictCombobox from '@/components/DistrictCombobox';
+import LevyCard, { shortName } from '@/components/LevyCard';
 import { fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtSignedMoney } from '@/lib/format';
 import { groupCount, withheldByOspi } from '@/lib/privacy';
 import { big3For } from '@/lib/big3';
@@ -24,6 +25,7 @@ import {
   simulatorControl,
   type SimulatorControlId,
 } from '@/lib/simulator-config';
+import { RATE_CAP, currentLaw, levyScenario } from '@/lib/levy-limits';
 import { useAssistantDistrict, useAssistantSimulator } from '@/lib/assistant/store';
 import { initialDistrictCode, writeSelectedDistrict } from '@/lib/selected-district';
 
@@ -210,62 +212,6 @@ function leaFor(district: LevyDistrict, threshold: number) {
   };
 }
 
-/** A district's maximum enrichment levy authority: lesser of rate and per-pupil cap. */
-function levyAuthority(district: LevyDistrict, rate: number, perPupil: number) {
-  return Math.min((rate * district.av) / 1000, perPupil * district.enrollment);
-}
-
-const LARGE_DISTRICTS = new Set<string>(LEA.largeDistrictCodes);
-
-/**
- * The per-pupil levy cap a district actually lives under today. RCW 84.52.0531
- * gives districts of 40,000+ FTE students a higher limit - Seattle is the only
- * one, and OSPI's own LevyCalc sheet hardcodes that same split. Using the
- * standard cap for Seattle would understate what it can legally collect by
- * about $33M, so the district-specific figure is what the cards use.
- */
-function currentCapFor(code: string) {
-  return LARGE_DISTRICTS.has(code)
-    ? LEA.maxLevyPerPupilLarge
-    : LEA.maxLevyPerPupil;
-}
-
-/**
- * What raising the per-pupil cap does for one district, split by whether the
- * money needs a new election.
- *
- * Many districts have already passed a levy larger than the modeled cap lets
- * them collect, so the first dollars a higher cap frees up are dollars voters
- * ALREADY approved. Only past that
- * point does a district have to go back to the ballot.
- */
-function levyRoom(levy: LevyDistrict, newPerPupil: number, currentCap: number) {
-  const approved = levy.levy;
-  const nowAuthority = levyAuthority(levy, LEA.maxLevyRate, currentCap);
-  // A district already above the standard cap keeps its own higher limit until
-  // the slider passes it, so moving the slider never *lowers* its authority.
-  const newAuthority = levyAuthority(
-    levy,
-    LEA.maxLevyRate,
-    Math.max(newPerPupil, currentCap)
-  );
-  const collectedToday = Math.min(approved, nowAuthority);
-  const unlocked = Math.max(0, Math.min(approved, newAuthority) - collectedToday);
-  const needsVote = Math.max(0, newAuthority - Math.max(approved, nowAuthority));
-  return {
-    approved,
-    nowAuthority,
-    newAuthority,
-    collectedToday,
-    /** Voter-approved money the cap blocks today; no new election needed. */
-    unlocked,
-    /** Room beyond what voters have already said yes to. */
-    needsVote,
-    total: unlocked + needsVote,
-    cappedBelowApproved: approved > nowAuthority,
-  };
-}
-
 /** districts.json record joined with its levy/LEA inputs. */
 type DistrictRecord = (typeof data.districts)[number];
 export type SimDistrict = {
@@ -292,17 +238,17 @@ function leverImpactFor(
   const r = d.record;
   switch (leverId) {
     case 'levyPerPupil': {
+      // Both levy sliders (per-student cap and rate cap) act here.
       if (!d.levy) return null;
-      const room = levyRoom(
-        d.levy,
-        values.levyPerPupil,
-        currentCapFor(r.code)
-      );
+      const s = levyScenario(d.levy, currentLaw(r.code), {
+        perPupilCap: values.levyPerPupil,
+        rateCap: values.levyRate,
+      });
       return {
-        newMoney: room.total,
+        newMoney: s.additional + s.needsVote,
         local: true,
-        unlocked: room.unlocked,
-        needsVote: room.needsVote,
+        unlocked: s.additional,
+        needsVote: s.needsVote,
       };
     }
     case 'leaThreshold': {
@@ -422,10 +368,11 @@ const LEVERS = [
     group: 'Local levies and state match',
     icon: 'levy',
     color: '#256abf',
-    label: 'Levy cap',
-    sliderLabel: 'Per-student levy dollar cap',
+    // Drawn by LevyCard (two sliders: per-student cap and rate cap).
+    label: 'Local levy limits',
+    sliderLabel: 'Per-student levy cap',
     description:
-      'The state limits how much local school tax voters can approve per student.',
+      'The state limits how much local school tax a district can collect.',
     bill: (
       <>
         Most recently changed by{' '}
@@ -440,40 +387,12 @@ const LEVERS = [
         , which raised the levy lid.
       </>
     ),
-    note: (
-      <>
-        Set on a schedule by{' '}
-        <StatuteLink href="https://app.leg.wa.gov/billsummary?BillNumber=2049&Year=2025">
-          ESHB 2049 (2025)
-        </StatuteLink>{' '}
-        in{' '}
-        <StatuteLink href="https://app.leg.wa.gov/rcw/default.aspx?cite=84.52.0531">
-          RCW 84.52.0531
-        </StatuteLink>
-        , the cap will be set at{' '}
-        <strong className="text-ink">
-          {fmtMoneyFull(LEA.maxLevyPerPupil)} for the {LEVY_SCHOOL_YEAR} school
-          year
-        </strong>{' '}
-        (today&apos;s slider default), then a flat{' '}
-        <strong className="text-ink">$5,035 in {schoolYearOf(2031)}</strong>,
-        when the statute
-        drops the district-size split and the same limit applies everywhere.
-        Until then districts of 40,000 or more students (only Seattle) get a
-        higher cap,{' '}
-        <strong className="text-ink">
-          {fmtMoneyFull(LEA.maxLevyPerPupilLarge)}
-        </strong>{' '}
-        in {LEVY_SCHOOL_YEAR}. A higher cap is only permission to tax: the
-        money arrives only if the district&apos;s voters approve a levy that
-        big, and some already have.
-      </>
-    ),
+    note: null,
     impactKey: null,
     ...bounds('levyPerPupil'),
     effect: (value: number) => `$${fmtInt(Math.round(value))} per student`,
     unit: 'local only',
-    markers: [{ value: 5_035, label: `$5,035 · ${schoolYearOf(2031)} cap` }],
+    markers: [],
   },
   {
     id: 'leaThreshold',
@@ -956,7 +875,22 @@ function LeverIcon({ name }: { name: string }) {
 
 type LeverId = (typeof LEVERS)[number]['id'];
 type Lever = (typeof LEVERS)[number];
-type Values = Record<LeverId, number>;
+/** Every slider's value. The levy card has a second slider, the rate cap. */
+type Values = Record<LeverId, number> & { levyRate: number };
+
+/** Has the visitor moved this lever away from current law? */
+function isMoved(lever: Lever, values: Values) {
+  if (lever.id === 'levyPerPupil')
+    return values.levyPerPupil !== lever.baseline || values.levyRate !== RATE_CAP;
+  return values[lever.id] !== lever.baseline;
+}
+
+/** The plan line for one lever: "$4,435 per student", plus the rate for the levy. */
+function effectOf(lever: Lever, values: Values) {
+  if (lever.id === 'levyPerPupil')
+    return `${lever.effect(values.levyPerPupil)} · ${fmtMoneyCents(values.levyRate)} per $1,000`;
+  return lever.effect(values[lever.id]);
+}
 
 /** Uppercase label + value, the stat strip along the bottom of each card. */
 function CardStat({
@@ -985,9 +919,8 @@ function CardStat({
 }
 
 /**
- * The per-district picture for one lever: a solid bar for today, a lighter
- * segment for what the change adds, and (for the levy cap) a dashed marker
- * showing the ceiling the district's tax base could physically support.
+ * The per-district picture for one lever: a solid bar for today and a lighter
+ * segment for what the change adds. (The levy has its own card, LevyCard.)
  */
 function LeverBar({
   lever,
@@ -1002,150 +935,6 @@ function LeverBar({
   const name = district.record.name
     .replace(/ School District.*$/, '')
     .replace(/ Public Schools$/, '');
-
-  // Levy cap: today's collectible levy, the room a higher cap opens, and the
-  // tax-base ceiling ($2.50 per $1,000 of assessed value).
-  if (lever.id === 'levyPerPupil' && levy) {
-    const perStudent = (total: number) => total / levy.enrollment;
-    const cap = currentCapFor(district.record.code);
-    const room = levyRoom(levy, values.levyPerPupil, cap);
-    const today = perStudent(room.collectedToday);
-    const plan = perStudent(room.newAuthority);
-    const approved = perStudent(room.approved);
-    const ceiling = (levy.av * LEA.maxLevyRate) / 1000 / levy.enrollment;
-    const scale = Math.max(ceiling, plan, approved);
-    const pct = (v: number) => `${Math.max(0, Math.min(100, (100 * v) / scale))}%`;
-    const unlocked = perStudent(room.unlocked);
-    const needsVote = perStudent(room.needsVote);
-    // Two limits hold a levy back: the per-student cap AND the $2.50 tax-rate
-    // ceiling. Raising the cap only moves the first one. So the most a higher
-    // cap can ever free is what fits under the rate ceiling (Tacoma: $7.5M of
-    // its $14.3M blocked levy). The rest stays blocked whatever the cap.
-    const rateCeiling = (levy.av * LEA.maxLevyRate) / 1000;
-    const mostCapCanFree = Math.max(
-      0,
-      Math.min(room.approved, rateCeiling) - room.collectedToday
-    );
-    const blockedByRate = Math.max(
-      0,
-      room.approved - room.collectedToday - mostCapCanFree
-    );
-
-    return (
-      <figure>
-        <figcaption className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-3 h-3 rounded-sm bg-series-state" />
-            Collectible under current cap
-          </span>
-          {room.unlocked > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span className="inline-block w-3 h-3 rounded-sm bg-series-local" />
-              Already approved, cap-blocked
-            </span>
-          )}
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block w-3 h-3 rounded-sm bg-accent-soft" />
-            Would need a new vote
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span
-              className="inline-block w-3 border-t-2 border-dashed"
-              style={{ borderColor: '#256abf' }}
-            />
-            Tax-base ceiling
-          </span>
-        </figcaption>
-        <div className="mt-3 flex items-center gap-3">
-          <div className="w-28 shrink-0 text-right">
-            <p className="font-bold leading-tight" data-no-translate>{name}</p>
-            <p className="text-[11px] text-ink-muted">
-              Ceiling: {fmtMoneyFull(Math.round(ceiling))}
-            </p>
-          </div>
-          <div className="relative flex-1 h-9">
-            <div className="absolute inset-0 flex items-center">
-              <div className="flex h-9 w-full">
-                <div
-                  className="h-full rounded-l bg-series-state flex items-center justify-center text-white text-sm font-semibold"
-                  style={{ width: pct(today) }}
-                >
-                  {today / scale > 0.16 && fmtMoneyFull(Math.round(today))}
-                </div>
-                {unlocked > 0 && (
-                  <div
-                    className="h-full bg-series-local flex items-center justify-center text-white text-xs font-semibold"
-                    style={{ width: pct(unlocked) }}
-                  >
-                    {unlocked / scale > 0.12 &&
-                      `+${fmtMoneyFull(Math.round(unlocked))}`}
-                  </div>
-                )}
-                {needsVote > 0 && (
-                  <div
-                    className="h-full bg-accent-soft"
-                    style={{ width: pct(needsVote) }}
-                  />
-                )}
-              </div>
-            </div>
-            {/* dashed tax-base ceiling marker */}
-            <div
-              className="absolute top-0 h-9 border-l-2 border-dashed"
-              style={{ left: pct(ceiling), borderColor: '#256abf' }}
-              title={`Tax-base ceiling: ${fmtMoneyFull(Math.round(ceiling))} per student`}
-            />
-          </div>
-          <div className="w-20 shrink-0 text-lg font-bold tabular-nums">
-            {fmtMoneyFull(Math.round(plan))}
-          </div>
-        </div>
-        {room.cappedBelowApproved && (
-          <p className="mt-4 text-sm text-ink-secondary">
-            <span data-no-translate>{name}</span>&apos;s voters have already approved a levy of{' '}
-            <strong className="text-ink">{fmtMoney(room.approved)}</strong>, but{' '}
-            {/* Name the limit that actually binds: the cap, or the rate ceiling. */}
-            {mostCapCanFree === 0
-              ? 'the $2.50 per $1,000 tax-rate ceiling'
-              : cap !== LEA.maxLevyPerPupil
-                ? `the ${fmtMoneyFull(Math.round(cap))} cap it qualifies for as a district above 40,000 students`
-                : `the ${fmtMoneyFull(Math.round(cap))} cap`}{' '}
-            allows an estimated{' '}
-            <strong className="text-ink">{fmtMoney(room.collectedToday)}</strong> in {levyData.calendarYear} collections.
-            {mostCapCanFree > 0
-              ? room.unlocked > 0
-                ? ` Raising the cap frees ${fmtMoney(room.unlocked)} of that without another election.`
-                : ` Raising the cap could free up to ${fmtMoney(mostCapCanFree)} of that without another election.`
-              : ' Raising the per-student cap would not change that.'}
-            {/* Both limits bind (5 districts, Tacoma among them): say how much the cap can never reach. */}
-            {mostCapCanFree > 0 &&
-              Math.round(blockedByRate) > 0 &&
-              ` No cap change can release ${fmtMoney(blockedByRate)} of it: that part is over the $2.50 per $1,000 tax-rate ceiling.`}
-          </p>
-        )}
-        <details className="mt-3 text-xs text-ink-secondary">
-          <summary className="cursor-pointer font-semibold text-accent hover:underline">
-            Where these levy figures come from
-          </summary>
-          <p className="mt-2 leading-relaxed">
-            Source:{' '}
-            <a href={levyData.sources.workbook} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline underline-offset-2">
-              OSPI&apos;s {levyData.calendarYear} levy projection workbook ↗
-            </a>
-            , &ldquo;Voter Approved&rdquo; sheet, {levyData.levyYear} column (updated October 7, 2026).
-            Property values and enrollment come from its &ldquo;Data&rdquo; and &ldquo;District AAFTE&rdquo; sheets.
-          </p>
-          <p className="mt-2 leading-relaxed">
-            We estimate collectible levy as the smallest of voter approval,
-            assessed value × $2.50 ÷ 1,000, and enrollment × the per-student cap.
-            The green segment is the portion of already-approved money your
-            higher cap would unlock; amounts are divided by enrollment for this chart.
-            These are modeled {levyData.calendarYear} collections, not actual receipts.
-          </p>
-        </details>
-      </figure>
-    );
-  }
 
   // LEA: a district's property wealth at the standard $1.50 rate compared
   // with the statewide goal. The chart intentionally shows the wealth test,
@@ -1694,14 +1483,7 @@ function LeverCard({
 }) {
   const value = values[lever.id];
   const changed = value !== lever.baseline;
-  // Seattle already sits above the standard levy cap, so its effective policy
-  // is its own higher limit until the slider passes it. Showing the raw slider
-  // value there would contradict both the "Today" label and the $0 impact.
-  const districtCap =
-    lever.id === 'levyPerPupil' && district
-      ? currentCapFor(district.record.code)
-      : null;
-  const shownValue = districtCap != null ? Math.max(value, districtCap) : value;
+  const shownValue = value;
   /*
     Transportation's slider sets a statewide average, but every other figure on
     the card is this district's own - so the readouts disagreed: "$787 per
@@ -1875,9 +1657,7 @@ function LeverCard({
                 `${lever.effect(forDistrict(lever.baseline))} for ${district!.record.name.replace(/ School District.*/, '')}`
               : 'todayLabel' in lever && lever.todayLabel
                 ? lever.todayLabel
-                : // Seattle's levy cap is higher than every other district's, so
-                  // "today" for this lever depends on who is selected.
-                  lever.effect(districtCap ?? lever.baseline)}
+                : lever.effect(lever.baseline)}
             )
           </span>
           <span>
@@ -1926,16 +1706,15 @@ function LeverCard({
   );
 }
 
-const BASELINE = Object.fromEntries(
-  LEVERS.map((lever) => [lever.id, lever.baseline])
-) as Values;
+const BASELINE = {
+  ...Object.fromEntries(LEVERS.map((lever) => [lever.id, lever.baseline])),
+  levyRate: RATE_CAP,
+} as Values;
 
 export default function Simulator() {
   const [values, setValues] = useState<Values>(BASELINE);
   const [code, setCode] = useState('');
-  const dirty = LEVERS.some(
-    (lever) => values[lever.id] !== lever.baseline
-  );
+  const dirty = LEVERS.some((lever) => isMoved(lever, values));
 
   // Restore whatever district the visitor picked elsewhere on the site, or
   // open on the site-wide default if they haven't picked one.
@@ -1993,7 +1772,7 @@ export default function Simulator() {
     if (!district)
       return { state, local, unlocked, needsVote, zeroLevers, breakdown };
     for (const lever of LEVERS) {
-      if (values[lever.id] === lever.baseline) continue;
+      if (!isMoved(lever, values)) continue;
       const impact = leverImpactFor(lever.id, values, district);
       const amount = impact?.newMoney ?? 0;
       if (impact?.local) local += amount;
@@ -2009,7 +1788,7 @@ export default function Simulator() {
           id: lever.id,
           label: lever.label,
           color: lever.color,
-          effect: lever.effect(values[lever.id]),
+          effect: effectOf(lever, values),
           amount,
           local: Boolean(impact?.local),
         });
@@ -2027,23 +1806,27 @@ export default function Simulator() {
   const statewideTotals = useMemo(() => {
     let state = 0;
     let local = 0;
+    let unlocked = 0;
+    let needsVote = 0;
     let gaining = 0;
     const byLever = new Map<LeverId, number>();
     for (const record of data.districts) {
       const d: SimDistrict = { record, levy: LEVY_DISTRICTS[record.code] ?? null };
       let districtState = 0;
       for (const lever of LEVERS) {
-        if (values[lever.id] === lever.baseline) continue;
+        if (!isMoved(lever, values)) continue;
         const impact = leverImpactFor(lever.id, values, d);
         const amount = impact?.newMoney ?? 0;
         if (impact?.local) local += amount;
         else districtState += amount;
+        unlocked += impact?.unlocked ?? 0;
+        needsVote += impact?.needsVote ?? 0;
         byLever.set(lever.id, (byLever.get(lever.id) ?? 0) + amount);
       }
       state += districtState;
       if (Math.round(districtState) > 0) gaining += 1;
     }
-    return { state, local, gaining, total: data.districts.length, byLever };
+    return { state, local, unlocked, needsVote, gaining, total: data.districts.length, byLever };
   }, [values]);
 
   /*
@@ -2486,9 +2269,16 @@ export default function Simulator() {
             <p className="mt-1 text-sm text-ink-secondary">
               {`New state money across Washington. ${fmtInt(statewideTotals.gaining)} of ${fmtInt(statewideTotals.total)} districts, charter and tribal compact schools get some of it.`}
             </p>
-            {statewideTotals.local > 0 && (
+            {/* Levy money is local property tax, not state money. Money voters
+                already approved needs no new vote; the rest does. */}
+            {statewideTotals.unlocked > 0.5 && (
               <p className="mt-2 text-sm text-ink-secondary">
-                {`It also lets districts raise up to ${fmtMoney(statewideTotals.local)} more in local levies, if their voters approve. That is property tax, not state money.`}
+                {`It also lets districts collect up to ${fmtMoney(statewideTotals.unlocked)} more of the local levies their voters already approved. That is property tax, not state money.`}
+              </p>
+            )}
+            {statewideTotals.needsVote > 0.5 && (
+              <p className="mt-2 text-sm text-ink-secondary">
+                {`Beyond that, districts could ask voters for up to ${fmtMoney(statewideTotals.needsVote)} more in local levies.`}
               </p>
             )}
             {/* Cost of each moved slider, so the price can be read back lever by lever. */}
@@ -2521,16 +2311,44 @@ export default function Simulator() {
             Pick a district above to see each policy applied to real numbers.
           </p>
         )}
-        {LEVERS.map((lever, i) => (
-          <LeverCard
-            key={lever.id}
-            lever={lever}
-            index={i + 1}
-            values={values}
-            setValues={setValues}
-            district={district}
-          />
-        ))}
+        {LEVERS.map((lever, i) =>
+          lever.id === 'levyPerPupil' ? (
+            <LevyCard
+              key={lever.id}
+              index={i + 1}
+              label={lever.label}
+              icon={<LeverIcon name={lever.icon} />}
+              bill={lever.bill}
+              district={
+                district && {
+                  code: district.record.code,
+                  name: shortName(district.record.name),
+                  revenue: district.record.rev.total,
+                  levy: district.levy,
+                }
+              }
+              perPupilCap={values.levyPerPupil}
+              rateCap={values.levyRate}
+              onChange={(patch) => setValues((previous) => ({ ...previous, ...patch }))}
+              onReset={() =>
+                setValues((previous) => ({
+                  ...previous,
+                  levyPerPupil: lever.baseline,
+                  levyRate: RATE_CAP,
+                }))
+              }
+            />
+          ) : (
+            <LeverCard
+              key={lever.id}
+              lever={lever}
+              index={i + 1}
+              values={values}
+              setValues={setValues}
+              district={district}
+            />
+          )
+        )}
         {dirty && (
           <button
             type="button"
