@@ -3,13 +3,13 @@
 /**
  * The levy card in the Policy Simulator.
  *
- * One idea, told in order:
- *   1. voters approve a levy, but state law caps what a district collects;
- *   2. this district's three amounts today - the lowest one wins;
- *   3. two sliders to try other limits;
- *   4. before and after, in plain words, with the key numbers;
- *   5. why the same limits land differently on rich and poor districts;
- *   6. the law and the data, folded away.
+ * Written for a high school reader. One idea, told in order:
+ *   1. what a levy is, and the two limits (the lower one wins);
+ *   2. this district's three amounts today, and what it gets;
+ *   3. two sliders;
+ *   4. once a slider moves: one bar and a few short sentences;
+ *   5. folded away: why the same limits land differently on rich and poor
+ *      districts, and the law and the data.
  *
  * All maths lives in lib/levy-limits.ts. This file only draws it.
  */
@@ -69,21 +69,26 @@ const YEAR = String(LEVY_COLLECTION_YEAR);
 function limitLabel(id: LevyConstraint) {
   switch (id) {
     case 'approved':
-      return 'Voter-approved levy';
+      return 'Voters approved';
     case 'rate':
-      return 'Property tax rate limit';
+      return 'Tax-rate limit';
     default:
       return 'Per-student limit';
   }
 }
 
-/** The limit(s) holding a levy back, as words that fit mid-sentence. */
-function limitPhrase(binding: LevyConstraint[]) {
-  const limits = binding.filter((b) => b !== 'approved');
-  if (limits.length === 2) return 'both the per-student limit and the property tax rate limit';
-  if (limits[0] === 'rate') return 'the property tax rate limit';
-  if (limits[0] === 'perPupil') return 'the per-student limit';
-  return 'the amount voters approved';
+/** Which limit holds the levy back, at what amount, and what that means for the other slider. Whole sentences, so they translate cleanly. */
+function WhichLimitStops({ limits }: { limits: ReturnType<typeof levyScenario>['next'] }) {
+  const binding = limits.binding.filter((b) => b !== 'approved');
+  const amount = money(limits.collectible);
+  if (binding.length === 2) {
+    return <Trans t="Both limits stop at the same amount ({amount}), so you would have to raise both." values={{ amount }} />;
+  }
+  return binding[0] === 'rate' ? (
+    <Trans t="The tax-rate limit ({amount}) is the lower one, so a higher per-student limit will not help." values={{ amount }} />
+  ) : (
+    <Trans t="The per-student limit ({amount}) is the lower one, so a higher tax-rate limit will not help." values={{ amount }} />
+  );
 }
 
 const money = (n: number) => <strong className="text-ink">{fmtMoney(n)}</strong>;
@@ -92,8 +97,6 @@ export type LevyCardDistrict = {
   code: string;
   /** Short name: "Tacoma". */
   name: string;
-  /** 2024-25 general fund revenue. */
-  revenue: number;
   levy: LevyRecord | null;
 };
 
@@ -136,7 +139,7 @@ export default function LevyCard({
             pct: ((PER_PUPIL_CAP_2031 - ownCap) / (PER_PUPIL_MAX - ownCap)) * 100,
             label: (
               <Trans
-                t="{year} law: {cap}"
+                t="Law sets {cap} for {year}"
                 values={{ year: '2031', cap: fmtMoneyFull(PER_PUPIL_CAP_2031) }}
               />
             ),
@@ -166,35 +169,40 @@ export default function LevyCard({
             {index}. {label}
           </p>
           <h2 id="levy-card-title" className="mt-1 text-xl md:text-2xl font-bold leading-snug">
-            Voters approved the funding. State law limits how much schools can collect.
+            Voters said yes. The state still sets a limit.
           </h2>
           <p className="mt-2 text-sm text-ink-secondary">{bill}</p>
         </div>
       </div>
 
       <div className="mt-4 space-y-2 text-ink-secondary">
-        <p>Washington State limits local school levy collections in two ways:</p>
+        <p>
+          A levy is a local property tax that pays for schools. Voters in each
+          district decide whether to approve one. Even after voters say yes, state
+          law limits how much a district can collect. There are two limits. Each
+          works out to a dollar total, and the lower total wins:
+        </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            <strong className="text-ink">Per-student cap.</strong> How much a school
-            district can collect for each student.
+            <Trans
+              t="Per-student limit: up to {cap} for each student."
+              values={{ cap: <strong className="text-ink">{fmtMoneyFull(ownCap)}</strong> }}
+            />
           </li>
           <li>
-            <strong className="text-ink">Property tax rate cap.</strong> How much it can
-            collect for each $1,000 of property value.
+            <Trans
+              t="Tax-rate limit: up to {rate} for every $1,000 that local homes, businesses and land are worth."
+              values={{ rate: <strong className="text-ink">{fmtMoneyCents(RATE_CAP)}</strong> }}
+            />
           </li>
         </ul>
-        <p>
-          A district can collect only the smallest of three amounts: what its voters
-          approved, its per-student limit, or its property tax rate limit.
-        </p>
       </div>
 
       {/* 2. This district today. */}
       {district && !levy && (
         <p className="mt-5 rounded-lg bg-paper p-4 text-sm text-ink-secondary">
           <Trans
-            t="{name} has no local levy: charter schools and tribal compact schools cannot levy local property taxes, so these limits do not apply to it."
+            t="{name} cannot have a local levy. Charter schools and tribal compact schools are not allowed to collect local property taxes, so these limits do not apply."
             values={{ name }}
           />
         </p>
@@ -202,7 +210,7 @@ export default function LevyCard({
       {s && (
         <div className="mt-6 border-t border-line pt-5">
           <h3 className="text-lg font-bold">
-            <Trans t="{name} under current law" values={{ name }} />
+            <Trans t="{name} under today's law" values={{ name }} />
           </h3>
           <p className="text-sm text-ink-muted">
             <Trans
@@ -211,33 +219,17 @@ export default function LevyCard({
             />
           </p>
           <LimitBars limits={s.now} />
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <BigStat fill={BLUE} label="Current collectible levy" value={fmtMoney(s.now.collectible)} />
-            <BigStat
-              fill={RED_FILL}
-              label="Voter-approved funding that cannot be collected"
-              value={fmtMoney(s.now.uncollectible)}
-            />
-          </div>
-          <p className="mt-3 text-sm text-ink-secondary">
+          <p className="mt-3 text-ink-secondary">
             {s.now.approved === 0 ? (
-              <Trans
-                t="{name}'s voters have not approved an enrichment levy for {year}, so it has nothing to collect. The limits matter only once voters approve one."
-                values={{ name, year: YEAR }}
-              />
+              <NoLevy name={name} legal={s.now.legalLimit} />
             ) : s.now.uncollectible > 0.5 ? (
               <Trans
-                t="{name}'s voters approved {approved}, but {limit} is lower, at {collectible}. A district collects only the lowest of the three amounts."
-                values={{
-                  name,
-                  approved: money(s.now.approved),
-                  limit: limitPhrase(s.now.binding),
-                  collectible: money(s.now.collectible),
-                }}
+                t="So {name} can collect {collectible}. The other {blocked} that voters approved is blocked."
+                values={{ name, collectible: money(s.now.collectible), blocked: money(s.now.uncollectible) }}
               />
             ) : (
               <Trans
-                t="{name} can collect all {approved} its voters approved: both legal limits are higher."
+                t="Both limits are higher than what voters approved, so {name} can collect all {approved}."
                 values={{ name, approved: money(s.now.approved) }}
               />
             )}
@@ -248,20 +240,17 @@ export default function LevyCard({
       {/* 3. Two sliders, one per limit. */}
       <div className="mt-6 border-t border-line pt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-bold">Try different limits</h3>
+          <h3 className="text-lg font-bold">Try raising the limits</h3>
           {changed && (
             <span className="rounded-full bg-[#fff4e5] px-2.5 py-1 text-xs font-semibold text-[#7a4a00]">
-              Hypothetical policy scenario - not enacted law
+              What-if only: not today&apos;s law
             </span>
           )}
         </div>
-        <p className="mt-1 text-sm text-ink-secondary">
-          Each slider changes one limit. Everything below updates as you move it.
-        </p>
 
         <LimitSlider
           id="levyPerPupil"
-          label="Per-student levy cap"
+          label="Per-student limit"
           readout={`${fmtMoneyFull(shownCap)} per student`}
           min={0}
           max={SLIDER_STEPS}
@@ -279,12 +268,11 @@ export default function LevyCard({
           startLabel={<Trans t="Today ({cap} per student)" values={{ cap: fmtMoneyFull(ownCap) }} />}
           endLabel={`${fmtMoneyFull(PER_PUPIL_MAX)} per student`}
           markers={capMarkers}
-          effect={s && <CapEffect which="perPupil" s={s} name={name} ownCap={ownCap} levy={levy!} />}
         />
 
         <LimitSlider
           id="levyRate"
-          label="Property tax rate cap"
+          label="Tax-rate limit"
           readout={`${fmtMoneyCents(rateCap)} per $1,000 of property value`}
           // Whole cents, so $0.05 steps never pick up float noise (2.5500000001).
           min={Math.round(RATE_CAP * 100)}
@@ -295,7 +283,6 @@ export default function LevyCard({
           startLabel={<Trans t="Today ({rate} per $1,000)" values={{ rate: fmtMoneyCents(RATE_CAP) }} />}
           endLabel={`${fmtMoneyCents(RATE_CAP_MAX)} per $1,000`}
           markers={[]}
-          effect={s && <CapEffect which="rate" s={s} name={name} ownCap={ownCap} levy={levy!} />}
         />
 
         <button
@@ -308,93 +295,34 @@ export default function LevyCard({
         </button>
       </div>
 
-      {/* 4. Before and after, what it means, and the numbers. */}
-      {s && s.now.approved > 0 && (
-        <div className="mt-6 border-t border-line pt-5">
-          <h3 className="text-lg font-bold">Before and after</h3>
-          <p className="text-sm text-ink-muted">
-            <Trans
-              t="Both bars use the same scale: the full {approved} voters approved."
-              values={{ approved: fmtMoney(s.now.approved) }}
-            />
-          </p>
-          <StackBar
-            title="Current law"
-            total={s.now.approved}
-            segments={[
-              { label: 'Can be collected', amount: s.now.collectible, fill: BLUE, light: false },
-              { label: 'Cannot be collected', amount: s.now.uncollectible, fill: RED_FILL, light: false },
-            ]}
-          />
-          <StackBar
-            title={changed ? 'Your scenario (hypothetical)' : 'Your scenario'}
-            total={s.now.approved}
-            segments={[
-              { label: 'Already collectible', amount: s.now.collectible, fill: BLUE, light: false },
-              { label: 'Newly collectible', amount: s.additional, fill: GREEN, light: true },
-              { label: 'Still cannot be collected', amount: s.next.uncollectible, fill: RED_FILL, light: false },
-            ]}
-          />
-        </div>
-      )}
-
+      {/* 4. What the change does: shown only once a slider has moved for this district. */}
       {s && (
         <div className="mt-5 rounded-lg bg-paper p-4">
-          <h3 className="font-bold">What this means</h3>
-          <Story s={s} name={name} movedHere={movedHere} perPupilMoved={shownCap !== ownCap} />
+          {movedHere ? (
+            <>
+              <h3 className="font-bold">What your change does</h3>
+              {s.now.approved > 0 && (
+                <StackBar
+                  total={s.now.approved}
+                  segments={[
+                    { label: 'Can collect today', amount: s.now.collectible, fill: BLUE, light: false },
+                    { label: 'Extra money', amount: s.additional, fill: GREEN, light: true },
+                    { label: 'Still blocked', amount: s.next.uncollectible, fill: RED_FILL, light: false },
+                  ]}
+                />
+              )}
+              <Story s={s} name={name} />
+            </>
+          ) : (
+            <p className="text-sm text-ink-secondary">
+              <Trans t="Move a slider to see what changes for {name}." values={{ name }} />
+            </p>
+          )}
         </div>
       )}
 
-      {s && s.now.approved > 0 && (
-        <>
-          <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Kpi label="Current collectible levy" value={fmtMoney(s.now.collectible)} />
-            <Kpi
-              label="Additional revenue"
-              value={s.additional > 0.5 ? `+${fmtMoney(s.additional)}` : fmtMoney(0)}
-              good={s.additional > 0.5}
-            />
-            <Kpi label="Total collectible under your scenario" value={fmtMoney(s.next.collectible)} />
-            <Kpi label="Remaining uncollectible levy" value={fmtMoney(s.next.uncollectible)} />
-            <Kpi
-              label="Share of voter-approved levy collectible"
-              value={`${(100 * (s.shareCollectible ?? 0)).toFixed(1)}%`}
-            />
-            <Kpi label="Projected district revenue" value={fmtMoney(district!.revenue + s.additional)} />
-            <Kpi
-              label="Change in district revenue"
-              value={
-                district!.revenue > 0
-                  ? `${s.additional > 0.5 ? '+' : ''}${((100 * s.additional) / district!.revenue).toFixed(2)}%`
-                  : '-'
-              }
-              good={s.additional > 0.5}
-            />
-          </div>
-          {/* District-wide above; per student here, kept apart on purpose. */}
-          <p className="mt-3 text-sm text-ink-secondary">
-            <Trans
-              t="Per student: {now} collectible today, {next} in your scenario, of {approved} approved."
-              values={{
-                now: money(s.now.collectible / levy!.enrollment),
-                next: money(s.next.collectible / levy!.enrollment),
-                approved: money(s.now.approved / levy!.enrollment),
-              }}
-            />
-          </p>
-          <p className="mt-2 text-xs text-ink-muted">
-            Additional revenue is levy money voters already approved that the new
-            limits would let the district collect. The school board still sets the
-            final levy, and final property values change the exact amount.
-            District revenue is 2024-25 general fund revenue plus that additional levy.
-          </p>
-        </>
-      )}
-
-      {/* 5. Same limits, different districts. */}
+      {/* 5. Folded away: same limits, different districts; then the law and the data. */}
       <Equity selected={levy ? district!.code : null} perPupilCap={perPupilCap} rateCap={rateCap} />
-
-      {/* 6. The law and the data. */}
       <HowCalculated />
     </section>
   );
@@ -424,8 +352,8 @@ function LimitBars({ limits }: { limits: ReturnType<typeof levyScenario>['now'] 
                   {lowest && amount > 0 && (
                     <span className="ml-2 inline-block rounded-full bg-accent-wash px-2 py-0.5 text-xs font-semibold text-accent-deep">
                       {id === 'approved'
-                        ? 'Lowest: all of it can be collected'
-                        : 'Lowest: this sets what it can collect'}
+                        ? 'Lowest, so it can collect all of it'
+                        : 'Lowest, so this is what it can collect'}
                     </span>
                   )}
                 </span>
@@ -445,35 +373,24 @@ function LimitBars({ limits }: { limits: ReturnType<typeof levyScenario>['now'] 
         })}
       </ul>
       <p className="mt-2 text-xs text-ink-muted">
-        Blue is what can be collected. Red is approved money over a limit. Gray is
-        legal room voters have not used.
+        Blue is money it can collect. Striped red is money voters approved that is
+        blocked. Gray is room under a limit that goes unused.
       </p>
     </>
   );
 }
 
-function BigStat({ fill, label, value }: { fill: string; label: string; value: string }) {
+/** A district whose voters approved no levy: nothing to collect, only room to ask. */
+function NoLevy({ name, legal }: { name: string; legal: number }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-line p-3">
-      <span className="h-8 w-2 shrink-0 rounded" style={{ background: fill }} aria-hidden />
-      <div>
-        <p className="text-xs font-semibold text-ink-secondary">{label}</p>
-        <p className="text-2xl font-bold tabular-nums">{value}</p>
-      </div>
-    </div>
+    <Trans
+      t="{name}'s voters have not approved a levy for {year}, so there is nothing to collect. The limits would let it ask voters for up to {legal}."
+      values={{ name, year: YEAR, legal: money(legal) }}
+    />
   );
 }
 
-function Kpi({ label, value, good }: { label: string; value: string; good?: boolean }) {
-  return (
-    <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">{label}</p>
-      <p className={`mt-0.5 text-lg font-bold tabular-nums ${good ? 'text-good' : ''}`}>{value}</p>
-    </div>
-  );
-}
-
-/** One slider with its readout, end labels, schedule markers and what it does here. */
+/** One slider with its readout, end labels and schedule markers. */
 function LimitSlider({
   id,
   label,
@@ -486,7 +403,6 @@ function LimitSlider({
   startLabel,
   endLabel,
   markers,
-  effect,
 }: {
   id: string;
   label: string;
@@ -499,7 +415,6 @@ function LimitSlider({
   startLabel: ReactNode;
   endLabel: string;
   markers: { pct: number; label: ReactNode }[];
-  effect: ReactNode;
 }) {
   return (
     <div className="mt-5">
@@ -546,168 +461,53 @@ function LimitSlider({
         <span>{startLabel}</span>
         <span>{endLabel}</span>
       </div>
-      {effect && <p className="mt-2 text-sm text-ink-secondary">{effect}</p>}
     </div>
   );
 }
 
 type Scenario = ReturnType<typeof levyScenario>;
 
-/** Under each slider: how far that cap can help this district before another limit takes over. */
-function CapEffect({
-  which,
-  s,
-  name,
-  ownCap,
-  levy,
-}: {
-  which: LevyConstraint;
-  s: Scenario;
-  name: string;
-  ownCap: number;
-  levy: LevyRecord;
-}) {
-  const n = s.next;
-  if (n.approved === 0) {
-    return (
-      <Trans
-        t="For {name}, neither cap changes what it collects: its voters have not approved a levy."
-        values={{ name }}
-      />
-    );
-  }
-  if (which === 'perPupil') {
-    // The most this cap can unlock is whatever the other two amounts allow.
-    const other = Math.min(n.approved, n.rateLimit);
-    const capWhereItStops = other / levy.enrollment;
-    const limit = n.approved <= n.rateLimit ? 'the amount voters approved' : 'the property tax rate limit';
-    return capWhereItStops <= ownCap + 0.005 ? (
-      <Trans t="For {name}, this cap makes no difference at these settings: {limit} is lower." values={{ name, limit }} />
-    ) : (
-      <Trans
-        t="For {name}, this cap matters up to {cap} per student. Above that, {limit} is lower."
-        values={{ name, cap: <strong className="text-ink">{fmtMoneyFull(capWhereItStops)}</strong>, limit }}
-      />
-    );
-  }
-  const other = Math.min(n.approved, n.perPupilLimit);
-  const rateWhereItStops = other / (levy.av / 1000);
-  const limit = n.approved <= n.perPupilLimit ? 'the amount voters approved' : 'the per-student limit';
-  return rateWhereItStops <= RATE_CAP + 0.00005 ? (
-    <Trans t="For {name}, this cap makes no difference at these settings: {limit} is lower." values={{ name, limit }} />
-  ) : (
-    <Trans
-      t="For {name}, this cap matters up to {rate} per $1,000. Above that, {limit} is lower."
-      values={{ name, rate: <strong className="text-ink">{fmtMoneyCents(rateWhereItStops)}</strong>, limit }}
-    />
-  );
-}
-
-/** The plain-English story of the scenario, a sentence at a time. */
-function Story({
-  s,
-  name,
-  movedHere,
-  perPupilMoved,
-}: {
-  s: Scenario;
-  name: string;
-  movedHere: boolean;
-  perPupilMoved: boolean;
-}) {
+/** What the change does, in short sentences. Shown only once a slider has moved for this district. */
+function Story({ s, name }: { s: Scenario; name: string }) {
   const { now, next } = s;
   const lines: ReactNode[] = [];
 
   if (now.approved === 0) {
+    lines.push(<NoLevy name={name} legal={next.legalLimit} />);
+  } else if (s.additional > 0.5) {
     lines.push(
       <Trans
-        t="{name}'s voters have not approved an enrichment levy for {year}. The limits let it ask voters for up to {legal}, but no money arrives unless voters approve a levy."
-        values={{ name, year: YEAR, legal: money(next.legalLimit) }}
+        t="{name} can now collect {additional} more. Voters already approved this money."
+        values={{ name, additional: money(s.additional) }}
       />
     );
+    if (next.uncollectible > 0.5) {
+      lines.push(
+        <Trans t="{remaining} is still blocked." values={{ remaining: money(next.uncollectible) }} />,
+        <WhichLimitStops limits={next} />
+      );
+    } else {
+      lines.push('That is everything voters approved.');
+    }
+  } else if (now.uncollectible > 0.5) {
+    lines.push(<Trans t="This change does not help {name}." values={{ name }} />, <WhichLimitStops limits={next} />);
   } else {
     lines.push(
-      now.uncollectible > 0.5 ? (
-        <Trans
-          t="{name} voters approved {approved} in local school funding. Under the current legal limits, the district can collect only {collectible}."
-          values={{ name, approved: money(now.approved), collectible: money(now.collectible) }}
-        />
-      ) : (
-        <Trans
-          t="{name} voters approved {approved} in local school funding, and the district can collect all of it under current law."
-          values={{ name, approved: money(now.approved) }}
-        />
-      )
+      <Trans
+        t="{name} already collects everything voters approved. Higher limits add money only if voters approve a bigger levy."
+        values={{ name }}
+      />
     );
+  }
 
-    if (!movedHere) {
-      if (now.uncollectible > 0.5) lines.push('Move either slider to see which limit gives way first.');
-    } else {
-      const rateMoved = next.rateLimit !== now.rateLimit;
-      const change =
-        perPupilMoved && rateMoved
-          ? 'Raising both caps'
-          : perPupilMoved
-            ? 'Raising the per-student cap'
-            : 'Raising the property tax rate cap';
-
-      if (s.additional > 0.5) {
-        lines.push(
-          <Trans
-            t="{change} lets {name} collect about {additional} more of what voters already approved."
-            values={{ change, name, additional: money(s.additional) }}
-          />
-        );
-        // Which limit stops it now?
-        if (next.uncollectible > 0.5) {
-          const limits = next.binding.filter((b) => b !== 'approved');
-          lines.push(
-            limits.length === 2
-              ? 'Both limits now stop at the same amount, so raising only one of them adds nothing.'
-              : limits[0] === 'rate'
-                ? 'Raising the per-student cap further will not add anything, because the district has reached the property tax rate limit.'
-                : 'Raising the property tax rate cap further will not add anything, because the per-student limit now holds it back.'
-          );
-        }
-      } else if (now.uncollectible > 0.5) {
-        lines.push(
-          <Trans
-            t="{change} does not help {name}: {limit} still holds it at {collectible}."
-            values={{ change, name, limit: limitPhrase(next.binding), collectible: money(next.collectible) }}
-          />
-        );
-      } else {
-        lines.push(
-          <Trans
-            t="{name} already collects everything its voters approved, so higher limits add nothing it can collect now."
-            values={{ name }}
-          />
-        );
-      }
-
-      if (next.uncollectible > 0.5) {
-        lines.push(
-          <Trans
-            t="{remaining} of what voters approved still cannot be collected."
-            values={{ remaining: money(next.uncollectible) }}
-          />
-        );
-      } else if (now.uncollectible > 0.5) {
-        lines.push(
-          'The district can now collect the full amount approved by voters. Collecting additional levy revenue beyond this amount would require additional voter authorization.'
-        );
-      }
-
-      // Legal room is not money: say so plainly.
-      if (s.needsVote > 0.5) {
-        lines.push(
-          <Trans
-            t="The new limits would also let {name} levy up to {room} more than its voters approved. That is legal room, not money: it arrives only if voters approve a bigger levy."
-            values={{ name, room: money(s.needsVote) }}
-          />
-        );
-      }
-    }
+  // Room to ask is not money: say so plainly.
+  if (now.approved > 0 && s.needsVote > 0.5) {
+    lines.push(
+      <Trans
+        t="The new limits would also let {name} ask voters for up to {room} more. That money comes only if voters say yes."
+        values={{ name, room: money(s.needsVote) }}
+      />
+    );
   }
 
   return (
@@ -721,20 +521,17 @@ function Story({
 
 /** A bar split into labeled pieces. Amounts sit on the bar and again below it. */
 function StackBar({
-  title,
   total,
   segments,
 }: {
-  title: string;
   total: number;
   segments: { label: string; amount: number; fill: string; light: boolean }[];
 }) {
   const shown = segments.filter((seg) => seg.amount > 0.5);
   const pct = (v: number) => (100 * v) / (total || 1);
   return (
-    <div className="mt-4">
-      <p className="text-sm font-semibold text-ink">{title}</p>
-      <div className="mt-1 flex h-9 w-full gap-0.5" aria-hidden>
+    <div className="mt-3">
+      <div className="flex h-9 w-full gap-0.5" aria-hidden>
         {shown.map((seg, i) => (
           <div
             key={seg.label}
@@ -801,27 +598,20 @@ function Equity({
   const perStudent = (n: number, d: LevyRecord) => fmtMoneyFull(n / d.enrollment);
 
   return (
-    <div className="mt-6 border-t border-line pt-5">
-      <h3 className="text-lg font-bold">Why the Same Levy Limits Affect Districts Differently</h3>
-      <p className="mt-1 text-sm text-ink-secondary">
-        The same tax rate raises more money per student where property is worth more
-        per student. So the same two limits hold districts back in different ways:
+    <details className="mt-6 border-t border-line pt-4">
+      <summary className="cursor-pointer font-semibold text-accent">
+        Why do the same limits hit districts differently?
+      </summary>
+      <p className="mt-3 text-sm text-ink-secondary">
+        The tax-rate limit depends on how much local property is worth. Where
+        there is a lot of property value for each student, the same tax rate
+        brings in a lot of money, and the per-student limit is the lower one.
+        Where there is less, the tax-rate limit is the lower one.
       </p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink-secondary">
-        <li>
-          Where property value per student is low, the property tax rate limit is
-          the lower of the two limits.
-        </li>
-        <li>Where it is high, the per-student limit is lower, and the rate cap rarely matters.</li>
-      </ul>
       <p className="mt-2 text-sm text-ink-secondary">
         <Trans
-          t="At these limits the switch point is {amount} of property per student. {below} of {total} districts are below it."
-          values={{
-            amount: <strong className="text-ink">{fmtMoney(switchPoint)}</strong>,
-            below: fmtInt(below),
-            total: fmtInt(DISTRICT_LEVY.length),
-          }}
+          t="With the limits you set, the tax-rate limit is the lower one in {below} of {total} districts."
+          values={{ below: fmtInt(below), total: fmtInt(DISTRICT_LEVY.length) }}
         />
       </p>
 
@@ -868,79 +658,46 @@ function Equity({
                 <td key={i} className="py-2 pr-3 font-semibold">{fmtMoney(d.av / d.enrollment)}</td>
               ))}
             </EquityRow>
-            <EquityRow label="Most it can collect per student, current law">
+            <EquityRow label="Most it can collect per student today">
               {rows.map(({ d, s }, i) => (
                 <td key={i} className="py-2 pr-3">{perStudent(s.now.legalLimit, d)}</td>
               ))}
             </EquityRow>
-            <EquityRow label="Most it can collect per student, your scenario">
+            <EquityRow label="Most it can collect per student with your change">
               {rows.map(({ d, s }, i) => (
                 <td key={i} className="py-2 pr-3 font-semibold">{perStudent(s.next.legalLimit, d)}</td>
               ))}
             </EquityRow>
-            <EquityRow label="Extra levy room from your scenario">
-              {rows.map(({ d, s }, i) => {
-                const room = s.next.legalLimit - s.now.legalLimit;
+            <EquityRow label="Which limit blocks money voters approved">
+              {rows.map(({ s }, i) => {
+                const limit = s.next.binding.find((b) => b !== 'approved');
                 return (
                   <td key={i} className="py-2 pr-3">
-                    {room > 0.5 ? `+${fmtMoney(room)}` : fmtMoney(0)}
-                    <span className="block text-xs text-ink-muted">
-                      {`${(room > 0.5 ? '+' : '') + perStudent(room, d)} per student`}
-                    </span>
+                    {s.next.approved === 0 ? 'No levy approved' : limit ? limitLabel(limit) : 'None'}
+                    {s.next.uncollectible > 0.5 && (
+                      <span className="block text-xs text-ink-muted">
+                        <Trans t="{amount} blocked" values={{ amount: fmtMoney(s.next.uncollectible) }} />
+                      </span>
+                    )}
                   </td>
                 );
               })}
             </EquityRow>
-            <EquityRow label="Local Effort Assistance (LEA), held constant">
-              {rows.map(({ d }, i) => (
-                <td key={i} className="py-2 pr-3">
-                  {d.payableLea > 0 ? (
-                    <>
-                      {fmtMoney(d.payableLea)}
-                      <span className="block text-xs text-ink-muted">
-                        {`${perStudent(d.payableLea, d)} per student`}
-                      </span>
-                    </>
-                  ) : (
-                    'None'
-                  )}
-                </td>
-              ))}
-            </EquityRow>
-            <EquityRow label="What limits it in your scenario">
-              {rows.map(({ s }, i) => (
-                <td key={i} className="py-2 pr-3">
-                  {s.next.approved === 0
-                    ? 'No levy approved'
-                    : limitLabel(s.next.binding.find((b) => b !== 'approved') ?? 'approved')}
-                  {s.next.uncollectible > 0.5 && (
-                    <span className="block text-xs text-ink-muted">
-                      <Trans
-                        t="{amount} approved but not collectible"
-                        values={{ amount: fmtMoney(s.next.uncollectible) }}
-                      />
-                    </span>
-                  )}
-                </td>
-              ))}
-            </EquityRow>
           </tbody>
         </table>
       </div>
-
-      <p className="mt-3 text-xs text-ink-muted">
-        LEA is held constant. It is state money for districts with less property
-        wealth, figured from property value and the levy rate up to $1.50 per $1,000.
-        Neither limit here can push an LEA district below $1.50 per $1,000, so these
-        sliders do not change it. If districts asked voters for bigger levies in
-        response, LEA could change; that is not modeled.
-      </p>
-      <p className="mt-2 text-xs text-ink-muted">
-        A higher limit is permission to tax, not new money. On its own it does not
-        close the gaps between state funding and school costs shown elsewhere on
-        this page.
-      </p>
-    </div>
+      {/* Seattle's own cap would otherwise read as an error next to the $4,135 above. */}
+      {rows
+        .filter(({ code }) => currentPerPupilCap(code) > STANDARD_PER_PUPIL_CAP)
+        .map(({ code }) => (
+          <p key={code} className="mt-2 text-xs text-ink-muted">
+            <Trans
+              t="Under today's law, {name} has a higher per-student limit ({cap}) because it is the only district with 40,000 or more students."
+              values={{ name: NAMES.get(code), cap: fmtMoneyFull(currentPerPupilCap(code)) }}
+            />
+          </p>
+        ))}
+    </details>
   );
 }
 
@@ -1011,8 +768,12 @@ function HowCalculated() {
           February 10 and April 28, 2026 elections.
         </li>
         <li>
-          <strong className="text-ink">District revenue.</strong> 2024-25 general fund
-          revenue (OSPI F-196).
+          <strong className="text-ink">LEA.</strong> LEA is held constant. It is state
+          money for districts with less property wealth, figured from property value
+          and the levy rate up to $1.50 per $1,000. Neither limit here can push an LEA
+          district below $1.50 per $1,000, so these sliders do not change it. If
+          districts asked voters for bigger levies in response, LEA could change;
+          that is not modeled.
         </li>
         <li>
           <strong className="text-ink">Data.</strong>{' '}
@@ -1024,11 +785,12 @@ function HowCalculated() {
         </li>
         <li>
           <strong className="text-ink">Method.</strong> Per-student limit = enrollment ×
-          per-student cap. Property tax rate limit = assessed value ÷ 1,000 × rate cap.
-          Collectible levy = the smallest of the voter-approved levy and the two limits.
-          Additional revenue = collectible in your scenario minus collectible today.
-          Remaining uncollectible = voter-approved levy minus collectible in your
-          scenario. Exact source figures are used; only the display is rounded.
+          per-student cap. Tax-rate limit = assessed value ÷ 1,000 × rate cap. What a
+          district can collect = the smallest of the voter-approved levy and the two
+          limits. Extra money = what it can collect with your change minus what it can
+          collect today. Still blocked = the voter-approved levy minus what it can
+          collect with your change. Exact source figures are used; only the display is
+          rounded.
         </li>
         <li>
           <strong className="text-ink">Not modeled.</strong> Final levies certified by

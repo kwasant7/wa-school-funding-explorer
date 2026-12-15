@@ -384,7 +384,7 @@ const LEVERS = [
         >
           ESHB 2049 (2025)
         </a>
-        , which raised the levy lid.
+        , which raised the per-student limit.
       </>
     ),
     note: null,
@@ -2323,7 +2323,6 @@ export default function Simulator() {
                 district && {
                   code: district.record.code,
                   name: shortName(district.record.name),
-                  revenue: district.record.rev.total,
                   levy: district.levy,
                 }
               }
