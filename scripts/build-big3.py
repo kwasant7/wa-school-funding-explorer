@@ -55,7 +55,8 @@ data; the payment a district booked to program 01, activity 29 stands in for
 it here. The two agree to the cent for 15 of the 46 such districts. For the
 other 31 the difference is under $50,000 in all but two (Grapeview, where this
 file's cost is $144,019 higher, and Keller, $141,504 lower), and it nets to
-about $9,000 statewide.
+about $9,000 statewide. Those 31 are listed in NON_HIGH_COST_DIFFERS and carry
+"msocCostDiffers" in the output, so the site can put a note on them.
 
 Entities: every one with students in the extract, which is the dashboard's
 list plus one charter school the dashboard leaves out (DASHBOARD_OMITS). The
@@ -111,6 +112,18 @@ ALE_LAB_SCIENCE_SHARE = 0.08
 # Whatcom Intergenerational High School: has students and an F-196, but no line
 # on the dashboard.
 DASHBOARD_OMITS = {'37902'}
+
+# Districts with no high school whose MSOC cost here is not the dashboard's
+# ("Not exact" above), from the comparison dated in that note. Keyed by school
+# year: a year that has not been compared flags nobody.
+NON_HIGH_COST_DIFFERS = {
+    '2024-25': {
+        '06103', '09013', '09102', '10003', '10065', '11054', '14065', '14104',
+        '19007', '20215', '20403', '21036', '23042', '23054', '23402', '23404',
+        '27019', '29317', '30002', '30029', '31063', '32123', '32312', '33030',
+        '33183', '33202', '33205', '36101', '38264', '38304', '39002',
+    },
+}
 
 
 def code_of(value):
@@ -208,6 +221,8 @@ def main():
     book.close()
     msoc_rate, lab_science_rate = constants['M80'], constants['M81']
 
+    cost_differs = NON_HIGH_COST_DIFFERS.get(SCHOOL_YEAR, set())
+    flagged = set()
     districts = {}
     for code in sorted(header):
         h = header[code]
@@ -235,6 +250,11 @@ def main():
                 'cost': money(spent['msoc'] - (spent['nonHighPayment'] if is_non_high else 0)),
             },
         }
+        if is_non_high and code in cost_differs:
+            districts[code]['msocCostDiffers'] = True
+            flagged.add(code)
+    if flagged != cost_differs:
+        raise SystemExit(f'NON_HIGH_COST_DIFFERS: not a district without a high school: {sorted(cost_differs - flagged)}')
 
     payload = {
         'schoolYear': SCHOOL_YEAR,

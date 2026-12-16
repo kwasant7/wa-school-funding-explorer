@@ -15,6 +15,8 @@ export type Big3Key = 'sped' | 'transportation' | 'msoc';
 export type Big3Record = Record<Big3Key, Big3Program> & {
   /** K-12 basic plus alternative learning students, without Running Start. */
   students: number;
+  /** A district with no high school whose MSOC cost is not the dashboard's; see build-big3.py. */
+  msocCostDiffers?: boolean;
 };
 
 export const BIG3_YEAR: string = big3Json.schoolYear;

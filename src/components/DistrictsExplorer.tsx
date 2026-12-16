@@ -15,6 +15,7 @@ import RevenueTrendChart from '@/components/charts/RevenueTrendChart';
 import NeedVsFundingChart, { NeedPoint } from '@/components/charts/NeedVsFundingChart';
 import WaMap from '@/components/charts/WaMap';
 import Big3Gap from '@/components/charts/Big3Gap';
+import NonHighMsocNote from '@/components/NonHighMsocNote';
 import NetByYearStrip from '@/components/charts/NetByYearStrip';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { oversightFor, OVERSIGHT_SOURCE, OVERSIGHT_CHECKED_ON } from '@/data/oversight';
@@ -83,7 +84,13 @@ type Big3Program = { revenue: number; cost: number };
 const BIG3_YEAR = big3Json.schoolYear;
 const BIG3 = big3Json.districts as Record<
   string,
-  { sped: Big3Program; transportation: Big3Program; msoc: Big3Program; students: number }
+  {
+    sped: Big3Program;
+    transportation: Big3Program;
+    msoc: Big3Program;
+    students: number;
+    msocCostDiffers?: boolean;
+  }
 >;
 
 /*
@@ -787,6 +794,11 @@ function Big3Card({ district: d }: { district: District }) {
         </a>
         , computed from OSPI&apos;s F-196 actuals and apportionment files.
       </p>
+      {big3.msocCostDiffers && (
+        <p className="mt-2 text-xs text-ink-muted">
+          <NonHighMsocNote name={d.name} />
+        </p>
+      )}
       {aleContracts > 100_000 && aleContracts > 0.05 * big3.msoc.cost && (
         <p className="mt-2 text-xs text-ink-muted">
           On AESD&apos;s definition, the operating cost here includes{' '}
