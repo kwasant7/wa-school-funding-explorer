@@ -29,7 +29,7 @@ import {
 } from '@/lib/brief-pdf';
 
 const META = {
-  year: '2024-25',
+  year: '2025-26',
   siteUrl: 'https://k12funding.org',
 };
 
@@ -221,11 +221,11 @@ describe('brief PDF content', () => {
     for (const expected of [
       'K12FUNDING.ORG',
       'Tacoma School District',
-      '$20,578', // revenue per student, from the District Explorer
+      '$21,336', // revenue per student, from the District Explorer
       'Where the money comes from',
       'Reserve ratio by year',
       'the state median',
-      '$2.56M', // transportation, as AESD's dashboard prints it
+      '$3.55M', // MSOC, on AESD's dashboard definitions
       'Operating costs (MSOC)', // a Big 3 program name
       'covered about', // the locally-covered sentence
     ]) {

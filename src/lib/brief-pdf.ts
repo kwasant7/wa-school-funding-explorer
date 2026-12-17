@@ -809,12 +809,6 @@ function drawBrief(
                     : 'that is more than the shortfall.'),
               }]
             : []),
-          // The district page carries this caveat; the printed copy is the one
-          // read in a legislator's office, where the first reply would be "we
-          // raised the multiplier in 2025".
-          ...(page.big3.columns.some((c) => c.key === 'sped' && c.gap > 0)
-            ? [{ text: ` Special education figures are ${meta.year}, before E2SSB 5263 raised its funding from September 2025.` }]
-            : []),
         ]
       : [{ text: 'Funding covers the cost of all three Big 3 programs here.' }];
   const coverH = page.big3

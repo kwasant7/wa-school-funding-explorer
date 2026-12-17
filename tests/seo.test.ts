@@ -58,6 +58,13 @@ describe('district slug registry', () => {
     assert.equal(slugs.size, DISTRICT_REFS.length);
   });
 
+  it('keeps a URL when OSPI renames the district', () => {
+    // Lopez School District became Lopez Island School District in 2025-26.
+    const lopez = districtByCode('28144')!;
+    assert.equal(lopez.name, 'Lopez Island School District');
+    assert.equal(lopez.slug, 'lopez-school-district');
+  });
+
   it('never produces an empty slug', () => {
     for (const ref of DISTRICT_REFS) {
       assert.ok(ref.slug.length > 0, `${ref.name} has an empty slug`);

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import levyData from '@/data/levy.json';
 import { fmtInt, fmtMoney, fmtMoneyFull } from '@/lib/format';
 import JsonLd from '@/components/JsonLd';
+import Trans from '@/components/Trans';
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -222,11 +223,14 @@ export default function LeaPage() {
         </ol>
 
         <p className="mt-5 border-t border-line pt-4 text-sm text-ink-secondary">
-          Yakima actually received{' '}
-          <strong className="text-ink">{fmtMoney(EXAMPLE.actualLea)}</strong> in
-          LEA in 2024-25 (F-196 revenue code 3300). The formula figure above is
-          the {levyData.calendarYear} estimate, so the two differ by year, by
-          enrollment counts, and by mid-year adjustments.
+          <Trans
+            t="Yakima actually received {amount} in LEA in {year} (F-196 revenue code 3300). The formula figure above is the {calendarYear} estimate, so the two differ by year, by enrollment counts, and by mid-year adjustments."
+            values={{
+              amount: <strong className="text-ink">{fmtMoney(EXAMPLE.actualLea)}</strong>,
+              year: levyData.actualLeaSchoolYear,
+              calendarYear: levyData.calendarYear,
+            }}
+          />
         </p>
       </div>
 

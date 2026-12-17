@@ -6,6 +6,7 @@ import { fundBalanceChange } from '@/lib/reserves';
 import { big3For, big3Gap } from '@/lib/big3';
 import {
   COST_GAPS_YEAR,
+  SAFETY_NET_YEAR,
   appliedToSafetyNet,
   costGapStudents,
   costGapsFor,
@@ -86,6 +87,8 @@ export type ExtraGapRow = {
  */
 export type BeyondBig3 = {
   schoolYear: string;
+  /** The safety net's year, which can trail schoolYear. */
+  safetyNetYear: string;
   rows: ExtraGapRow[];
   safetyNet: SafetyNetRecord;
   /** False when the district filed no safety-net application at all. */
@@ -305,7 +308,7 @@ function beyondBig3(m: Metrics): BeyondBig3 | null {
 
   // Nothing on either side and no application: the block would only say zero.
   if (rows.length === 0 && !applied) return null;
-  return { schoolYear: COST_GAPS_YEAR, rows, safetyNet: r.safetyNet, applied };
+  return { schoolYear: COST_GAPS_YEAR, safetyNetYear: SAFETY_NET_YEAR, rows, safetyNet: r.safetyNet, applied };
 }
 
 function trend(code: string): TrendRow[] {

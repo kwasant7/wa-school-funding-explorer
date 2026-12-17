@@ -8,37 +8,46 @@ pipeline is [`scripts/fetch-data.mjs`](scripts/fetch-data.mjs); run
 
 ### Which school year each part of the site is on
 
-The whole site is on **2024-25**. `src/data/years.json` carries two years,
-both written by `fetch-data.mjs`, and today they are the same:
+The whole site is on **2025-26** (since 2026-12-16). `src/data/years.json`
+carries two years, both written by `fetch-data.mjs`, and today they are the
+same:
 
-- **`latest` = 2024-25** - revenue, spending, enrollment, funding FTE and
-  student groups (`history.json`). The header, the home page's top figures,
-  the District Explorer, the statewide profile, the map and the top of each
-  district page use it. `fetch-data.mjs` publishes no year newer than
-  `ANALYSIS_YEAR`: from 2026-12-11 to 2026-12-13 `latest` was 2025-26, and a
-  district page put 2025-26 revenue beside 2024-25 Big 3 figures and
-  end-of-2024-25 balances. The 2025-26 rows come back when `ANALYSIS_YEAR`
-  moves.
-- **`analysisYear` = 2024-25** (`ANALYSIS_YEAR` in `fetch-data.mjs` and
-  `src/lib/years.ts`) - everything joined by district code to a 2024-25 file:
+- **`latest` = 2025-26** - revenue, spending, enrollment, funding FTE,
+  student groups and fund balances (`history.json`). The header, the home
+  page's top figures, the District Explorer, the statewide profile, the map
+  and the top of each district page use it. `fetch-data.mjs` publishes no year
+  newer than `ANALYSIS_YEAR`, so a page never puts one year's revenue beside
+  another year's cost comparisons.
+- **`analysisYear` = 2025-26** (`ANALYSIS_YEAR` in `fetch-data.mjs` and
+  `src/lib/years.ts`) - everything joined by district code to a 2025-26 file:
   `districts.json`, `allocation.json`, `spending.json`, `big3.json`,
-  `cost-gaps.json`, `levy.json` and `lap-inputs.json`. That is the Big 3, the
-  state allocation and prototypical-model sections, the district briefs and
-  one-page PDF, the Policy Simulator and the topic pages. Each names its year
-  where it differs from the page's.
+  `cost-gaps.json`, `levy.json` (its `actualLea`) and `lap-inputs.json`. That
+  is the Big 3, the state allocation and prototypical-model sections, the
+  district briefs and one-page PDF, the Policy Simulator and the topic pages.
 
-Both stay on 2024-25 because two sources have no 2025-26 yet (as of
-2026-12-11, rechecked 2026-12-16):
+Two parts are not final 2025-26 figures yet (as of 2026-12-16):
 
-| Source | State on 2026-12-11 |
+| Part | What the site uses until the final source is out |
 |---|---|
-| OSPI apportionment "Final Extract" for 2025-26 | Not posted. `2526_Extract_Files.zip` holds the monthly extracts through August 2026 only (2024-25's final extract was posted in January 2026), and the monthly files lay out MSOC differently from the 2024-25 final extract that `build-state-allocation.py` reads. |
-| Ending fund balances | No longer a blocker. fiscal.wa.gov's `WSFCurrent.xlsm` still ends with 2024-25 (last modified 2026-02-19), but since 2026-12-16 the site reads balances from OSPI's F-196 item-number files, and the 2025-26 file was posted on 2026-12-08 (318 entities). |
-| AESD Big 3 dashboard | Lists "2025-2026" rows, but they are not actuals: MSOC is 0 for every district and special education does not match the 2025-26 F-196 (Bellevue cost $87.5M there, $78.6M in the F-196). |
+| Apportionment (Big 3 MSOC funding and student count, the state allocation, utilities and substitute funding) | OSPI's **August 2026 monthly extract** (`Extract AUG 2526.xlsx` in `2526_Extract_Files.zip`). OSPI posts the year's final extract about January (2024-25's came in January 2026). AESD built its 2024-25 Big 3 on the August month too. |
+| Special education safety net | **2024-25**, `snetapps-2425.pdf`. OSPI lists a 2025-26 summary (`.../2026-11/snetapps-2627.pdf`); it has not been downloaded or read in. Pages label it with `safetyNetYear` from `cost-gaps.json`. |
 
-Move `ANALYSIS_YEAR` only together with those files. OSPI also lists a 2025-26
-Safety Net Application Summary
-(`.../2026-11/snetapps-2627.pdf`); it has not been downloaded or read in.
+AESD's dashboard lists "2025-2026" rows, but they are not actuals (MSOC is 0
+for every district on 2026-12-16), so the 2025-26 Big 3 is not checked
+against it. The District Explorer's year menu keeps the 2024-25 Big 3
+(`big3-2024-25.json`), which is.
+
+Ending fund balances stopped being a blocker on 2026-12-16: the site reads
+them from OSPI's F-196 item-number files, and the 2025-26 file was posted on
+2026-12-08 (318 entities). fiscal.wa.gov's `WSFCurrent.xlsm` still ends with
+2024-25.
+
+**District URLs.** `src/data/district-refs.json` keeps every slug once given,
+so a rename does not break a link: Lopez Island School District (28144, the
+2025-26 name) stays at `/districts/lopez-school-district/`. Benge (01122) and
+Summit Olympus (27905), which have no 2025-26 row, keep their slugs in that
+file but get no page; Lummi (37903) and Suquamish (18902), new in 2025-26,
+got theirs from their names.
 
 ## 1. Enrollment & student demographics
 
@@ -186,10 +195,7 @@ page (e.g. 2024-25:
 2021-22 combined file is mirrored in `scripts/raw` because OSPI rotates its
 exact URL).
 
-The 2025-26 files above are read in but not published yet: `fetch-data.mjs`
-writes no year after `ANALYSIS_YEAR` (see "Which school year each part of the
-site is on"). Two more 2025-26 files sit in `scripts/raw` and feed nothing
-yet: the child expenditure file
+Two more 2025-26 files feed the cost comparisons: the child expenditure file
 `.../2026-12/actualschildgeneralfundexpenditures2526.csv`
 (`gf-exp-detail-2526.csv`) and the monthly apportionment extracts
 `.../safs/2526_Extract_Files.zip`.
@@ -236,8 +242,8 @@ no F-196 match and are dropped for that year. An entity also drops out of a
 year when the Report Card publishes no headcount for it: Benge School
 District (01122) filed a 2025-26 F-196 and has 8.2 funding FTE in the Final
 Enrollment Summary, but the 2025-26 Report Card lists it with 0 students in
-every column, so 2025-26, once published, counts 292 school districts and
-leaves Benge on 2024-25.
+every column, so 2025-26 counts 292 school districts and leaves Benge on
+2024-25.
 
 ### Levies & Local Effort Assistance (policy simulator)
 
@@ -314,10 +320,10 @@ published separately by OSPI and were used to confirm the above:
 https://ospi.k12.wa.us/policy-funding/school-apportionment/election-results-school-financing
 
 **LEA actually received** is F-196 revenue code **3300** ("Local Effort
-Assistance") for 2024-25. It covers a different period than the CY2027 estimate,
-so the two are not directly comparable (statewide: $179.8M actual vs $323.3M
-modeled for CY2027 - the gap widens because the CY2027 guarantee is higher and
-the actual is two years older).
+Assistance") for 2025-26. It covers a different period than the CY2027 estimate,
+so the two are not directly comparable (statewide: $241.3M actual vs $323.3M
+modeled for CY2027 - the CY2027 guarantee is higher and the actual is a year
+older).
 
 ### The Big 3 (District Explorer card, brief and one-page PDF)
 
@@ -327,20 +333,34 @@ Power BI report built from the same OSPI data
 (https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9),
 so that the card, the brief and the PDF show what the dashboard shows - but
 nothing is read from the dashboard. [`scripts/build-big3.py`](scripts/build-big3.py)
-computes each district's 2024-25 funding and cost in the three programs, plus
-the student count the gaps are divided by, and writes `src/data/big3.json`. The
-arithmetic (cost minus funding; a total that counts only the programs that fall
-short) lives in `src/lib/big3.ts`.
+computes each district's funding and cost in the three programs, plus the
+student count the gaps are divided by, for two years: 2025-26
+(`src/data/big3.json`, what every page shows) and 2024-25
+(`src/data/big3-2024-25.json`, which the District Explorer's year menu still
+offers because it matches the dashboard). The arithmetic (cost minus funding; a
+total that counts only the programs that fall short) lives in
+`src/lib/big3.ts`.
 
-Inputs (all in `scripts/raw`): the 2024-25 F-196 general-fund expenditure
-detail and revenue CSVs, and **`Extract Aug 2425.xlsx`**, the August 2025
-monthly apportionment extract from OSPI's
-[`2425_Extract_Files.zip`](https://ospi.k12.wa.us/sites/default/files/safs/2425_Extract_Files.zip).
+Inputs (all in `scripts/raw`): each year's F-196 general-fund expenditure
+detail and revenue CSVs, and that year's **August** monthly apportionment
+extract - `Extract Aug 2425.xlsx` (August 2025, from OSPI's
+[`2425_Extract_Files.zip`](https://ospi.k12.wa.us/sites/default/files/safs/2425_Extract_Files.zip))
+and `Extract AUG 2526.xlsx` (August 2026, from
+[`2526_Extract_Files.zip`](https://ospi.k12.wa.us/sites/default/files/safs/2526_Extract_Files.zip)).
 The August month is deliberate: AESD built its 2024-25 MSOC funding and student
 counts on it, and OSPI's final extract (January 2026) revised some enrollments
 afterward - Bellevue's grades 9-12 fell by 53 FTE. Using the final extract
 instead would move MSOC funding and the student count away from the dashboard
 for the districts OSPI revised.
+
+The 2025-26 extract moves some columns: Z390 is on the `Calculated` sheet,
+CTE MSOC is Z164T, and the MSOC rates are per-row Basic Ed columns (M80T
+$1,614.28, M81T $214.84). Its `State Constants` sheet and the component
+columns (Z139-Z145 and so on) still carry the 2024-25 rates, so the script
+takes the rates from M80T and M81T and checks that each is one statewide
+value. AESD has published no 2025-26 actuals to check against (its
+"2025-2026" MSOC is 0 for every district on 2026-12-16), so `big3.json`
+carries `checkedAgainstDashboard: false` and the pages say so.
 
 The definitions:
 
@@ -354,14 +374,16 @@ The definitions:
 - **MSOC** (Materials, Supplies, and Operating Costs) - cost is the same
   expenditure scope as `build-program-spending.mjs`'s "MSOC (Big 3)", with
   contracted ALE teaching left in. Funding is the extract's general-education
-  MSOC (Z390) plus CTE MSOC (Z164, 146A), plus two amounts for
-  alternative-learning (ALE) students: ALE FTE x the regular MSOC rate
-  ($1,533.02), and grade 9-12 ALE FTE x 8% of the lab-science MSOC rate
-  ($204.03).
+  MSOC (Z390) plus CTE MSOC (Z164, or Z164T in 2025-26, and 146A), plus two
+  amounts for alternative-learning (ALE) students: ALE FTE x the regular MSOC
+  rate ($1,533.02 in 2024-25, $1,614.28 in 2025-26), and grade 9-12 ALE FTE x
+  8% of the lab-science MSOC rate ($204.03, $214.84). That the ALE amounts use
+  the year's own rate in 2025-26 is an assumption the dashboard cannot yet
+  confirm.
 - **Students** - K-12 regular enrollment plus ALE and transition-to-kindergarten
   students, without Running Start and dropout reengagement.
 
-**How closely this matches the dashboard** (its 2024-25 tables, 319 entities x
+**How closely 2024-25 matches the dashboard** (its 2024-25 tables, 319 entities x
 7 figures, compared on 2026-12-12): 2,202 of 2,233 values are equal to the
 cent, including every funding figure, every student count and every special
 education and transportation cost. The 31 that differ are the MSOC cost of
@@ -381,7 +403,7 @@ dashboard has no line for (Whatcom Intergenerational High School), which
 
 ### Utilities & insurance, substitutes, and the special-education safety net
 
-`src/data/cost-gaps.json` holds, for every entity and for 2024-25 only, three
+`src/data/cost-gaps.json` holds, for every entity and for 2025-26, three
 cost-versus-funding measures that the December 2026 complaint by Lake
 Washington, Tacoma and Yakima (King County Superior Court no. 26-2-38226-3 SEA,
 https://www.pacificalawgroup.com/wp-content/uploads/2026/12/districts-v-state-complaint.pdf)
@@ -401,22 +423,26 @@ literal.
 - **Utilities & insurance** - spent is F-196 activities 65 (utilities) and 68
   (insurance) in districtwide support (program 97), every object except
   salaries and benefits (2, 3, 4), from the child expenditure file
-  `.../2025-12/24-25-actuals-child-general-fund-expenditures.csv`. Funded is the
+  `.../2026-12/actualschildgeneralfundexpenditures2526.csv`. Funded is the
   utilities slice of formula MSOC for general education and CTE - items Z140,
-  Z158, Z167 and Z176 of the 2024-25 final apportionment workbook
-  (`2425_extract-final.zip`, the one `build-state-allocation.py` reads) - plus
-  ALE and transitional kindergarten students × the regular utilities rate
-  ($438.43), plus all of the small-school MSOC (M91), which the formula pays as
-  one amount with no utilities part of its own.
+  Z158, Z167 and Z176 of the August 2026 extract, the one
+  `build-state-allocation.py` reads - plus ALE and transitional kindergarten
+  students × the regular utilities rate, plus all of the small-school MSOC
+  (M91), which the formula pays as one amount with no utilities part of its
+  own. The 2025-26 extract lists those items at 2024-25 rates and pays MSOC at
+  2025-26 rates (M80T / M80 = 1.05301 for every district, CTE 1.03), so the
+  script raises Z140 by the general-education ratio and Z158, Z167 and Z176 by
+  the CTE ratio, and the per-student utilities rate becomes $461.67 (the
+  utilities share of the old rate, 438.43 / 1,533.02, times $1,614.28).
 - **Substitutes** - spent is temporary salaries (NCES object 120) of
   certificated and classified staff (objects 2 and 3) in programs 01, 02, 31
   and 34, activities 22-27 and 35, from the same child expenditure file. NCES
   120 is "temporary salaries", so it can include temporary staff who are not
   substitutes; certificated staff in teaching are 82% of the statewide total.
   Funded is the formula's substitute allocation, 4 days × $151.86 per funded
-  teacher (items Z353, Z475, Z122 and Z136 of the **August 2025** monthly
-  extract, `Extract Aug 2425.xlsx` - see the Big 3 section), plus the same
-  allowance for ALE students at one teacher per 28.74 FTE.
+  teacher (items Z353, Z475, Z122 and Z136 of the August 2026 monthly
+  extract), plus the same allowance for ALE students at one teacher per 28.74
+  FTE.
 - **Safety net** - requests and awards (students and dollars, High Need
   Individual and Community Impact) from OSPI's 2024-25 Safety Net Application
   Summary, https://ospi.k12.wa.us/sites/default/files/2025-11/snetapps-2425.pdf
@@ -424,20 +450,22 @@ literal.
   everyone else is zero. Three applicants are not districts (ESD 112 and the
   state schools for the blind and for the deaf) and are left out.
 
-Each measure follows the extract AESD's table was built on: the August 2025
-month for substitutes, the final extract for utilities. Compared with the
-dashboard's 2024-25 tables on 2026-12-12, in whole dollars and for the site's
-entities each table lists: utilities spent equal for 313 of 313, utilities
-funded for 312 of 313 (one differs by $1 of rounding), substitutes spent and
-funded for 314 of 314. Statewide over the site's 315 entities, the net gaps are
-$138.7M (utilities & insurance) and $189.5M (substitutes); the complaint cites
-AESD's $141M and $189M.
+Statewide over the site's 315 entities in 2025-26, the net gaps are $157.6M
+(utilities & insurance) and $189.8M (substitutes).
 
-Checked against the complaint's 2024-25 figures for Lake Washington, Tacoma
-and Yakima: the safety-net counts (317, 180 and 78 students), substitute
-funding and substitute spending match; utilities and insurance are within
-$0.1M except Tacoma's funding ($11.9M here, $11.6M in the complaint), where the
-dashboard has since added 648 transitional kindergarten students.
+The 2024-25 version of this file, built the same way (the August 2025 month
+for substitutes, the final extract for utilities, as AESD's table was), was
+compared with the dashboard's 2024-25 tables on 2026-12-12, in whole dollars
+and for the site's entities each table lists: utilities spent equal for 313 of
+313, utilities funded for 312 of 313 (one differs by $1 of rounding),
+substitutes spent and funded for 314 of 314. Its statewide net gaps were
+$138.7M and $189.5M; the complaint cites AESD's $141M and $189M. Against the
+complaint's figures for Lake Washington, Tacoma and Yakima, the safety-net
+counts (317, 180 and 78 students), substitute funding and substitute spending
+matched; utilities and insurance were within $0.1M except Tacoma's funding
+($11.9M here, $11.6M in the complaint), where the dashboard has since added 648
+transitional kindergarten students. The safety net is still that 2024-25
+summary.
 
 ### The statewide profile (`/districts?d=all`)
 
@@ -453,16 +481,17 @@ year (school districts, charter schools and tribal compact schools):
   ratio, not the combined one.
 - **Big 3** - the same statewide gaps the topic pages print (`programGap`):
   AESD's figures for each entity, and this site's own for the one charter AESD
-  omits. The headline is the net of the three gaps ($794.6M in 2024-25), the
-  definition AESD's state summary and the December 2026 complaint use; the
-  profile also gives the shortfalls-only total ($912.6M), which is what the
-  district profiles' own Big 3 totals add up to. AESD's statewide totals
-  ($531M, $199M, $62M) differ from this site's by about $1M or less each,
-  because AESD lists five very small entities this site does not.
+  omits. The headline is the net of the three gaps ($816.5M in 2025-26,
+  $794.6M in 2024-25), the definition AESD's state summary and the December
+  2026 complaint use; the profile also gives the shortfalls-only total
+  ($947.0M in 2025-26), which is what the district profiles' own Big 3 totals
+  add up to. For 2024-25, AESD's statewide totals ($531M, $199M, $62M) differ
+  from this site's by about $1M or less each, because AESD lists five very
+  small entities this site does not.
 - **Beyond the Big 3** - `costGapTotals` and `safetyNetTotals`, as above.
 
 `tests/statewide.test.ts` checks that the sums close for every year and pins
-the 2024-25 Big 3 gaps to the complaint's figures.
+the 2024-25 Big 3 gaps (`big3-2024-25.json`) to the complaint's figures.
 
 ### Revenue per student by year (one-page PDF)
 
@@ -470,7 +499,7 @@ the 2024-25 Big 3 gaps to the complaint's figures.
 every year on the site and the statewide median for each year, copied out of
 `history.json` by [`scripts/build-per-pupil-trend.py`](scripts/build-per-pupil-trend.py)
 so the PDF generator does not have to load the megabyte-sized history file.
-The PDF is a 2024-25 document and draws the six years through 2024-25.
+The PDF is a 2025-26 document and draws the seven years through 2025-26.
 
 ## 3. District boundaries (the map)
 

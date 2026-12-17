@@ -36,10 +36,9 @@ export const metadata: Metadata = pageMetadata({
   previously carried the figure independently and disagreed about which school
   year it described.
 
-  Note the vintage mismatch this page has to live with: the rate below is the
-  statutory floor set by 2025 c 334 for 2025-26, while the spending it is
-  compared against is 2024-25 actuals, the year the comparison data (AESD's
-  Big 3 and cost-gaps.json) cover.
+  The rate below is the statutory floor set by 2025 c 334 for 2025-26, the
+  same year as the spending it is compared against (big3.json and
+  cost-gaps.json).
 */
 const MSOC_FORMULA_RATE = MSOC.perStudent;
 
@@ -108,8 +107,8 @@ export default function MsocFundingPage() {
         <p>
           The state pays a flat allocation per student -{' '}
           <strong className="text-ink">{fmtMoneyFull(MSOC_FORMULA_RATE)}</strong>{' '}
-          per student, the statutory floor set for the 2025-26 school year (the
-          year funded by this site&apos;s 2024-25 data), with a further{' '}
+          per student, the statutory floor set for the 2025-26 school year, the
+          year of this site&apos;s data, with a further{' '}
           {fmtMoneyFull(MSOC.highSchoolAddOn)} per student in grades 9-12.
           Unlike staffing allocations, it does not vary with a district&apos;s
           size, its regional labour costs, or the mix of students it serves.

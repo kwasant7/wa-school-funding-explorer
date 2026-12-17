@@ -14,6 +14,7 @@ import districtsJson from '@/data/districts.json';
 import {
   COST_GAPS_SAFETY_NET_URL,
   COST_GAPS_YEAR,
+  SAFETY_NET_YEAR,
   rankedBySafetyNet,
   safetyNetTotals,
 } from '@/lib/cost-gaps';
@@ -188,7 +189,7 @@ export default function SpecialEducationFundingPage() {
               {safetyNet.applicants} of {safetyNet.entities}
             </div>
             <p className="mt-1 text-xs text-ink-muted">
-              {COST_GAPS_YEAR}; the rest filed nothing
+              {SAFETY_NET_YEAR}; the rest filed nothing
             </p>
           </div>
           <div className="card p-4">
@@ -219,7 +220,7 @@ export default function SpecialEducationFundingPage() {
           <table className="w-full text-sm">
             <caption className="sr-only">
               Washington districts with the most special education safety-net
-              applications, {COST_GAPS_YEAR}
+              applications, {SAFETY_NET_YEAR}
             </caption>
             <thead>
               <tr className="border-b border-line text-left">
@@ -253,7 +254,7 @@ export default function SpecialEducationFundingPage() {
             rel="noopener noreferrer"
             className="text-accent hover:underline"
           >
-            {COST_GAPS_YEAR} Safety Net Application Summary ↗
+            {SAFETY_NET_YEAR} Safety Net Application Summary ↗
           </a>
           . A district absent from that summary filed no application, so a
           zero on its page means it did not apply, not that it was turned down.

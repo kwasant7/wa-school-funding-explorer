@@ -94,9 +94,9 @@ export const ASSISTANT_SOURCES: readonly AssistantSource[] = [
   {
     id: 'data-wa-enrollment',
     label: 'OSPI Report Card Enrollment (data.wa.gov)',
-    url: 'https://data.wa.gov/resource/2rwv-gs2e',
+    url: 'https://data.wa.gov/resource/wvqy-yp3m',
     type: 'official',
-    description: 'District October headcount and student-group counts, 2024-25.',
+    description: 'District October headcount and student-group counts, 2025-26.',
   },
   {
     id: 'ospi-report-card',
@@ -321,7 +321,7 @@ export const KNOWLEDGE: readonly Chunk[] = [
   {
     id: 'transportation',
     title: 'Student transportation funding',
-    text: 'The state funds pupil transportation operations through a separate allocation, about $708 per student statewide in 2024-25 when the whole program is spread across all students. Actual cost depends on route length, geography, and how many students need individualized routes - students with disabilities, students experiencing homelessness, and students in foster care are the most expensive to transport. Bus purchases run through the separate Transportation Vehicle Fund, not the general fund.',
+    text: 'The state funds pupil transportation operations through a separate allocation, about $731 per student statewide in 2025-26 when the whole program is spread across all students. Actual cost depends on route length, geography, and how many students need individualized routes - students with disabilities, students experiencing homelessness, and students in foster care are the most expensive to transport. Bus purchases run through the separate Transportation Vehicle Fund, not the general fund.',
     sourceIds: ['site-simulator', 'site-districts', 'ospi-safs'],
     keywords: ['transportation', 'bus', 'buses', 'routes', 'depreciation', 'homeless', 'foster'],
   },
@@ -398,7 +398,7 @@ export const KNOWLEDGE: readonly Chunk[] = [
   {
     id: 'data-coverage',
     title: 'Data coverage and how to verify a number',
-    text: 'This site covers school years 2019-20 through 2024-25 for 293 school districts plus charter schools and tribal compact schools (315 reporting entities in all). OSPI has published 2025-26 revenue, spending and enrollment, but the site stays on 2024-25 until the final 2025-26 apportionment file and AESD\'s 2025-26 figures are out, so every page describes the same school year. Enrollment and demographics come from OSPI Report Card datasets on data.wa.gov, one per year. Funding enrollment comes from OSPI final enrollment summaries on the SAFS page. Finances are F-196 General Fund actuals, also from SAFS. Fund balance and reserve ratio come from the balance sheet in the same F-196 reports (general fund, item 442, Total Fund Balance). Oversight status is transcribed by hand from OSPI and dated. Every dataset ID, CSV URL, statute and court record is listed on the Sources page so any figure can be traced back to its original.',
+    text: 'This site covers school years 2019-20 through 2025-26; in 2025-26 that is 292 school districts plus charter schools and tribal compact schools (315 reporting entities in all). The 2025-26 Big 3, state allocation, utilities and substitute figures use OSPI\'s August 2026 apportionment file, because OSPI posts the final file for a year about the next January, and AESD has not published its 2025-26 figures, so those are not checked against its dashboard. The District Explorer also shows the 2024-25 Big 3, which match the dashboard. The special education safety net is 2024-25, the newest summary OSPI has posted. Enrollment and demographics come from OSPI Report Card datasets on data.wa.gov, one per year. Funding enrollment comes from OSPI final enrollment summaries on the SAFS page. Finances are F-196 General Fund actuals, also from SAFS. Fund balance and reserve ratio come from the balance sheet in the same F-196 reports (general fund, item 442, Total Fund Balance). Oversight status is transcribed by hand from OSPI and dated. Every dataset ID, CSV URL, statute and court record is listed on the Sources page so any figure can be traced back to its original.',
     sourceIds: ['site-sources', 'ospi-safs', 'data-wa-enrollment', 'fiscal-wa-k12', 'ospi-report-card'],
     keywords: ['sources', 'verify', 'methodology', 'data', 'coverage', 'years', 'where', 'citation', 'dataset', 'download'],
   },

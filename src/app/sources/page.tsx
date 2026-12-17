@@ -9,12 +9,14 @@ import {
 import levyData from '@/data/levy.json';
 import districtsJson from '@/data/districts.json';
 import { RESERVE_BENCHMARK_PCT } from '@/lib/reserves';
-import { BIG3_DASHBOARD_URL, BIG3_YEAR } from '@/lib/big3';
+import { BIG3_DASHBOARD_URL } from '@/lib/big3';
 import {
   COST_GAPS_FORMULA,
   COST_GAPS_SAFETY_NET_URL,
   COST_GAPS_YEAR,
+  SAFETY_NET_YEAR,
 } from '@/lib/cost-gaps';
+
 
 const LEA = levyData.assumptions;
 
@@ -48,6 +50,7 @@ const ENROLLMENT_YEARS = [
   ['2022-23', 'dij7-mbxg'],
   ['2023-24', 'q4ba-s3jc'],
   ['2024-25', '2rwv-gs2e'],
+  ['2025-26', 'wvqy-yp3m'],
 ];
 
 const F196_FILES: [string, string][] = [
@@ -66,6 +69,10 @@ const F196_FILES: [string, string][] = [
   [
     '2024-25',
     'https://ospi.k12.wa.us/sites/default/files/2025-12/24-25-actuals-general-fund-revenues.csv',
+  ],
+  [
+    '2025-26',
+    'https://ospi.k12.wa.us/sites/default/files/2026-12/actualsgeneralfundrevenues2526.csv',
   ],
 ];
 
@@ -342,15 +349,15 @@ export default function SourcesPage() {
           </table>
         </div>
         {/*
-          Remove once the analysis files move to 2025-26 (ANALYSIS_YEAR in
-          scripts/fetch-data.mjs).
+          Remove once OSPI's final 2025-26 extract and 2025-26 safety-net
+          summary are in (scripts/build-big3.py, build-state-allocation.py,
+          build-cost-gaps.py).
         */}
         <p className="mt-3 text-sm text-ink-muted">
-          OSPI has published 2025-26 revenue, spending and enrollment, but not
-          the final 2025-26 apportionment file, the 2025-26 ending fund
-          balances or AESD&apos;s 2025-26 figures. So that every page describes
-          the same school year, the whole site stays on 2024-25 until those
-          are out.
+          The 2025-26 comparisons use OSPI&apos;s August 2026 monthly
+          apportionment file, because OSPI posts the final file for a year
+          about the next January. The special education safety net stays on
+          2024-25, the newest summary OSPI has posted.
         </p>
         <div className="mt-4 grid md:grid-cols-2 gap-4 items-start">
           <div className="card overflow-x-auto">
@@ -444,7 +451,7 @@ export default function SourcesPage() {
             <Ext href="https://ospi.k12.wa.us/safs-data-files">
               Actuals - General Fund Expenditures
             </Ext>{' '}
-            CSV for 2024-25, broken out by the F-196 Program and Object
+            CSV for 2025-26, broken out by the F-196 Program and Object
             dimensions. Special education is the{' '}
             <strong className="text-ink">state</strong> programs 21, 22 and 26
             divided by the October headcount of students with disabilities -
@@ -485,17 +492,19 @@ export default function SourcesPage() {
             definitions of{' '}
             <Ext href={BIG3_DASHBOARD_URL}>AESD&apos;s Big 3 dashboard</Ext>;
             nothing is read from the dashboard itself. Costs, and the funding
-            for special education and transportation, come from the{' '}
-            {BIG3_YEAR} F-196 general fund files. MSOC funding and the student
-            count come from OSPI&apos;s August 2025 monthly apportionment
-            extract, the month the dashboard is built on; OSPI&apos;s final
-            extract, posted in January 2026, revised some enrollments
-            afterward. Checked against the dashboard in December 2026, every
-            figure matches to the cent except the MSOC cost of 30 districts
-            that have no high school. The dashboard takes off what such a
-            district pays the high school district that serves its students,
-            using a form OSPI does not publish; this site uses the payment
-            booked in the F-196 instead. Script:{' '}
+            for special education and transportation, come from the F-196
+            general fund files. MSOC funding and the student count come from
+            OSPI&apos;s August monthly apportionment extract, the month the
+            dashboard is built on; OSPI&apos;s final extract, posted about the
+            next January, can revise some enrollments afterward. The District
+            Explorer shows 2025-26 and 2024-25. For 2024-25, checked against
+            the dashboard in December 2026, every figure matches to the cent
+            except the MSOC cost of 30 districts that have no high school. The
+            dashboard takes off what such a district pays the high school
+            district that serves its students, using a form OSPI does not
+            publish; this site uses the payment booked in the F-196 instead.
+            AESD has not published 2025-26 figures yet, so 2025-26 is
+            computed the same way but not checked against it. Script:{' '}
             <code className="text-ink">scripts/build-big3.py</code>.
           </p>
         </div>
@@ -506,7 +515,7 @@ export default function SourcesPage() {
             safety net
           </h3>
           <p>
-            Three further comparisons, for {COST_GAPS_YEAR} only, appear on the
+            Three further comparisons appear on the
             MSOC, special education and substitute teacher pages, in each
             district&apos;s &ldquo;Beyond the Big 3&rdquo; block (on its own page
             and in the District Explorer), and in the Policy Simulator&apos;s
@@ -514,8 +523,8 @@ export default function SourcesPage() {
             insurance spending is F-196 activities 65 and 68 in districtwide
             support (program 97), without salaries and benefits; its funding
             is the utilities part of the general-education and
-            career-and-technical MSOC rates in the final apportionment workbook
-            ({money2(COST_GAPS_FORMULA.utilitiesPerStudent)} per
+            career-and-technical MSOC rates in the 2025-26
+            apportionment extract ({money2(COST_GAPS_FORMULA.utilitiesPerStudent)} per
             general-education student), the same allowance for
             alternative-learning and transitional kindergarten students, and
             all of the MSOC paid for small schools. Substitute spending is
@@ -526,15 +535,15 @@ export default function SourcesPage() {
             <Ext href="https://ospi.k12.wa.us/safs-data-files">
               expenditure detail file
             </Ext>
-            . Substitute funding is the substitute allocation in the August
-            2025 monthly extract,{' '}
+            . Substitute funding is the substitute allocation in the same
+            extract,{' '}
             {COST_GAPS_FORMULA.substituteDays} days at{' '}
             {money2(COST_GAPS_FORMULA.substituteRatePerDay)} per funded
             teacher, plus the same allowance for alternative-learning students
             at one teacher per 28.74. Safety-net applications and awards are read
             from OSPI&apos;s{' '}
             <Ext href={COST_GAPS_SAFETY_NET_URL}>
-              {COST_GAPS_YEAR} Safety Net Application Summary
+              {SAFETY_NET_YEAR} Safety Net Application Summary
             </Ext>
             ; a district absent from it did not apply.
           </p>
@@ -542,11 +551,13 @@ export default function SourcesPage() {
             Utilities and insurance and substitute pay follow the definitions
             of AESD&apos;s dashboard, whose comparisons the December 2026
             complaint by Lake Washington, Tacoma and Yakima against the state
-            cites. Checked against the dashboard in December 2026, in whole
-            dollars, the four figures of every district it lists are equal
-            except one utilities funding figure that differs by $1. Each follows the
-            extract the dashboard used: the August 2025 month for substitutes,
-            the final extract for utilities. Script:{' '}
+            cites. For 2024-25, checked against the dashboard in December 2026,
+            in whole dollars, the four figures of every district it lists are
+            equal except one utilities funding figure that differs by $1. The
+            2025-26 extract lists each part of the MSOC rate at its 2024-25
+            amount and pays the total at the 2025-26 rate, so
+            the utilities part here is raised by the same ratio as the total.
+            Script:{' '}
             <code className="text-ink">scripts/build-cost-gaps.py</code>.
           </p>
         </div>
@@ -560,11 +571,12 @@ export default function SourcesPage() {
             benefits, materials and operating costs, special education,
             transportation and the categorical programs comes from OSPI&apos;s{' '}
             <Ext href="https://ospi.k12.wa.us/safs-data-files">
-              Apportionment Final Extract
+              August 2026 monthly apportionment extract
             </Ext>{' '}
-            for 2024-25 - the data behind the 1191 Apportionment Summary each
-            district receives. Salaries, benefits and MSOC come from the
-            workbook&apos;s Basic Ed sheet; special education, transportation,
+            for 2025-26 - the data behind the 1191 Apportionment Summary each
+            district receives; OSPI&apos;s final extract for the year comes out
+            about January. Salaries, benefits and MSOC come from the
+            workbook&apos;s Basic Ed and Calculated sheets; special education, transportation,
             multilingual, learning assistance, highly capable, food and levy
             equalization come from an explicit allowlist of revenue codes,
             deliberately not every 3xxx/4xxx code - some, like 4100, can also

@@ -7,6 +7,7 @@ import levyData from '@/data/levy.json';
 import spendingData from '@/data/spending.json';
 import allocationData from '@/data/allocation.json';
 import DistrictCombobox from '@/components/DistrictCombobox';
+import Trans from '@/components/Trans';
 import LevyCard, { shortName } from '@/components/LevyCard';
 import { fmtInt, fmtMoney, fmtMoneyCents, fmtMoneyFull, fmtSignedMoney } from '@/lib/format';
 import { groupCount, withheldByOspi } from '@/lib/privacy';
@@ -91,21 +92,23 @@ const LEA = levyData.assumptions;
   about 2026-27 reads as a typo rather than a different unit. Districts budget
   a collection year into the school year that opened the previous fall, so
   CY2027 is stated as 2026-27. The assumptions list below still says "calendar
-  2027" where it contrasts that period with the 2024-25 F-196 actuals - that
-  bullet exists to draw exactly this distinction.
+  2027" where it contrasts that period with the F-196 actuals - that bullet
+  exists to draw exactly this distinction.
 */
 function schoolYearOf(calendarYear: number): string {
   return `${calendarYear - 1}-${String(calendarYear).slice(-2)}`;
 }
 const LEVY_SCHOOL_YEAR = schoolYearOf(levyData.calendarYear);
+/** The school year of districts.json and the spending and allocation files. */
+const DATA_YEAR = data.schoolYear;
 type LevyDistrict = (typeof levyData.districts)[keyof typeof levyData.districts];
 const LEVY_DISTRICTS = levyData.districts as Record<string, LevyDistrict>;
 
-/** F-196 actual 2024-25 spending, per district, for the levers that have it. */
+/** F-196 actual spending in DATA_YEAR, per district, for the levers that have it. */
 type DistrictSpending = (typeof spendingData.districts)[keyof typeof spendingData.districts];
 const SPENDING = spendingData.districts as Record<string, DistrictSpending>;
 
-/** 2024-25 state allotments, per district, for levers with a per-district split. */
+/** DATA_YEAR state allotments, per district, for levers with a per-district split. */
 type DistrictAllocation = (typeof allocationData.districts)[keyof typeof allocationData.districts];
 const ALLOCATION = allocationData.districts as Record<string, DistrictAllocation>;
 
@@ -308,7 +311,7 @@ function leverImpactFor(
     case 'transportation':
       /*
         The slider is a top-up, not a replacement rate: it raises the statewide
-        program by (slider - $708) per student on top of whatever the STARS
+        program by (slider - $731) per student on top of whatever the STARS
         formula already pays each district. Modeling it as a flat replacement
         rate instead would strip money from every district above the average -
         Seattle gets $861 - which is not the policy the slider describes, and
@@ -612,9 +615,9 @@ const LEVERS = [
         funded at a set rate per student, increasing it provides additional
         funding to districts across the state. The slider below increases the
         amount of MSOC funding provided per student. It starts at the $1,614
-        statutory rate set for 2025-26 - the school year funded by this
-        site&apos;s 2024-25 data; since 2026-27 the operative rate is set in
-        the budget with inflation indexing, about $1,656 for 2026-27.
+        statutory rate for 2025-26, the year of this site&apos;s data; since
+        2026-27 the operative rate is set in the budget with inflation
+        indexing, about $1,656 for 2026-27.
       </>
     ),
     impactKey: 'msoc',
@@ -679,7 +682,7 @@ const LEVERS = [
     ...bounds('transportation'),
     effect: (value: number) => `$${fmtInt(Math.round(value))} per student`,
     // Says "statewide average" because the chart below shows the selected
-    // district's own allotment, which is usually nowhere near $708 - without
+    // district's own allotment, which is usually nowhere near $731 - without
     // the qualifier the two numbers read as contradicting each other.
     todayLabel: `${fmtMoneyFull(Math.round(BASELINE_TRANSPORTATION_PER_STUDENT))} per student, statewide average`,
     unit: 'per student',
@@ -1260,7 +1263,7 @@ function LeverBar({
   /*
     Transportation is the one lever whose "today" is genuinely per-district:
     the STARS formula pays on riders and route miles, so the statewide average
-    ($708) describes no actual district - Bellevue gets $385, Creston $9,455.
+    ($731 in 2025-26) describes no actual district - Bellevue gets $391, Creston $8,520.
     Using the slider's statewide baseline here told every district it already
     received the average, which reversed the gap for the many that do not.
     The slider itself is a top-up over that baseline, so the plan adds the
@@ -1952,9 +1955,10 @@ export default function Simulator() {
           </summary>
           <ul className="mt-3 space-y-2 text-sm text-ink-secondary list-disc pl-5">
             <li>
-              This is an educational estimate for comparing ideas, not an
-              official fiscal note. It applies simplified statewide averages to
-              real 2024-25 enrollment.
+              <Trans
+                t="This is an educational estimate for comparing ideas, not an official fiscal note. It applies simplified statewide averages to real {year} enrollment."
+                values={{ year: DATA_YEAR }}
+              />
             </li>
             <li>
               Low-income, English learner, and special education counts come
@@ -1986,9 +1990,10 @@ export default function Simulator() {
               levy rate. Statewide cost is summed district by district.
             </li>
             <li>
-              &ldquo;Actually received&rdquo; LEA is F-196 revenue code 3300 for
-              2024-25, a different period than the {levyData.calendarYear}{' '}
-              estimate, so the two will not match exactly.
+              <Trans
+                t="“Actually received” LEA is F-196 revenue code 3300 for {year}, a different period than the {calendarYear} estimate, so the two will not match exactly."
+                values={{ year: levyData.actualLeaSchoolYear, calendarYear: levyData.calendarYear }}
+              />
             </li>
             <li>
               A district&apos;s levy limit is the lesser of the tax-rate cap and
@@ -1998,7 +2003,7 @@ export default function Simulator() {
             <li>
               The special education multiplier is priced off each
               district&apos;s own{' '}
-              <strong className="text-ink">2024-25 state allocation</strong>,
+              <strong className="text-ink">{DATA_YEAR} state allocation</strong>,
               which already embeds today&apos;s{' '}
               <strong className="text-ink">
                 {SPED_BASELINE_MULTIPLIER.toFixed(2)}×
@@ -2013,11 +2018,10 @@ export default function Simulator() {
               statewide figure rather than any one district&apos;s rate.
             </li>
             <li>
-              Transportation is the sum of every district&apos;s actual 2024-25
-              state transportation allotment (revenue code 4199), not an
-              estimate. It is divided by October headcount, while MSOC is
-              divided by funding FTE, so those two per-student figures do not
-              share a denominator.
+              <Trans
+                t="Transportation is the sum of every district's actual {year} state transportation allotment (revenue code 4199), not an estimate. It is divided by October headcount, while MSOC is divided by funding FTE, so those two per-student figures do not share a denominator."
+                values={{ year: DATA_YEAR }}
+              />
             </li>
             <li>
               The local levy limit is shown separately because it is local
@@ -2031,7 +2035,7 @@ export default function Simulator() {
             <li>
               &ldquo;What they actually spend&rdquo; on special education,
               MSOC and transportation is this district&apos;s own{' '}
-              <strong className="text-ink">2024-25 F-196</strong> General Fund
+              <strong className="text-ink">{DATA_YEAR} F-196</strong> General Fund
               actuals: special education is the state programs 21, 22 and 26
               (program 24, federally funded IDEA supplemental, is excluded so
               the figure lines up with the state allocation it is compared
@@ -2076,16 +2080,16 @@ export default function Simulator() {
               <strong className="text-ink">calendar-2027</strong> schedule
               already in statute (displayed as the 2026-27 school year); MSOC
               starts at the rate set for{' '}
-              <strong className="text-ink">2025-26</strong>, the school year
-              funded by this site&apos;s 2024-25 data (the 2026-27 budget rate
-              is about $1,656); the special education multiplier (1.16x) has
-              not changed since September 2025; transportation starts at the
-              2024-25 statewide average; and the substitute allowance is the{' '}
+              <strong className="text-ink">2025-26</strong>, the year of this
+              site&apos;s data (the 2026-27 budget rate is about $1,656); the
+              special education multiplier (1.16x) has not changed since
+              September 2025; transportation starts at that year&apos;s
+              statewide average; and the substitute allowance is the{' '}
               {COST_GAPS_YEAR} workbook rate.
             </li>
             <li>
               On the MSOC card, &ldquo;today&rdquo; is the district&apos;s own{' '}
-              <strong className="text-ink">2024-25 MSOC funding</strong> per
+              <strong className="text-ink">{DATA_YEAR} MSOC funding</strong> per
               funding FTE (AESD&apos;s Big 3 figure, the same one on its district
               page), so it sits in the same year as the spending it is compared
               with. The slider itself starts at the{' '}

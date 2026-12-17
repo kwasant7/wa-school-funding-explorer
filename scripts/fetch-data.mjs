@@ -63,20 +63,19 @@ const PUBLISHED_YEARS = [
 /*
   The one year districts.json describes. It is joined by district code with
   allocation.json, spending.json, big3.json, cost-gaps.json and levy.json, so
-  it has to be the year those describe - not the newest year above. For
-  2025-26 OSPI has published F-196 actuals, ending fund balances and
-  enrollment but not the Final apportionment extract, and AESD's Big 3
-  dashboard has no actuals, so the comparisons stay on 2024-25. Move this only
-  together with those files.
+  it has to be the year those describe - not the newest year above. Move this
+  only together with those files. For 2025-26 they are built from OSPI's
+  August 2026 monthly apportionment extract, since the final extract for the
+  year comes out about January; see DATA_SOURCES.md.
 */
-const ANALYSIS_YEAR = '2024-25';
+const ANALYSIS_YEAR = '2025-26';
 
 /*
-  The years the site shows: none newer than ANALYSIS_YEAR. 2025-26 revenue,
-  spending and enrollment are published, and from 2026-12-11 to 2026-12-13
-  the site showed them - but beside 2024-25 Big 3 figures and end-of-2024-25
-  balances, so one district page described two school years. Every page now
-  stays on one year; moving ANALYSIS_YEAR forward brings the newer row in.
+  The years the site shows: none newer than ANALYSIS_YEAR. From 2026-12-11 to
+  2026-12-13 the site showed 2025-26 revenue beside 2024-25 Big 3 figures and
+  end-of-2024-25 balances, so one district page described two school years.
+  Every page stays on one year; moving ANALYSIS_YEAR forward brings the newer
+  row in.
 */
 const YEARS = PUBLISHED_YEARS.filter((year) => year.label <= ANALYSIS_YEAR);
 
@@ -688,6 +687,57 @@ async function buildYear({ label, enrollmentId, revenueFile, expenditureFile, re
   return { schoolYear: label, statewide, districts };
 }
 
+/** Same rule as slugify() in src/lib/district-slug.ts. */
+function slugify(name) {
+  return name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/*
+  district-refs.json: a URL slug for every entity that has had a district
+  page, with the name from its newest year. A slug, once given, is kept: OSPI
+  renamed Lopez School District to Lopez Island School District in 2025-26
+  and its URL stays. Benge (no 2025-26 enrollment) and Summit Olympus (closed)
+  keep their slugs here though they have no page while districts.json leaves
+  them out (src/lib/district-slug.ts). Only an entity new to the file gets a
+  slug made from its name.
+*/
+async function writeDistrictRefs(byYear) {
+  const file = path.join(DATA_DIR, 'district-refs.json');
+  const kept = new Map();
+  try {
+    for (const ref of JSON.parse(await readFile(file, 'utf8'))) kept.set(ref.code, ref.slug);
+  } catch (err) {
+    if (err.code !== 'ENOENT') throw err;
+  }
+  const names = new Map();
+  for (const year of YEARS) {
+    for (const d of byYear[year.label].districts) names.set(d.code, d.name);
+  }
+  // Entities that closed before the slugs were first kept (2026-12) get no
+  // page: only those with a slug already and those in the newest year.
+  const newest = byYear[YEARS[YEARS.length - 1].label].districts.map((d) => d.code);
+  const codes = [...new Set([...kept.keys(), ...newest])].sort();
+  const taken = new Set(kept.values());
+  const refs = [];
+  for (const code of codes) {
+    const name = names.get(code);
+    if (!name) continue;
+    let slug = kept.get(code);
+    if (!slug) {
+      const base = slugify(name) || `district-${code}`;
+      slug = taken.has(base) ? `${base}-${code}` : base;
+      taken.add(slug);
+    }
+    refs.push({ code, name, slug });
+  }
+  await writeFile(file, JSON.stringify(refs, null, 1) + '\n');
+}
+
 async function main() {
   await loadCommitted();
   await loadFundBalance();
@@ -739,6 +789,8 @@ async function main() {
       analysisYear: ANALYSIS_YEAR,
     })
   );
+
+  await writeDistrictRefs(byYear);
 
   /*
     The Take Action brief needs one number per district - funded enrollment in

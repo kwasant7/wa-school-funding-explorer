@@ -5,8 +5,9 @@ import JsonLd from '@/components/JsonLd';
 import { isSchoolDistrict } from '@/lib/entity';
 import StatTile from '@/components/StatTile';
 import Trans from '@/components/Trans';
+import Big3UncheckedNote from '@/components/Big3UncheckedNote';
 import NonHighMsocNote from '@/components/NonHighMsocNote';
-import { big3For } from '@/lib/big3';
+import { BIG3_CHECKED, big3For } from '@/lib/big3';
 import { DISTRICT_REFS, districtBySlug, districtPath } from '@/lib/district-slug';
 import { districtProfile, districtMetaDescription } from '@/lib/district-profile';
 import { LATEST } from '@/lib/years';
@@ -398,14 +399,6 @@ export default function DistrictPage({ params }: Params) {
               />
             </p>
           )}
-          {p.gaps.some((g) => g.key === 'sped' && g.gap > 0) && (
-            <p className="mt-3 text-sm text-ink-muted">
-              <Trans
-                t="The special education figures are {year}, before E2SSB 5263 took effect September 1, 2025, raising the special-education multiplier and removing the enrollment cap. These actuals predate that change and do not measure the gap under the current formula."
-                values={{ year: p.analysisYear }}
-              />
-            </p>
-          )}
           <p className="mt-3 text-sm text-ink-muted">
             <Trans
               t={
@@ -445,6 +438,11 @@ export default function DistrictPage({ params }: Params) {
           {big3For(p.code)?.msocCostDiffers && (
             <p className="mt-3 text-sm text-ink-muted">
               <NonHighMsocNote name={p.name} />
+            </p>
+          )}
+          {p.gaps[0].aesd && !BIG3_CHECKED && (
+            <p className="mt-3 text-sm text-ink-muted">
+              <Big3UncheckedNote />
             </p>
           )}
         </Section>
@@ -513,7 +511,7 @@ export default function DistrictPage({ params }: Params) {
             </div>
           )}
           <p className="mt-3">
-            {safetyNetSentence(p.name, p.beyondBig3.schoolYear, p.beyondBig3.safetyNet)}
+            {safetyNetSentence(p.name, p.beyondBig3.safetyNetYear, p.beyondBig3.safetyNet)}
           </p>
           <p className="mt-3 text-sm text-ink-muted">
             <Trans

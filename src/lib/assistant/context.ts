@@ -22,7 +22,7 @@ import {
 import { assistantSnapshot } from '@/lib/assistant/store';
 import { LATEST, YEARS, yearData, districtCount } from '@/lib/data';
 import { oversightFor } from '@/data/oversight';
-import { COST_GAPS_YEAR, costGapsFor } from '@/lib/cost-gaps';
+import { COST_GAPS_YEAR, SAFETY_NET_YEAR, costGapsFor } from '@/lib/cost-gaps';
 import { fundBalanceChange } from '@/lib/reserves';
 import { groupStatus, withheldByOspi } from '@/lib/privacy';
 
@@ -120,6 +120,7 @@ export function districtContext(
     costGaps: costGaps
       ? {
           schoolYear: COST_GAPS_YEAR,
+          safetyNetYear: SAFETY_NET_YEAR,
           utilitiesInsurance: costGaps.utilitiesInsurance,
           substitutes: costGaps.substitutes,
           safetyNet: {

@@ -244,6 +244,9 @@ export function districtSection(
       );
     }
 
+    // The safety net can trail the other two by a year (OSPI posts its summary late).
+    const safetyNetYear =
+      typeof costGaps.safetyNetYear === 'string' ? costGaps.safetyNetYear : costYear;
     const safetyNet = record(costGaps.safetyNet);
     const requested = safetyNet ? num(safetyNet.studentsRequested) : null;
     if (requested !== null) {
@@ -251,10 +254,10 @@ export function districtSection(
       const awarded = safetyNet ? num(safetyNet.awarded) : null;
       lines.push(
         requested > 0
-          ? `Special education safety net, ${costYear}: applied for ${commas(requested)} high-cost ` +
+          ? `Special education safety net, ${safetyNetYear}: applied for ${commas(requested)} high-cost ` +
               `students${approved === null ? '' : `, ${commas(approved)} approved`}` +
               `${awarded === null ? '' : `, ${bigDollars(awarded)} awarded`}.`
-          : `Special education safety net, ${costYear}: filed no application (zero means it did ` +
+          : `Special education safety net, ${safetyNetYear}: filed no application (zero means it did ` +
               'not apply, not that it was turned down).'
       );
     }

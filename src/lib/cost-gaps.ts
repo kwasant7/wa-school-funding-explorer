@@ -47,6 +47,11 @@ export type CostGapFormula = {
 };
 
 export const COST_GAPS_YEAR: string = costGapsJson.schoolYear;
+/**
+ * The safety net's year, which can trail COST_GAPS_YEAR: OSPI posts each
+ * year's Safety Net Application Summary months after the year ends.
+ */
+export const SAFETY_NET_YEAR: string = costGapsJson.safetyNetYear ?? COST_GAPS_YEAR;
 export const COST_GAPS_FORMULA: CostGapFormula = costGapsJson.formula;
 export const COST_GAPS_SAFETY_NET_URL: string = costGapsJson.safetyNetUrl;
 

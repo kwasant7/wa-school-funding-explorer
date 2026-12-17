@@ -21,6 +21,7 @@ import {
   costGapsFor,
   rankedByCostGap,
   rankedBySafetyNet,
+  SAFETY_NET_YEAR,
   safetyNetSentence,
   safetyNetTotals,
   substituteDayEquivalent,
@@ -52,13 +53,17 @@ describe('cost-gaps data', () => {
     assert.equal(costGapsFor('99999'), null);
   });
 
-  it('matches the figures checked against the complaint', () => {
+  it('keeps the 2025-26 figures and the 2024-25 safety net checked against the complaint', () => {
+    // Utilities and substitutes, 2025-26. The 2024-25 figures these replaced
+    // matched the complaint (Tacoma 16.07 / 11.93 and 4.70 / 0.81, $M).
     const tacoma = costGapsFor(TACOMA)!;
+    assert.equal(Math.round(tacoma.utilitiesInsurance.spent / 1e4), 1823);
+    assert.equal(Math.round(tacoma.utilitiesInsurance.funded / 1e4), 1229);
+    assert.equal(Math.round(tacoma.substitutes.spent / 1e4), 515);
+    assert.equal(Math.round(tacoma.substitutes.funded / 1e4), 77);
+    // The safety net is still 2024-25, as the complaint counts it.
+    assert.equal(SAFETY_NET_YEAR, '2024-25');
     assert.equal(tacoma.safetyNet.hniRequested, 180);
-    assert.equal(Math.round(tacoma.utilitiesInsurance.spent / 1e4), 1607);
-    assert.equal(Math.round(tacoma.utilitiesInsurance.funded / 1e4), 1193);
-    assert.equal(Math.round(tacoma.substitutes.spent / 1e4), 470);
-    assert.equal(Math.round(tacoma.substitutes.funded / 1e4), 81);
     assert.equal(costGapsFor('17414')!.safetyNet.hniRequested, 317);
     assert.equal(costGapsFor('39007')!.safetyNet.hniRequested, 78);
   });
@@ -168,9 +173,9 @@ describe('substitute lever helpers', () => {
   const tacoma = costGapsFor(TACOMA)!.substitutes;
 
   it('expresses temporary pay as days per funded position', () => {
-    // 4 days x $4,671,266 / $817,964: about 23 days against the 4 funded.
+    // 4 days x $5,145,812 / $773,450: about 27 days against the 4 funded.
     const days = substituteDayEquivalent(tacoma)!;
-    assert.equal(Math.round(days), 23);
+    assert.equal(Math.round(days), 27);
     assert.equal(substituteDayEquivalent({ spent: 100, funded: 0 }), null);
     assert.equal(substituteDayEquivalent({ spent: 0, funded: 100 }), null);
   });

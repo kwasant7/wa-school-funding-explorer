@@ -112,15 +112,20 @@ export function highPovertyLapTeacherFte(
   staff-mix rates, and the school-level poverty distribution noted above.
 */
 function calibrate() {
+  // The benefit rate is statewide: every entity in the extract, including a
+  // school with no prior year to model LAP on (Lummi and Suquamish, first
+  // reporting in 2025-26).
   let salaries = 0;
   let benefits = 0;
+  for (const alloc of Object.values(ALLOCATION)) {
+    salaries += alloc.salaries;
+    benefits += alloc.benefits;
+  }
   let actualLap = 0;
   let modeledFte = 0;
   for (const [code, input] of Object.entries(INPUTS)) {
     const alloc = ALLOCATION[code];
     if (!alloc) continue;
-    salaries += alloc.salaries;
-    benefits += alloc.benefits;
     actualLap += alloc.learningAssistance;
     modeledFte +=
       lapTeacherFte(input.aafte, input.poverty) +

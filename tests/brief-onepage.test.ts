@@ -17,6 +17,8 @@ import { MAX_DELEGATIONS, MAX_PROBLEMS, onePageFor, ordinal } from '@/lib/brief-
 
 const TACOMA = '27010';
 const SEATTLE = '17001';
+// Special education covered, transportation short (2025-26).
+const LONGVIEW = '08122';
 const NO_BIG3 = '37902';
 
 function page(code: string) {
@@ -29,21 +31,24 @@ describe('one-page tiles and charts', () => {
   it('carries the District Explorer headline numbers', () => {
     const tacoma = page(TACOMA);
     const byLabel = Object.fromEntries(tacoma.tiles.map((t) => [t.label, t]));
-    assert.equal(byLabel['Revenue per student'].value, '$20,578');
-    assert.equal(byLabel['Revenue per student'].note, 'Statewide median $19,867');
-    assert.equal(byLabel['Low-income students'].value, '59%');
+    assert.equal(byLabel['Revenue per student'].value, '$21,336');
+    assert.equal(byLabel['Revenue per student'].note, 'Statewide median $20,668');
+    assert.equal(byLabel['Low-income students'].value, '56%');
+    assert.equal(byLabel['Took in more than it spent'].value, '+$421K');
+    assert.equal(byLabel['Took in more than it spent'].tone, undefined);
+    // Funded students moved out of the tiles; it already prints under the title.
+    assert.equal(byLabel['Funded students'], undefined);
     // A district that spent more than it took in says so, in the warning tone.
-    const deficit = byLabel['Spent more than it took in'];
-    assert.equal(deficit.value, '-$7.9M');
+    const seattle = Object.fromEntries(page(SEATTLE).tiles.map((t) => [t.label, t]));
+    const deficit = seattle['Spent more than it took in'];
+    assert.equal(deficit.value, '-$49.1M');
     assert.equal(deficit.tone, 'critical');
     // The ending fund balance sits beside the annual result, so a deficit and a
     // positive balance can be read at once rather than collapsing into one tile.
-    const balance = byLabel['Ending fund balance'];
-    assert.equal(balance.value, '$3,239,412');
-    assert.equal(balance.note, '0.6% of spending, about 2 days');
+    const balance = seattle['Ending fund balance'];
+    assert.equal(balance.value, '$48,397,247');
+    assert.equal(balance.note, '3.9% of spending, about 14 days');
     assert.equal(balance.tone, undefined);
-    // Funded students moved out of the tiles; it already prints under the title.
-    assert.equal(byLabel['Funded students'], undefined);
   });
 
   it('splits revenue into four parts that add up', () => {
@@ -60,17 +65,18 @@ describe('one-page tiles and charts', () => {
     assert.ok(percent >= 98 && percent <= 102, `percentages sum to ${percent}`);
   });
 
-  it('gives six years of revenue per student and leaves a gap where a year is missing', () => {
+  it('gives seven years of revenue per student and leaves a gap where a year is missing', () => {
     const tacoma = page(TACOMA).trend;
-    assert.equal(tacoma.years.length, 6);
-    assert.equal(tacoma.values.length, 6);
-    assert.equal(tacoma.median.length, 6);
-    assert.deepEqual(tacoma.years, ['19-20', '20-21', '21-22', '22-23', '23-24', '24-25']);
+    assert.equal(tacoma.years.length, 7);
+    assert.equal(tacoma.values.length, 7);
+    assert.equal(tacoma.median.length, 7);
+    assert.deepEqual(tacoma.years, ['19-20', '20-21', '21-22', '22-23', '23-24', '24-25', '25-26']);
     assert.equal(tacoma.values[5], 20578);
+    assert.equal(tacoma.values[6], 21336);
     // The brief describes one year, so its charts stop there even when the
     // trend files run a year past it.
-    assert.equal(page(TACOMA).year, '2024-25');
-    assert.equal(page(TACOMA).reserveTrend.years.at(-1), '24-25');
+    assert.equal(page(TACOMA).year, '2025-26');
+    assert.equal(page(TACOMA).reserveTrend.years.at(-1), '25-26');
     // A school that opened in 2021 has no earlier years to draw.
     assert.deepEqual(page(NO_BIG3).trend.values.slice(0, 2), [null, null]);
   });
@@ -94,17 +100,18 @@ describe('one-page Big 3', () => {
       assert.equal(column.gap, totals.gaps[column.key]);
     }
     assert.equal(tacoma.big3.total, totals.total);
-    assert.equal(Math.round(tacoma.big3.perStudent), 138);
-    // Tacoma's special education is covered, so it is not part of the total.
-    assert.ok(totals.gaps.sped < 0);
+    assert.equal(Math.round(tacoma.big3.perStudent), 250);
+    // Longview's special education is covered, so it is not part of the total.
+    const longview = big3Totals(big3For(LONGVIEW)!);
+    assert.ok(longview.gaps.sped < 0);
     assert.equal(
-      Math.round(totals.total),
-      Math.round(totals.gaps.transportation + totals.gaps.msoc)
+      Math.round(longview.total),
+      Math.round(longview.gaps.transportation + longview.gaps.msoc)
     );
   });
 
   it('asks only for the programs that fall short', () => {
-    const columns = page(TACOMA).big3!.columns;
+    const columns = page(LONGVIEW).big3!.columns;
     const sped = columns.find((c) => c.key === 'sped')!;
     const transportation = columns.find((c) => c.key === 'transportation')!;
     assert.equal(sped.isAsk, false);
@@ -134,11 +141,11 @@ describe('one-page Big 3', () => {
         }
       }
     }
-    // Tacoma's buses are $2.56M short on AESD's definitions, not the old $3.4M.
+    // Tacoma's three programs are $6.6M short together on AESD's definitions.
     const tacomaBrief = briefFor(TACOMA)!;
     assert.equal(
       tacomaBrief.stats.find((s) => s.label === 'Covered locally')?.value,
-      '$3.7M'
+      '$6.6M'
     );
   });
 });

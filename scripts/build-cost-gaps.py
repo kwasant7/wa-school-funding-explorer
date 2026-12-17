@@ -1,8 +1,10 @@
 """
-Builds src/data/cost-gaps.json: three 2024-25 cost-vs-funding measures per
-district that the Lake Washington / Tacoma / Yakima complaint (King Co.
-26-2-38226-3 SEA, Dec. 2, 2026) cites from AESD, computed here for every
-district from OSPI's own files on the definitions of AESD's dashboard. Shown on
+Builds src/data/cost-gaps.json: three cost-vs-funding measures per district
+that the Lake Washington / Tacoma / Yakima complaint (King Co. 26-2-38226-3
+SEA, Dec. 2, 2026) cites from AESD, computed here for every district from
+OSPI's own files on the definitions of AESD's dashboard. Utilities and
+substitutes are 2025-26; the safety net is 2024-25, the newest summary OSPI
+has posted (SAFETY_NET_YEAR). Shown on
 /msoc-funding (utilities), /special-education-funding (safety net),
 /substitute-teacher-funding, each district page ("Beyond the Big 3") and in the
 assistant's district context, all through src/lib/cost-gaps.ts.
@@ -11,42 +13,54 @@ assistant's district context, all through src/lib/cost-gaps.ts.
     spent   F-196 general-fund expenditures in districtwide support (program
             97), activity 65 (utilities) + activity 68 (insurance), every
             object except salaries and benefits (2, 3, 4).
-                                                     gf-exp-detail-2425.csv
+                                                     gf-exp-detail-2526.csv
     funded  The utilities part of formula MSOC for general education and CTE:
-            Basic Ed Z140 (regular), Z158 (CTE 7-8), Z167 and Z176 (CTE 9-12),
-            plus the regular utilities rate (State Constants M2, $438.43) for
-            each ALE and transition-to-kindergarten FTE, plus the whole MSOC of
-            small schools (M91), which the formula pays as one amount with no
-            utilities part of its own.             Extract Final 2024-25.xlsx
+            Z140 (regular), Z158 (CTE 7-8), Z167 and Z176 (CTE 9-12), plus the
+            regular utilities rate for each ALE and transition-to-kindergarten
+            FTE, plus the whole MSOC of small schools (M91), which the formula
+            pays as one amount with no utilities part of its own.
+            The 2025-26 extract still lists every MSOC part at its 2024-25
+            rate and pays each program's total at the 2025-26 rate (regular
+            M8T = M8 x 1614.28/1533.02 in every district, CTE x 1810.11/1757.39).
+            So each utilities part here is raised by its program's ratio, and
+            the regular utilities rate is the 2024-25 part's share of the
+            regular rate (Z140/M8) times the 2025-26 rate (M80T): $461.67.
+            Raising the parts by the same ratio as the total is this script's
+            assumption; the statute sets only the total.
+                                                     Extract AUG 2526.xlsx
 
   substitutes
     spent   Temporary salaries (NCES object 120) of certificated and
             classified staff (objects 2 and 3) in basic education, ALE and CTE
             (programs 01, 02, 31, 34), activities 22-27 and 35. NCES 120 is
             "temporary salaries", so this can include temporary staff who are
-            not substitutes.                         gf-exp-detail-2425.csv
+            not substitutes.                         gf-exp-detail-2526.csv
     funded  Formula substitute allocation: Basic Ed Z353 + Z475 (small
             schools) + Z122 / Z136 (CTE 7-8 / 9-12), 4 days x $151.86 per
             funded teacher, plus the same allowance for ALE students, counted
             as one teacher per 28.74 FTE (the grade 9-12 class size, State
-            Constants 536X).                           Extract Aug 2425.xlsx
+            Constants 536X).                           Extract AUG 2526.xlsx
 
   safetyNet
     Special education safety net applications, from OSPI's "2024-25 Safety Net
     Application Summary" (snetapps-2425.pdf, downloaded into scripts/raw on
-    first run). Only applicants are listed; a district absent from the PDF
+    first run). OSPI had posted no 2025-26 summary on 2026-12-16 (2023-24's
+    came out in February 2025, 2024-25's in November 2025), so this measure
+    stays a year behind the other two and says so. Only applicants are listed; a district absent from the PDF
     applied for nothing and gets zeros. hni = High Need Individual, ci =
     Community Impact.
 
   formula
-    The workbook's State Constants the funded figures rest on: the regular
-    per-student MSOC utilities rate (M2), substitute days (116X) and the
-    substitute daily rate (132X), so the pages quote the workbook.
+    The rates the funded figures rest on: the regular per-student MSOC
+    utilities rate, substitute days (116X) and the substitute daily rate
+    (132X), so the pages quote the workbook.
 
-The two workbooks are not a slip: AESD built its substitutes table on the
-August 2025 monthly extract and its utilities table on the final extract, and
-each figure here follows the one AESD used (see build-big3.py on the two).
+For 2024-25 AESD built its substitutes table on the August 2025 monthly extract
+and its utilities table on the final extract, and this script followed each.
+OSPI's final 2025-26 extract is not out yet, so both come from August 2026.
 
+What follows is the 2024-25 check (commit 1a976b0 and before), not redone for
+2025-26: AESD has published no 2025-26 figures for these measures.
 Checked against AESD's dashboard tables (2024-25, read 2026-12-12), in whole
 dollars, for the site's entities each table lists: utilities spent 313 of 313
 equal, utilities funded 312 of 313 (one differs by $1 of rounding), substitutes
@@ -81,9 +95,10 @@ import pdfplumber
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'scripts', 'raw')
-EXP_DETAIL = os.path.join(RAW, 'gf-exp-detail-2425.csv')
-WORKBOOK = os.path.join(RAW, 'Extract Final 2024-25.xlsx')
-AUGUST = os.path.join(RAW, 'Extract Aug 2425.xlsx')
+SCHOOL_YEAR = '2025-26'
+EXP_DETAIL = os.path.join(RAW, 'gf-exp-detail-2526.csv')
+WORKBOOK = os.path.join(RAW, 'Extract AUG 2526.xlsx')
+SAFETY_NET_YEAR = '2024-25'
 SAFETY_NET = os.path.join(RAW, 'snetapps-2425.pdf')
 SAFETY_NET_URL = 'https://ospi.k12.wa.us/sites/default/files/2025-11/snetapps-2425.pdf'
 DISTRICTS = os.path.join(ROOT, 'src', 'data', 'districts.json')
@@ -92,8 +107,7 @@ OUT = os.path.join(ROOT, 'src', 'data', 'cost-gaps.json')
 # Inputs another script downloads; this one only checks they are there.
 FETCHED_BY = {
     EXP_DETAIL: 'npm run fetch-spending',
-    WORKBOOK: 'python scripts/build-state-allocation.py',
-    AUGUST: 'python scripts/build-big3.py',
+    WORKBOOK: 'python scripts/build-big3.py',
 }
 
 
@@ -114,7 +128,12 @@ SUB_NCES = '120'
 SUB_PROGRAMS = {'01', '02', '31', '34'}
 SUB_ACTIVITIES = {'22', '23', '24', '25', '26', '27', '35'}
 
-UTILITY_COLS = ('Z140', 'Z158', 'Z167', 'Z176', 'M91')
+REGULAR_UTILITIES = 'Z140'
+CTE_UTILITIES = ('Z158', 'Z167', 'Z176')
+SMALL_SCHOOL_MSOC = 'M91'
+# Each program's MSOC rate in the extract's parts (2024-25) and paid (2025-26).
+PART_RATES = ('M80', 'M82')    # Calculated sheet
+PAID_RATES = ('M80T', 'M82T')  # Basic Ed sheet
 SUB_COLS = ('Z353', 'Z475', 'Z122', 'Z136')
 ALE_COLS = ('A18', 'A19', 'A20')  # Header sheet: ALE FTE, grades K-6, 7-8, 9-12
 TK_COL = 'TKZ271'
@@ -168,30 +187,44 @@ def sheet(book, name, items):
     return out
 
 
+def one_rate(rows, item):
+    """The one statewide amount an item carries on every row."""
+    found = {row[item] for row in rows.values() if row[item]}
+    if len(found) != 1:
+        raise SystemExit(f'{item} is not one statewide rate: {sorted(found)[:5]}')
+    return found.pop()
+
+
 def funded_from_workbooks():
-    # Utilities and insurance: the final extract.
     book = openpyxl.load_workbook(WORKBOOK, read_only=True, data_only=True)
-    basic_ed = sheet(book, 'Basic Ed', UTILITY_COLS)
+    calculated = sheet(book, 'Calculated', (REGULAR_UTILITIES, SMALL_SCHOOL_MSOC, 'M8') + CTE_UTILITIES + PART_RATES)
+    basic_ed = sheet(book, 'Basic Ed', SUB_COLS + PAID_RATES)
     header = sheet(book, 'Header', ALE_COLS + (TK_COL,))
-    constants = next(iter(sheet(book, 'State Constants', ('M2', '116X', '132X', '536X')).values()))
+    constants = next(iter(sheet(book, 'State Constants', ('116X', '132X', '536X')).values()))
     book.close()
-    rate = constants['M2']  # MSOC Utilities-Reg, per student
+
+    # Utilities and insurance: each part raised from its 2024-25 rate to the
+    # program's 2025-26 rate (see the docstring).
+    regular_scale = one_rate(basic_ed, 'M80T') / one_rate(calculated, 'M80')
+    cte_scale = one_rate(basic_ed, 'M82T') / one_rate(calculated, 'M82')
+    # One share in every district, to the rounding of cents.
+    shares = {round(row[REGULAR_UTILITIES] / row['M8'], 6) for row in calculated.values() if row['M8'] > 1000}
+    if len(shares) != 1:
+        raise SystemExit(f'{REGULAR_UTILITIES} is not one share of M8: {sorted(shares)[:5]}')
+    rate = round(shares.pop() * one_rate(basic_ed, 'M80T'), 2)
     funded_util = {
-        code: sum(row.values()) + sum(header.get(code, {}).values()) * rate
-        for code, row in basic_ed.items()
+        code: row[REGULAR_UTILITIES] * regular_scale
+        + sum(row[c] for c in CTE_UTILITIES) * cte_scale
+        + row[SMALL_SCHOOL_MSOC]
+        + sum(header.get(code, {}).values()) * rate
+        for code, row in calculated.items()
     }
 
-    # Substitutes: the August 2025 monthly extract.
-    book = openpyxl.load_workbook(AUGUST, read_only=True, data_only=True)
-    basic_ed = sheet(book, 'Basic Ed', SUB_COLS)
-    header = sheet(book, 'Header', ALE_COLS)
-    august = next(iter(sheet(book, 'State Constants', ('116X', '132X', '536X')).values()))
-    book.close()
-    if august != {k: constants[k] for k in august}:
-        raise SystemExit(f'substitute constants differ between the two extracts: {august}')
+    # Substitutes.
+    ale = {code: sum(row[c] for c in ALE_COLS) for code, row in header.items()}
     per_ale_fte = constants['116X'] * constants['132X'] / constants['536X']
     funded_subs = {
-        code: sum(row.values()) + sum(header.get(code, {}).values()) * per_ale_fte
+        code: sum(row[c] for c in SUB_COLS) + ale.get(code, 0) * per_ale_fte
         for code, row in basic_ed.items()
     }
 
@@ -200,7 +233,8 @@ def funded_from_workbooks():
         'substituteDays': constants['116X'],
         'substituteRatePerDay': constants['132X'],
     }
-    print(f'formula constants {formula}; substitute allowance per ALE FTE {per_ale_fte:.4f}')
+    print(f'formula constants {formula}; MSOC part scales regular {regular_scale:.5f}, CTE {cte_scale:.5f}; '
+          f'substitute allowance per ALE FTE {per_ale_fte:.4f}')
     return funded_util, funded_subs, formula
 
 
@@ -265,10 +299,11 @@ def main():
 
     unmatched = sorted(set(sn) - set(codes))
     payload = {
-        'schoolYear': '2024-25',
+        'schoolYear': SCHOOL_YEAR,
+        'safetyNetYear': SAFETY_NET_YEAR,
         'source': (
-            'OSPI F-196 general-fund expenditure detail, OSPI 2024-25 apportionment '
-            'extracts (August 2025 and final), OSPI 2024-25 Safety Net Application '
+            'OSPI F-196 general-fund expenditure detail, OSPI 2025-26 apportionment '
+            f'extract (August 2026), OSPI {SAFETY_NET_YEAR} Safety Net Application '
             "Summary; on the definitions of AESD's dashboard, in scripts/build-cost-gaps.py"
         ),
         # The rates the funded figures are built from, so the pages quote the

@@ -1,5 +1,5 @@
 """Builds src/data/allocation.json: how each district's STATE allocation for
-2024-25 splits into the things the money actually buys.
+2025-26 splits into the things the money actually buys.
 
 Why this exists: the prototypical-school model is a *state* formula, so the
 "how money reaches your district" walkthrough has to land on the state
@@ -8,11 +8,15 @@ just staff - salaries are barely half of it. The rest is benefits, materials
 and operating costs, special education, transportation and the categorical
 programs.
 
-Source: OSPI's Apportionment "Final Extract" workbook for 2024-25, the same
-file behind the 1191 Apportionment Summary districts receive.
-  https://ospi.k12.wa.us/safs-data-files -> Final Extract - School Year 2024-25
+Source: OSPI's August 2026 monthly apportionment extract for 2025-26, the
+year's last month and the data behind the 1191 Apportionment Summary
+districts receive for it. OSPI posts a "Final Extract" for a year about the
+next January (2024-25's came out in January 2026, revising some
+enrollments); until 2025-26's is out, August stands in. Columns are found by
+the OSPI item code that opens each header cell, so the same code reads either.
+  https://ospi.k12.wa.us/safs-data-files -> 2025-26 apportionment extract files
 
-Two sheets are used:
+These sheets are used:
   App Revenue - allotments for a short, explicit list of state revenue codes
                 we can positively identify as general-fund per-pupil money
                 (special ed, transportation, bilingual, LAP, highly capable,
@@ -29,7 +33,7 @@ Two sheets are used:
                 subtraction residual below instead of being guessed at.
   Basic Ed    - splits the single "3100 Regular Apportionment" line into
                 salaries (Z375), benefits (Z384) and general-education MSOC
-                (Z390). Whatever is left in 3100 after those three is reported
+                (Z390, on the Calculated sheet in 2025-26). Whatever is left in 3100 after those three is reported
                 as "other basic education": CTE and skills centers, Running
                 Start, Alternative Learning Experience, dropout reengagement
                 and substitutes, net of deductible-revenue and recovery
@@ -39,14 +43,14 @@ Besides the categories above, every district also gets "msocBig3": the MSOC
 funding total under the broader definition OSPI Superintendent Reykdal used in
 his 2026 budget request and AESD uses in its "Big 3" dashboard. It adds to the
 general-education MSOC (Z390, which already contains the small-school /
-remote-and-necessary MSOC) the CTE MSOC for programs 31 and 34 (Z164 CTE 7-8
+remote-and-necessary MSOC) the CTE MSOC for programs 31 and 34 (Z164T CTE 7-8
 plus 146A CTE 9-12) and an imputed amount for ALE students - ALE FTE (Header
-sheet, K-6 / 7-8 / 9-12) times the regular MSOC per-student rate (State
-Constants M80) - because ALE students are funded through a flat per-FTE rate
-and generate no formula MSOC of their own. Skills-center MSOC stays out, as in
-AESD's definition. Validated against AESD's dashboard: 136 of 319 districts
-match to the cent and the statewide total is within 0.04%; the residual is
-AESD's slightly different ALE FTE source.
+sheet, K-6 / 7-8 / 9-12) times the regular MSOC per-student rate (M80T, the
+same on every Basic Ed row) - because ALE students are funded through a flat
+per-FTE rate and generate no formula MSOC of their own. Skills-center MSOC
+stays out, as in AESD's definition. For 2024-25 (Z164 and State Constants M80
+then) this matched AESD's dashboard to the cent in 136 of 319 districts and
+statewide within 0.04%; big3.json carries the Big 3 figures themselves.
 
 The total is anchored to the district's actual F-196 state general-fund
 revenue (districts.json's rev.state, itself F-196 codes 3000+4000) rather than
@@ -66,24 +70,21 @@ import openpyxl
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, 'raw')
 DATA = os.path.join(HERE, '..', 'src', 'data')
-ARCHIVE = os.path.join(RAW, '2425_extract_final.zip')
-WORKBOOK = os.path.join(RAW, 'Extract Final 2024-25.xlsx')
-SOURCE_URL = 'https://ospi.k12.wa.us/sites/default/files/2026-01/2425_extract-final.zip'
+ARCHIVE = os.path.join(RAW, '2526_Extract_Files.zip')
+WORKBOOK = os.path.join(RAW, 'Extract AUG 2526.xlsx')
+SOURCE_URL = 'https://ospi.k12.wa.us/sites/default/files/safs/2526_Extract_Files.zip'
+SCHOOL_YEAR = '2025-26'
 DISTRICTS_JSON = os.path.join(DATA, 'districts.json')
 
-# Basic Ed column indexes (0-based) for the three pieces of 3100 we can name.
 COL_CODE = 0
-COL_SALARIES = 59      # Z375 TOTAL Salaries
-COL_BENEFITS = 68      # Z384 TOTAL Benefits
-COL_MSOC = 80          # Z390 Total GenEd MSOC (includes small-school/R&N MSOC)
-
-# Extra columns for the AESD/Reykdal "Big 3" MSOC funding definition.
-COL_MSOC_CTE_78 = 349    # Z164 Total MSOC CTE 7-8       (Basic Ed sheet)
-COL_MSOC_CTE_912 = 277   # 146A Total MSOC CTE 9-12      (Basic Ed sheet)
-COL_ALE_K6 = 27          # A18 Grades K-6 ALE FTE        (Header sheet)
-COL_ALE_78 = 28          # A19 Grades 7-8 ALE FTE        (Header sheet)
-COL_ALE_912 = 29         # A20 Grades 9-12 ALE FTE       (Header sheet)
-COL_MSOC_REG_RATE = 183  # M80 MSOC-Reg per-student rate (State Constants sheet)
+# (sheet, OSPI item code) for each figure read per district.
+SALARIES = ('Basic Ed', 'Z375')        # TOTAL Salaries
+BENEFITS = ('Basic Ed', 'Z384')        # TOTAL Benefits
+MSOC = ('Calculated', 'Z390')          # Total GenEd MSOC (small-school/R&N included)
+# Extra pieces for the AESD/Reykdal "Big 3" MSOC funding definition.
+MSOC_CTE = (('Basic Ed', 'Z164T'), ('Basic Ed', '146A'))  # Total MSOC CTE 7-8, 9-12
+ALE_FTE = ('A18', 'A19', 'A20')        # Header sheet: ALE FTE, grades K-6, 7-8, 9-12
+MSOC_REG_RATE = ('Basic Ed', 'M80T')   # MSOC -Reg Inst per Student, one statewide rate
 
 # Small-school staffing (Header sheet), found by OSPI item code rather than
 # column position. These are the staff units the state adds ON TOP of the
@@ -131,12 +132,12 @@ BASIC_ED_CODE = '3100'
 # Beach's $396 against $3.09M. Transportation: six districts show $0 here and
 # money on their F-196 (Ridgefield: $3.07M), and Centralia the reverse, $3.12M
 # here against $52,779 booked to code 4199.
-F196_REVENUES = os.path.join(RAW, 'gf-revenues-2425.csv')
+F196_REVENUES = os.path.join(RAW, 'gf-revenues-2526.csv')
 F196_FALLBACK_BUCKETS = ('specialEd', 'transportation')
 
 
 def f196_by_bucket():
-    """F-196 2024-25 general-fund revenue for each fallback bucket's codes, by district."""
+    """F-196 general-fund revenue for each fallback bucket's codes, by district."""
     import csv
     codes = {code: name for name, prefixes in BUCKETS if name in F196_FALLBACK_BUCKETS for code in prefixes}
     totals = {name: {} for name in F196_FALLBACK_BUCKETS}
@@ -157,7 +158,34 @@ def ensure_workbook():
             f'Missing {ARCHIVE}.\nDownload it from {SOURCE_URL}'
         )
     with zipfile.ZipFile(ARCHIVE) as zf:
-        zf.extractall(RAW)
+        zf.extract(os.path.basename(WORKBOOK), RAW)
+
+
+def columns(header):
+    """{OSPI item code: column index}, from the code that opens each header cell."""
+    index = {}
+    for i, cell in enumerate(header):
+        if isinstance(cell, str):
+            index.setdefault(cell.split('\n')[0].split()[0], i)
+    return index
+
+
+def read_items(book, sheet_name, items):
+    """{district code: {item: value}} for the named items of one sheet."""
+    rows = book[sheet_name].iter_rows(values_only=True)
+    index = columns(next(rows))
+    missing = [item for item in items if item not in index]
+    if missing:
+        raise SystemExit(f'{os.path.basename(WORKBOOK)}, sheet {sheet_name}: no column for {missing}')
+    out = {}
+    for row in rows:
+        code = str(row[COL_CODE] or '').strip().zfill(5)
+        if code.strip('0'):
+            out[code] = {
+                item: row[index[item]] if isinstance(row[index[item]], (int, float)) else 0
+                for item in items
+            }
+    return out
 
 
 def bucket_for(code):
@@ -201,23 +229,31 @@ def main():
 
     # 2. Split the 3100 line into salaries / benefits / MSOC / residual, and
     #    pick up the CTE MSOC pieces for the Big-3 MSOC total.
+    wanted = {}
+    for sheet_name, item in (SALARIES, BENEFITS, MSOC, MSOC_REG_RATE) + MSOC_CTE:
+        wanted.setdefault(sheet_name, []).append(item)
+    sheets = {name: read_items(book, name, items) for name, items in wanted.items()}
+
+    def value(code, pair):
+        return sheets[pair[0]].get(code, {}).get(pair[1], 0)
+
     pieces = {}
-    rows = book['Basic Ed'].iter_rows(values_only=True)
-    next(rows)
-    for row in rows:
-        code = str(row[COL_CODE] or '').strip().zfill(5)
-        if not code:
-            continue
+    for code in set().union(*(rows.keys() for rows in sheets.values())):
         pieces[code] = {
-            'salaries': row[COL_SALARIES] or 0,
-            'benefits': row[COL_BENEFITS] or 0,
-            'msoc': row[COL_MSOC] or 0,
-            'msocCte': (row[COL_MSOC_CTE_78] or 0) + (row[COL_MSOC_CTE_912] or 0),
+            'salaries': value(code, SALARIES),
+            'benefits': value(code, BENEFITS),
+            'msoc': value(code, MSOC),
+            'msocCte': sum(value(code, pair) for pair in MSOC_CTE),
         }
 
     # 3. ALE FTE per district (Header sheet) and the regular MSOC per-student
-    #    rate (State Constants, one row - $1,533.02 in 2024-25), for the
-    #    imputed ALE share of the Big-3 MSOC total.
+    #    rate ($1,614.28 in 2025-26), for the imputed ALE share of the Big-3
+    #    MSOC total.
+    rates = {row[MSOC_REG_RATE[1]] for row in sheets[MSOC_REG_RATE[0]].values() if row[MSOC_REG_RATE[1]]}
+    if len(rates) != 1:
+        raise SystemExit(f'{MSOC_REG_RATE[1]} is not one statewide rate: {sorted(rates)[:5]}')
+    msoc_reg_rate = rates.pop()
+
     ale_fte = {}
     small_school = {}
     rows = book['Header'].iter_rows(values_only=True)
@@ -225,18 +261,14 @@ def main():
     item_col = {
         str(cell).split()[0]: i for i, cell in enumerate(header) if cell
     }
-    for item in [i for _, i in SMALL_SCHOOL_UNITS] + [s for s, _ in SMALL_SCHOOL_KINDS]:
+    for item in ALE_FTE + tuple(i for _, i in SMALL_SCHOOL_UNITS) + tuple(s for s, _ in SMALL_SCHOOL_KINDS):
         if item not in item_col:
             raise SystemExit(f'Header sheet has no {item} column')
     for row in rows:
         code = str(row[COL_CODE] or '').strip().zfill(5)
         if not code:
             continue
-        ale_fte[code] = (
-            (row[COL_ALE_K6] or 0)
-            + (row[COL_ALE_78] or 0)
-            + (row[COL_ALE_912] or 0)
-        )
+        ale_fte[code] = sum(row[item_col[item]] or 0 for item in ALE_FTE)
         units = {
             key: round(row[item_col[item]] or 0, 3)
             for key, item in SMALL_SCHOOL_UNITS
@@ -250,10 +282,6 @@ def main():
             if has_units and row[item_col[switch]]
         ]
         small_school[code] = units
-
-    rows = book['State Constants'].iter_rows(values_only=True)
-    next(rows)
-    msoc_reg_rate = next(rows)[COL_MSOC_REG_RATE] or 0
     book.close()
 
     f196 = f196_by_bucket()
@@ -318,13 +346,15 @@ def main():
         districts[code] = entry
 
     payload = {
-        'schoolYear': '2024-25',
+        'schoolYear': SCHOOL_YEAR,
         'source': {
             'file': SOURCE_URL,
             'note': (
-                "OSPI Apportionment Final Extract, 2024-25 - the data behind the "
-                "1191 Apportionment Summary. Salaries (Z375), benefits (Z384) and "
-                "general-education MSOC (Z390) come from the Basic Ed sheet; "
+                "OSPI's August 2026 apportionment extract for 2025-26, the year's "
+                "last month and the data behind the 1191 Apportionment Summary; "
+                "OSPI's final extract for the year is not out yet. Salaries "
+                "(Z375) and benefits (Z384) come from the Basic Ed sheet and "
+                "general-education MSOC (Z390) from the Calculated sheet; "
                 "special education, transportation, bilingual, learning "
                 "assistance, highly capable, food and levy equalization come from "
                 "an explicit allowlist of App Revenue codes - not every 3xxx/4xxx "
@@ -341,9 +371,9 @@ def main():
                 "used in his 2026 budget request and AESD uses in its Big 3 "
                 "dashboard: general-education MSOC (Z390, which already "
                 "includes small-school/remote-and-necessary MSOC) plus CTE "
-                "MSOC for programs 31/34 (Z164 + 146A) plus an imputed ALE "
-                "share (ALE FTE x the regular MSOC per-student rate, State "
-                "Constants M80); skills-center MSOC excluded. 'smallSchool' "
+                "MSOC for programs 31/34 (Z164T + 146A) plus an imputed ALE "
+                "share (ALE FTE x the regular MSOC per-student rate, M80T); "
+                "skills-center MSOC excluded. 'smallSchool' "
                 "is the staff the state funds on top of the prototypical "
                 "formula under its small-school, remote-and-necessary and "
                 "non-high provisions (Header sheet Z002/Z003/Z004: "

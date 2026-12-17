@@ -132,6 +132,8 @@ export type ContextStatewide = {
  */
 export type ContextCostGaps = {
   schoolYear: string;
+  /** The safety net's year, which can trail schoolYear. */
+  safetyNetYear: string;
   utilitiesInsurance: { spent: number; funded: number };
   substitutes: { spent: number; funded: number };
   safetyNet: {

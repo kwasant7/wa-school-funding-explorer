@@ -15,11 +15,14 @@ import RevenueTrendChart from '@/components/charts/RevenueTrendChart';
 import NeedVsFundingChart, { NeedPoint } from '@/components/charts/NeedVsFundingChart';
 import WaMap from '@/components/charts/WaMap';
 import Big3Gap from '@/components/charts/Big3Gap';
+import Big3UncheckedNote from '@/components/Big3UncheckedNote';
 import NonHighMsocNote from '@/components/NonHighMsocNote';
+import Trans from '@/components/Trans';
 import NetByYearStrip from '@/components/charts/NetByYearStrip';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { oversightFor, OVERSIGHT_SOURCE, OVERSIGHT_CHECKED_ON } from '@/data/oversight';
 import big3Json from '@/data/big3.json';
+import big3PriorJson from '@/data/big3-2024-25.json';
 import spendingJson from '@/data/spending.json';
 import { isSchoolDistrict } from '@/lib/entity';
 import regionalizationJson from '@/data/regionalization.json';
@@ -36,6 +39,7 @@ import {
 import {
   COST_GAPS_FORMULA,
   COST_GAPS_YEAR,
+  SAFETY_NET_YEAR,
   appliedToSafetyNet,
   costGapStudents,
   costGapsFor,
@@ -75,14 +79,14 @@ function regionalizationFor(code: string, year: string) {
 }
 
 /*
-  The Big 3 card shows figures on AESD's Big 3 dashboard definitions for one
-  closed year, 2024-25 (see scripts/build-big3.py), so it reads big3.json directly rather
-  than going through the year-switched series, and names that year regardless
-  of which year the charts above show.
+  The Big 3 card shows figures on AESD's Big 3 dashboard definitions for the
+  years scripts/build-big3.py builds: 2025-26 (big3.json), which AESD has not
+  published to check against, and 2024-25, which matches the dashboard. It
+  shows the year the year menu is on when it has that year, and the newest
+  otherwise, naming the year either way.
 */
 type Big3Program = { revenue: number; cost: number };
-const BIG3_YEAR = big3Json.schoolYear;
-const BIG3 = big3Json.districts as Record<
+type Big3Districts = Record<
   string,
   {
     sped: Big3Program;
@@ -92,6 +96,19 @@ const BIG3 = big3Json.districts as Record<
     msocCostDiffers?: boolean;
   }
 >;
+const BIG3_YEAR = big3Json.schoolYear;
+const BIG3_BY_YEAR: Record<string, { districts: Big3Districts; checked: boolean }> = {
+  [big3Json.schoolYear]: {
+    districts: big3Json.districts as Big3Districts,
+    checked: big3Json.checkedAgainstDashboard !== false,
+  },
+  [big3PriorJson.schoolYear]: {
+    districts: big3PriorJson.districts as Big3Districts,
+    checked: true,
+  },
+};
+/** The checked year to point to from a year AESD has not published. */
+const BIG3_CHECKED_YEAR = big3PriorJson.schoolYear;
 
 /*
   The whole state as a profile - what the explorer shows until a district is
@@ -672,7 +689,7 @@ function BeyondBig3Card({ district: d }: { district: District }) {
       )}
 
       <p className="mt-5 text-sm text-ink-secondary">
-        {safetyNetSentence(d.name, COST_GAPS_YEAR, r.safetyNet)}
+        {safetyNetSentence(d.name, SAFETY_NET_YEAR, r.safetyNet)}
       </p>
       <p className="mt-3 text-xs text-ink-muted">
         Temporary staff pay can include staff who are not substitutes. Read
@@ -698,19 +715,24 @@ function BeyondBig3Card({ district: d }: { district: District }) {
  * this site: a school board, a legislator's office, and AESD's own dashboard
  * all call these three gaps the Big 3.
  */
-function Big3Card({ district: d }: { district: District }) {
-  const big3 = BIG3[d.code];
+function Big3Card({ district: d, year }: { district: District; year: string }) {
+  const big3Year = year in BIG3_BY_YEAR ? year : BIG3_YEAR;
+  const { districts, checked } = BIG3_BY_YEAR[big3Year];
+  const big3 = districts[d.code];
   /*
     AESD also lists schools that filed no F-196 that year, with funding and
     no costs. A school that first reports in a later year would get a card
     here saying its programs cost nothing, so the card needs the school to be
     in this site's data for the Big 3 year too.
   */
-  if (!big3 || !yearData(BIG3_YEAR).districts.some((x) => x.code === d.code)) return null;
+  if (!big3 || !yearData(big3Year).districts.some((x) => x.code === d.code)) return null;
   // Contracted ALE teaching inside AESD's MSOC cost - see build-program-spending.
+  // spending.json is one year, so it speaks only for that year's card.
   const aleContracts =
-    (spendingJson.districts as Record<string, { msocBig3AleContracts?: number }>)[d.code]
-      ?.msocBig3AleContracts ?? 0;
+    big3Year === spendingJson.schoolYear
+      ? ((spendingJson.districts as Record<string, { msocBig3AleContracts?: number }>)[d.code]
+          ?.msocBig3AleContracts ?? 0)
+      : 0;
 
   const gaps = [big3.sped, big3.transportation, big3.msoc].map((p) => p.cost - p.revenue);
   // MSOC is the last of the three; only its surplus offsets the others.
@@ -720,7 +742,7 @@ function Big3Card({ district: d }: { district: District }) {
 
   return (
     <div data-assistant-section="big-3" className="mt-4 card p-5">
-      <h2 className="font-semibold">The &ldquo;Big 3&rdquo; funding gaps ({BIG3_YEAR})</h2>
+      <h2 className="font-semibold">The &ldquo;Big 3&rdquo; funding gaps ({big3Year})</h2>
       <p className="mt-0.5 text-sm text-ink-secondary">
         Washington&apos;s school leaders call special education, student
         transportation, and everyday operating costs <strong>the Big 3</strong>:
@@ -759,7 +781,7 @@ function Big3Card({ district: d }: { district: District }) {
           {isSchoolDistrict(d)
             ? 'to cover out of levies and other local money in'
             : 'to cover from its other money, without a levy, in'}{' '}
-          {BIG3_YEAR} - about{' '}
+          {big3Year} - about{' '}
           <strong className="text-ink">
             ${fmtInt(Math.round(perStudent))} per student
           </strong>
@@ -797,6 +819,15 @@ function Big3Card({ district: d }: { district: District }) {
       {big3.msocCostDiffers && (
         <p className="mt-2 text-xs text-ink-muted">
           <NonHighMsocNote name={d.name} />
+        </p>
+      )}
+      {!checked && (
+        <p className="mt-2 text-xs text-ink-muted">
+          <Big3UncheckedNote />{' '}
+          <Trans
+            t="Choose {year} in the year menu to see figures that match the dashboard."
+            values={{ year: BIG3_CHECKED_YEAR }}
+          />
         </p>
       )}
       {aleContracts > 100_000 && aleContracts > 0.05 * big3.msoc.cost && (
@@ -1268,7 +1299,7 @@ function DistrictDetail({
         and small districts cost more per student to run.
       </p>
 
-      <Big3Card district={d} />
+      <Big3Card district={d} year={year} />
       <BeyondBig3Card district={d} />
 
       {/*

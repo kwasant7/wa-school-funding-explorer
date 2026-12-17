@@ -462,8 +462,8 @@ export default function FundingJourney({
   year?: string;
 }) {
   /*
-    The apportionment extract this breakdown comes from only exists for
-    2024-25. Showing it beside another year's revenue would silently pair two
+    The apportionment extract this breakdown comes from is built for one year,
+    allocation.json's schoolYear. Showing it beside another year's revenue would silently pair two
     different years, so for any other year the steps fall back to their
     non-allocation variants and the composition card is left out entirely.
   */

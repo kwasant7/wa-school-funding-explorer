@@ -4,15 +4,16 @@
  *
  * Every figure there is a sum or a count over what the district profiles
  * already show, so most of these check that the sums still close. The pinned
- * 2024-25 figures are the AESD statewide totals the December 2026 complaint
- * quotes, so a regenerated data file that drifts from them is caught here.
+ * 2024-25 Big 3 figures are the AESD statewide totals the December 2026
+ * complaint quotes, so a regenerated 2024-25 file that drifts from them is
+ * caught here.
  *
  * Run with `npm test`.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { BIG3_YEAR } from '@/lib/big3';
+import big3PriorJson from '@/data/big3-2024-25.json';
 import { balanceYear, districtCount, yearData } from '@/lib/data';
 import { RESERVE_BENCHMARK_PCT } from '@/lib/reserves';
 import { statewideBig3, statewideYear, statewideYears } from '@/lib/statewide';
@@ -124,12 +125,18 @@ describe('statewide Big 3', () => {
     near(big3.perStudent, big3.net / big3.students, 1e-9);
   });
 
-  it('matches the AESD statewide gaps the December 2026 complaint cites', { skip: BIG3_YEAR !== '2024-25' }, () => {
+  it('matches the AESD statewide gaps the December 2026 complaint cites, for 2024-25', () => {
     // Complaint paragraphs 80, 113 and 124: $531M, $199M and $62M. This site's
     // list of entities differs from AESD's by a handful of very small ones,
-    // which moves each total by about $1M at most.
-    near(big3.programs.sped.gap, 531e6, 2e6);
-    near(big3.programs.msoc.gap, 199e6, 2e6);
-    near(big3.programs.transportation.gap, 62e6, 2e6);
+    // which moves each total by about $1M at most. The 2024-25 file, which
+    // the District Explorer still shows, summed over that year's entities.
+    const entities = new Set(yearData('2024-25').districts.map((d) => d.code));
+    const gap = (key: 'sped' | 'transportation' | 'msoc') =>
+      Object.entries(big3PriorJson.districts)
+        .filter(([code]) => entities.has(code))
+        .reduce((sum, [, r]) => sum + r[key].cost - r[key].revenue, 0);
+    near(gap('sped'), 531e6, 2e6);
+    near(gap('msoc'), 199e6, 2e6);
+    near(gap('transportation'), 62e6, 2e6);
   });
 });

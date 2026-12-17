@@ -63,10 +63,10 @@ WORKBOOK_URL = (
 )
 WORKBOOK = os.path.join(RAW, '2027levyprojectiontool.xlsx')
 # F-196 actuals already cached by fetch-data.mjs
-REVENUES = os.path.join(RAW, 'gf-revenues-2425.csv')
+REVENUES = os.path.join(RAW, 'gf-revenues-2526.csv')
 # Published beside the figure: LEA runs on the calendar year, but F-196 reports
 # by September-August school year, so 'actualLea' straddles two calendar years.
-ACTUAL_LEA_SCHOOL_YEAR = '2024-25'
+ACTUAL_LEA_SCHOOL_YEAR = '2025-26'
 
 CALENDAR_YEAR = 2027
 # The assessed valuation OSPI uses for CY2027 is the most recent *actual*

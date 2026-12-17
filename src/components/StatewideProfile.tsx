@@ -12,6 +12,7 @@ import { BIG3_DASHBOARD_URL, BIG3_YEAR } from '@/lib/big3';
 import {
   COST_GAPS_FORMULA,
   COST_GAPS_YEAR,
+  SAFETY_NET_YEAR,
   costGapTotals,
   safetyNetTotals,
 } from '@/lib/cost-gaps';
@@ -363,7 +364,7 @@ export default function StatewideProfile({ year }: { year: string }) {
         </div>
 
         <p className="mt-5 text-sm text-ink-secondary">
-          In {COST_GAPS_YEAR}, {safetyNet.applicants} of the {safetyNet.entities}{' '}
+          In {SAFETY_NET_YEAR}, {safetyNet.applicants} of the {safetyNet.entities}{' '}
           applied to OSPI&apos;s special education safety net, asking for help
           with {fmtInt(safetyNet.hniRequested)} high-cost students;{' '}
           {fmtInt(safetyNet.hniAwarded)} were approved, for{' '}

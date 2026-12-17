@@ -1,21 +1,16 @@
+import districtRefs from '@/data/district-refs.json';
 import districtsJson from '@/data/districts.json';
 
 /**
- * Stable, human-readable URLs for the 315 districts and charters, derived from
- * the official OSPI name so a slug never has to be maintained by hand.
+ * Stable, human-readable URLs for the districts, charters and tribal compact
+ * schools districts.json describes, made from the official OSPI name so a
+ * slug never has to be maintained by hand.
  *
- * The name is the only durable public identifier we have - district codes are
- * correct but meaningless in a URL, and any hand-written alias list would drift
- * the first time OSPI publishes a renamed district. Deriving the slug means a
- * new district gets a working URL the moment it appears in districts.json.
- *
- * Collisions are resolved by appending the district code rather than by
- * silently dropping one of the pair, which would leave a real district with no
- * page at all. As of 2024-25 all 315 names slugify uniquely, so the suffix
- * branch is unused - it exists so that a future duplicate is a slightly uglier
- * URL instead of a missing page. Ordering by code first keeps the assignment
- * deterministic: whichever district wins the bare slug is the same across
- * builds regardless of the order districts.json happens to list them in.
+ * scripts/fetch-data.mjs writes district-refs.json and keeps a slug once it is
+ * given, so a renamed district (Lopez School District became Lopez Island
+ * School District in 2025-26) keeps its URL. A new entity gets slugify() of
+ * its name, with its code appended if that slug is taken, so a duplicate is a
+ * slightly uglier URL instead of a missing page.
  */
 export function slugify(name: string): string {
   return name
@@ -29,19 +24,14 @@ export function slugify(name: string): string {
 
 export type DistrictRef = { code: string; name: string; slug: string };
 
-const REFS: DistrictRef[] = (() => {
-  const rows = [...districtsJson.districts]
-    .map((d) => ({ code: d.code, name: d.name }))
-    .sort((a, b) => a.code.localeCompare(b.code));
-
-  const taken = new Set<string>();
-  return rows.map(({ code, name }) => {
-    const base = slugify(name) || `district-${code}`;
-    const slug = taken.has(base) ? `${base}-${code}` : base;
-    taken.add(slug);
-    return { code, name, slug };
-  });
-})();
+/*
+  Pages are for the entities districts.json describes. The registry also keeps
+  the slugs of entities missing from its year - Benge, whose 2025-26
+  enrollment OSPI withholds, and Summit Public School: Olympus, closed - so
+  one that comes back gets its old URL.
+*/
+const CURRENT = new Set(districtsJson.districts.map((d) => d.code));
+const REFS: DistrictRef[] = districtRefs.filter((r) => CURRENT.has(r.code));
 
 const BY_SLUG = new Map(REFS.map((r) => [r.slug, r]));
 const BY_CODE = new Map(REFS.map((r) => [r.code, r]));

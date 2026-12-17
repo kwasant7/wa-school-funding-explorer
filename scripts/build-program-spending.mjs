@@ -1,9 +1,9 @@
 /**
  * Builds src/data/spending.json: what each district ACTUALLY spent in
- * 2024-25 on the three programs the policy simulator lets you fund, so the
+ * 2025-26 on the three programs the policy simulator lets you fund, so the
  * simulator can draw a "what it really costs" line next to the state formula.
  *
- * Source: F-196 General Fund Expenditures, school year 2024-25 (SAFS data
+ * Source: F-196 General Fund Expenditures, school year 2025-26 (SAFS data
  * files) - the same CSV scripts/fetch-data.mjs uses for total expenditures,
  * but broken out by the F-196 Program and Object dimensions:
  *
@@ -49,10 +49,10 @@
  *                        serving high district (program 01, activity 29 - a
  *                        stand-in for OSPI's non-high payment form, which is
  *                        not published as data). Skills centers (programs
- *                        45/46) are outside the program list. Validated against
- *                        AESD's dashboard: 288 of 319 districts match to the
- *                        cent and the statewide total is within $10K; the rest
- *                        are non-high districts where the form amount differs
+ *                        45/46) are outside the program list. For 2024-25 this
+ *                        matched AESD's dashboard to the cent in 288 of 319
+ *                        districts and statewide within $10K; the rest are
+ *                        non-high districts where the form amount differs
  *                        from the booked activity-29 payment. Divided by
  *                        funding FTE.
  *
@@ -67,16 +67,16 @@ const RAW_DIR = path.join(__dirname, 'raw');
 const DATA_DIR = path.join(__dirname, '..', 'src', 'data');
 
 const OSPI = 'https://ospi.k12.wa.us/sites/default/files';
-const EXPENDITURE_FILE = 'gf-exp-2425.csv';
-const EXPENDITURE_URL = `${OSPI}/2025-12/24-25-actuals-general-fund-expenditures.csv`;
+const EXPENDITURE_FILE = 'gf-exp-2526.csv';
+const EXPENDITURE_URL = `${OSPI}/2026-12/actualsgeneralfundexpenditures2526.csv`;
 // The "child" records of the same F-196 general-fund expenditure data: one row
 // per program/activity/object/NCES code. Sums to the parent file exactly; the
 // NCES dimension is what the Big-3 MSOC exclusions are defined on.
-const EXPENDITURE_DETAIL_FILE = 'gf-exp-detail-2425.csv';
-const EXPENDITURE_DETAIL_URL = `${OSPI}/2025-12/24-25-actuals-child-general-fund-expenditures.csv`;
-const SCHOOL_YEAR = '2024-2025';
-const REVENUE_FILE = 'gf-revenues-2425.csv';
-const REVENUE_URL = `${OSPI}/2025-12/24-25-actuals-general-fund-revenues.csv`;
+const EXPENDITURE_DETAIL_FILE = 'gf-exp-detail-2526.csv';
+const EXPENDITURE_DETAIL_URL = `${OSPI}/2026-12/actualschildgeneralfundexpenditures2526.csv`;
+const SCHOOL_YEAR = '2025-2026';
+const REVENUE_FILE = 'gf-revenues-2526.csv';
+const REVENUE_URL = `${OSPI}/2026-12/actualsgeneralfundrevenues2526.csv`;
 
 /*
   Special-education revenue that is not the state formula allocation: payments
@@ -323,12 +323,12 @@ async function main() {
   }
 
   const payload = {
-    schoolYear: '2024-25',
+    schoolYear: '2025-26',
     source: {
       file: EXPENDITURE_URL,
       detailFile: EXPENDITURE_DETAIL_URL,
       note:
-        'OSPI F-196 General Fund expenditure actuals, 2024-25. Special education = state programs 21/22/26, excluding program 24 (federally funded IDEA supplemental) so the figure is comparable with the state allocation; transportation = program 99 (general fund only, excludes the Transportation Vehicle Fund); MSOC = objects 5/7/8 in basic-education programs 01/02/03 plus objects 7/8 in districtwide support program 97; excludes capital outlay, special education, food service, and transportation. msocBig3 = the broader MSOC expenditure definition OSPI Supt. Reykdal used in his 2026 budget request and AESD uses in its Big 3 dashboard, from the NCES-coded detail file: objects 5/7/8/9 in programs 01/02/03/31/34/55/65/74/97, excluding athletics (activity 28), NCES 321/322/511/519/565/569/710/720/820/831/832/833/835/950/960, NCES 580 under objects 5 and 7, and, for non-high districts, the program 01 activity 29 payment to the serving high district. Unlike AESD, msocBig3 also leaves out teaching that ALE (program 02) buys from outside providers (activity 27, object 7), which is reported separately as msocBig3AleContracts.',
+        'OSPI F-196 General Fund expenditure actuals, 2025-26. Special education = state programs 21/22/26, excluding program 24 (federally funded IDEA supplemental) so the figure is comparable with the state allocation; transportation = program 99 (general fund only, excludes the Transportation Vehicle Fund); MSOC = objects 5/7/8 in basic-education programs 01/02/03 plus objects 7/8 in districtwide support program 97; excludes capital outlay, special education, food service, and transportation. msocBig3 = the broader MSOC expenditure definition OSPI Supt. Reykdal used in his 2026 budget request and AESD uses in its Big 3 dashboard, from the NCES-coded detail file: objects 5/7/8/9 in programs 01/02/03/31/34/55/65/74/97, excluding athletics (activity 28), NCES 321/322/511/519/565/569/710/720/820/831/832/833/835/950/960, NCES 580 under objects 5 and 7, and, for non-high districts, the program 01 activity 29 payment to the serving high district. Unlike AESD, msocBig3 also leaves out teaching that ALE (program 02) buys from outside providers (activity 27, object 7), which is reported separately as msocBig3AleContracts.',
     },
     statewide: {
       sped: Math.round(statewide.sped),

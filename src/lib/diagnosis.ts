@@ -101,7 +101,7 @@ const BILLS = {
   spedIncrease: {
     bill: 'E2SSB 5263',
     url: 'https://app.leg.wa.gov/billsummary?BillNumber=5263&Year=2025',
-    note: 'Took effect September 1, 2025 - after the 2024-25 numbers above. It raised the special-education multiplier and removed the enrollment cap, so this gap is narrower under current law than the figures here show.',
+    note: 'Took effect September 1, 2025, the start of the 2025-26 school year above. It raised the special-education multiplier and removed the enrollment cap, so the figures here already include it.',
   },
 } as const;
 
@@ -760,7 +760,7 @@ const levyCapIssue: Builder = (m) => {
 /*
   A district whose voters approved no enrichment levy for the modelled year,
   after one in the three years before. Nothing else in the brief sees it: the
-  levy-cap card needs a levy to block, and the 2024-25 money figures predate
+  levy-cap card needs a levy to block, and the money figures can predate
   the lapse - Battle Ground's brief said nothing stood out while its $31M
   levy, about 13% of a year's spending, had run out.
 */
