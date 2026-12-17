@@ -15,9 +15,7 @@ import RevenueTrendChart from '@/components/charts/RevenueTrendChart';
 import NeedVsFundingChart, { NeedPoint } from '@/components/charts/NeedVsFundingChart';
 import WaMap from '@/components/charts/WaMap';
 import Big3Gap from '@/components/charts/Big3Gap';
-import Big3UncheckedNote from '@/components/Big3UncheckedNote';
 import NonHighMsocNote from '@/components/NonHighMsocNote';
-import Trans from '@/components/Trans';
 import NetByYearStrip from '@/components/charts/NetByYearStrip';
 import ChartErrorBoundary from '@/components/ChartErrorBoundary';
 import { oversightFor, OVERSIGHT_SOURCE, OVERSIGHT_CHECKED_ON } from '@/data/oversight';
@@ -97,18 +95,10 @@ type Big3Districts = Record<
   }
 >;
 const BIG3_YEAR = big3Json.schoolYear;
-const BIG3_BY_YEAR: Record<string, { districts: Big3Districts; checked: boolean }> = {
-  [big3Json.schoolYear]: {
-    districts: big3Json.districts as Big3Districts,
-    checked: big3Json.checkedAgainstDashboard !== false,
-  },
-  [big3PriorJson.schoolYear]: {
-    districts: big3PriorJson.districts as Big3Districts,
-    checked: true,
-  },
+const BIG3_BY_YEAR: Record<string, Big3Districts> = {
+  [big3Json.schoolYear]: big3Json.districts as Big3Districts,
+  [big3PriorJson.schoolYear]: big3PriorJson.districts as Big3Districts,
 };
-/** The checked year to point to from a year AESD has not published. */
-const BIG3_CHECKED_YEAR = big3PriorJson.schoolYear;
 
 /*
   The whole state as a profile - what the explorer shows until a district is
@@ -717,7 +707,7 @@ function BeyondBig3Card({ district: d }: { district: District }) {
  */
 function Big3Card({ district: d, year }: { district: District; year: string }) {
   const big3Year = year in BIG3_BY_YEAR ? year : BIG3_YEAR;
-  const { districts, checked } = BIG3_BY_YEAR[big3Year];
+  const districts = BIG3_BY_YEAR[big3Year];
   const big3 = districts[d.code];
   /*
     AESD also lists schools that filed no F-196 that year, with funding and
@@ -819,15 +809,6 @@ function Big3Card({ district: d, year }: { district: District; year: string }) {
       {big3.msocCostDiffers && (
         <p className="mt-2 text-xs text-ink-muted">
           <NonHighMsocNote name={d.name} />
-        </p>
-      )}
-      {!checked && (
-        <p className="mt-2 text-xs text-ink-muted">
-          <Big3UncheckedNote />{' '}
-          <Trans
-            t="Choose {year} in the year menu to see figures that match the dashboard."
-            values={{ year: BIG3_CHECKED_YEAR }}
-          />
         </p>
       )}
       {aleContracts > 100_000 && aleContracts > 0.05 * big3.msoc.cost && (

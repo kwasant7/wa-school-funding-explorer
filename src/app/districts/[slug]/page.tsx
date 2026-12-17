@@ -5,9 +5,8 @@ import JsonLd from '@/components/JsonLd';
 import { isSchoolDistrict } from '@/lib/entity';
 import StatTile from '@/components/StatTile';
 import Trans from '@/components/Trans';
-import Big3UncheckedNote from '@/components/Big3UncheckedNote';
 import NonHighMsocNote from '@/components/NonHighMsocNote';
-import { BIG3_CHECKED, big3For } from '@/lib/big3';
+import { big3For } from '@/lib/big3';
 import { DISTRICT_REFS, districtBySlug, districtPath } from '@/lib/district-slug';
 import { districtProfile, districtMetaDescription } from '@/lib/district-profile';
 import { LATEST } from '@/lib/years';
@@ -438,11 +437,6 @@ export default function DistrictPage({ params }: Params) {
           {big3For(p.code)?.msocCostDiffers && (
             <p className="mt-3 text-sm text-ink-muted">
               <NonHighMsocNote name={p.name} />
-            </p>
-          )}
-          {p.gaps[0].aesd && !BIG3_CHECKED && (
-            <p className="mt-3 text-sm text-ink-muted">
-              <Big3UncheckedNote />
             </p>
           )}
         </Section>

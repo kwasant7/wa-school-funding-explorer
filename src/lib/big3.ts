@@ -20,11 +20,6 @@ export type Big3Record = Record<Big3Key, Big3Program> & {
 };
 
 export const BIG3_YEAR: string = big3Json.schoolYear;
-/**
- * False for a year AESD has not published, whose figures follow the
- * dashboard's definitions but could not be checked against it.
- */
-export const BIG3_CHECKED: boolean = big3Json.checkedAgainstDashboard !== false;
 /** AESD's public Big 3 dashboard, whose definitions these figures follow. */
 export const BIG3_DASHBOARD_URL =
   'https://app.powerbi.com/view?r=eyJrIjoiMzNiMGJlMjUtMTcwNC00YWMwLTg0ODktYTU5Zjg3NGJmOWJmIiwidCI6ImE5ZWIyNzExLTg0M2YtNDhjMC04M2NkLWM0M2FjNjAwOTgzMSJ9';

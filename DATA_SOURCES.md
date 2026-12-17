@@ -29,7 +29,7 @@ Two parts are not final 2025-26 figures yet (as of 2026-12-16):
 
 | Part | What the site uses until the final source is out |
 |---|---|
-| Apportionment (Big 3 MSOC funding and student count, the state allocation, utilities and substitute funding) | OSPI's **August 2026 monthly extract** (`Extract AUG 2526.xlsx` in `2526_Extract_Files.zip`). OSPI posts the year's final extract about January (2024-25's came in January 2026). AESD built its 2024-25 Big 3 on the August month too. |
+| Apportionment (the state allocation and utilities funding) | OSPI's **August 2026 monthly extract** (`Extract AUG 2526.xlsx` in `2526_Extract_Files.zip`). OSPI posts the year's final extract about January (2024-25's came in January 2026); for 2024-25 these two read the final extract. The Big 3 and substitute funding use the August month either way, as AESD's dashboard does. |
 | Special education safety net | **2024-25**, `snetapps-2425.pdf`. OSPI lists a 2025-26 summary (`.../2026-11/snetapps-2627.pdf`); it has not been downloaded or read in. Pages label it with `safetyNetYear` from `cost-gaps.json`. |
 
 AESD's dashboard lists "2025-2026" rows, but they are not actuals (MSOC is 0
@@ -360,7 +360,9 @@ columns (Z139-Z145 and so on) still carry the 2024-25 rates, so the script
 takes the rates from M80T and M81T and checks that each is one statewide
 value. AESD has published no 2025-26 actuals to check against (its
 "2025-2026" MSOC is 0 for every district on 2026-12-16), so `big3.json`
-carries `checkedAgainstDashboard: false` and the pages say so.
+carries `checkedAgainstDashboard: false`; the Sources page says it is not
+checked. Like 2024-25's, it stays on the August month when OSPI posts the
+final extract.
 
 The definitions:
 
