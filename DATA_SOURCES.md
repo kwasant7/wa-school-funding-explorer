@@ -406,7 +406,9 @@ dashboard has no line for (Whatcom Intergenerational High School), which
 ### Utilities & insurance, substitutes, and the special-education safety net
 
 `src/data/cost-gaps.json` holds, for every entity and for 2025-26, three
-cost-versus-funding measures that the December 2026 complaint by Lake
+cost-versus-funding measures (`cost-gaps-2024-25.json` holds 2024-25, the year
+checked against AESD's dashboard, which the District Explorer's card shows when
+its year menu is on 2024-25; both carry the 2024-25 safety net) that the December 2026 complaint by Lake
 Washington, Tacoma and Yakima (King County Superior Court no. 26-2-38226-3 SEA,
 https://www.pacificalawgroup.com/wp-content/uploads/2026/12/districts-v-state-complaint.pdf)
 cites from AESD, computed from OSPI's own files on the definitions of AESD's

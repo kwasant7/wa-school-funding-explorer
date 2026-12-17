@@ -35,16 +35,17 @@ import {
   pct,
 } from '@/lib/format';
 import {
-  COST_GAPS_FORMULA,
   COST_GAPS_YEAR,
   SAFETY_NET_YEAR,
   appliedToSafetyNet,
-  costGapStudents,
-  costGapsFor,
   hasMeasure,
   safetyNetSentence,
+  type CostGapFormula,
   type CostGapPair,
+  type CostGapRecord,
 } from '@/lib/cost-gaps';
+import costGapsJson from '@/data/cost-gaps.json';
+import costGapsPriorJson from '@/data/cost-gaps-2024-25.json';
 import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
 import {
   STATEWIDE_CODE,
@@ -616,19 +617,43 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
   );
 }
 
+/*
+  The years scripts/build-cost-gaps.py builds, as BIG3_BY_YEAR: 2025-26 and
+  2024-25. Both carry the same safety-net year (SAFETY_NET_YEAR).
+*/
+const COST_GAPS_BY_YEAR: Record<
+  string,
+  { districts: Record<string, CostGapRecord>; formula: CostGapFormula }
+> = {
+  [costGapsJson.schoolYear]: {
+    districts: costGapsJson.districts as Record<string, CostGapRecord>,
+    formula: costGapsJson.formula,
+  },
+  [costGapsPriorJson.schoolYear]: {
+    districts: costGapsPriorJson.districts as Record<string, CostGapRecord>,
+    formula: costGapsPriorJson.formula,
+  },
+};
+
 /**
  * Two more fixed-rate lines beside the Big 3, and the special education
  * safety net, computed from OSPI's F-196 and apportionment files on the
  * definitions of AESD's dashboard. They get a card of their own under the
  * Big 3 and never join its total: utilities and insurance are a part of the
- * MSOC line above, so adding them in would count them twice.
+ * MSOC line above, so adding them in would count them twice. Like the Big 3
+ * card, it shows the year the year menu is on when it has that year, and the
+ * newest otherwise.
  */
-function BeyondBig3Card({ district: d }: { district: District }) {
-  const r = costGapsFor(d.code);
+function BeyondBig3Card({ district: d, year }: { district: District; year: string }) {
+  const gapsYear = year in COST_GAPS_BY_YEAR ? year : COST_GAPS_YEAR;
+  const { districts, formula } = COST_GAPS_BY_YEAR[gapsYear];
+  const r = districts[d.code];
   if (!r) return null;
 
-  // Same divisor as the Big 3 card's per-student figure.
-  const students = costGapStudents(d.code, d.fundingEnrollment);
+  // The Big 3 card's divisor for the same year (costGapStudents' rule): AESD's
+  // student count where it has one, otherwise funding FTE.
+  const aesdStudents = BIG3_BY_YEAR[gapsYear]?.[d.code]?.students ?? 0;
+  const students = aesdStudents > 0 ? aesdStudents : d.fundingEnrollment;
   const perStudent = (pair: CostGapPair) => {
     const gap = students > 0 ? (pair.spent - pair.funded) / students : 0;
     return Math.round(gap) === 0 ? '' : ` · ${fmtSignedMoney(gap)} per student`;
@@ -646,7 +671,7 @@ function BeyondBig3Card({ district: d }: { district: District }) {
     rows.push({
       key: 'substitutes',
       title: 'Substitute & other temporary staff pay',
-      detail: `${COST_GAPS_FORMULA.substituteDays} funded days per teacher at ${fmtMoneyCents(COST_GAPS_FORMULA.substituteRatePerDay)}${perStudent(r.substitutes)}`,
+      detail: `${formula.substituteDays} funded days per teacher at ${fmtMoneyCents(formula.substituteRatePerDay)}${perStudent(r.substitutes)}`,
       pair: r.substitutes,
     });
   }
@@ -656,7 +681,7 @@ function BeyondBig3Card({ district: d }: { district: District }) {
 
   return (
     <div className="mt-4 card p-5">
-      <h2 className="font-semibold">Beyond the Big 3 ({COST_GAPS_YEAR})</h2>
+      <h2 className="font-semibold">Beyond the Big 3 ({gapsYear})</h2>
       <p className="mt-0.5 text-sm text-ink-secondary">
         Two more costs the formula funds at a fixed rate, and the fund a district
         can turn to for its most expensive special education students. These
@@ -1281,7 +1306,7 @@ function DistrictDetail({
       </p>
 
       <Big3Card district={d} year={year} />
-      <BeyondBig3Card district={d} />
+      <BeyondBig3Card district={d} year={year} />
 
       {/*
         The page used to end on two grey caveats. Someone who has just read that

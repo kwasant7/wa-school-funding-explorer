@@ -1,32 +1,40 @@
 """
-Builds src/data/cost-gaps.json: three cost-vs-funding measures per district
-that the Lake Washington / Tacoma / Yakima complaint (King Co. 26-2-38226-3
-SEA, Dec. 2, 2026) cites from AESD, computed here for every district from
-OSPI's own files on the definitions of AESD's dashboard. Utilities and
-substitutes are 2025-26; the safety net is 2024-25, the newest summary OSPI
-has posted (SAFETY_NET_YEAR). Shown on
-/msoc-funding (utilities), /special-education-funding (safety net),
-/substitute-teacher-funding, each district page ("Beyond the Big 3") and in the
+Builds three cost-vs-funding measures per district that the Lake Washington /
+Tacoma / Yakima complaint (King Co. 26-2-38226-3 SEA, Dec. 2, 2026) cites from
+AESD, computed here for every district from OSPI's own files on the
+definitions of AESD's dashboard, for two school years:
+
+  src/data/cost-gaps.json          2025-26 - what every page shows
+  src/data/cost-gaps-2024-25.json  2024-25 - the year checked against the
+                                   dashboard, shown when the District
+                                   Explorer's year menu is on it
+
+Both carry the 2024-25 safety net, the newest summary OSPI has posted
+(SAFETY_NET_YEAR). Shown on /msoc-funding (utilities),
+/special-education-funding (safety net), /substitute-teacher-funding, each
+district page ("Beyond the Big 3"), the District Explorer and in the
 assistant's district context, all through src/lib/cost-gaps.ts.
 
   utilitiesInsurance
     spent   F-196 general-fund expenditures in districtwide support (program
             97), activity 65 (utilities) + activity 68 (insurance), every
             object except salaries and benefits (2, 3, 4).
-                                                     gf-exp-detail-2526.csv
+                                          gf-exp-detail-2526.csv / -2425.csv
     funded  The utilities part of formula MSOC for general education and CTE:
             Z140 (regular), Z158 (CTE 7-8), Z167 and Z176 (CTE 9-12), plus the
             regular utilities rate for each ALE and transition-to-kindergarten
             FTE, plus the whole MSOC of small schools (M91), which the formula
             pays as one amount with no utilities part of its own.
-            The 2025-26 extract still lists every MSOC part at its 2024-25
-            rate and pays each program's total at the 2025-26 rate (regular
-            M8T = M8 x 1614.28/1533.02 in every district, CTE x 1810.11/1757.39).
-            So each utilities part here is raised by its program's ratio, and
-            the regular utilities rate is the 2024-25 part's share of the
-            regular rate (Z140/M8) times the 2025-26 rate (M80T): $461.67.
-            Raising the parts by the same ratio as the total is this script's
-            assumption; the statute sets only the total.
+            2024-25: Basic Ed items and State Constants M2 ($438.43) of the
+            final extract.                          Extract Final 2024-25.xlsx
+            2025-26: the August 2026 extract still lists every MSOC part at its
+            2024-25 rate and pays each program's total at the 2025-26 rate
+            (regular M8T = M8 x 1614.28/1533.02 in every district, CTE x
+            1810.11/1757.39). So each utilities part here is raised by its
+            program's ratio, and the regular utilities rate is the 2024-25
+            part's share of the regular rate (Z140/M8) times the 2025-26 rate
+            (M80T): $461.67. Raising the parts by the same ratio as the total
+            is this script's assumption; the statute sets only the total.
                                                      Extract AUG 2526.xlsx
 
   substitutes
@@ -39,7 +47,7 @@ assistant's district context, all through src/lib/cost-gaps.ts.
             schools) + Z122 / Z136 (CTE 7-8 / 9-12), 4 days x $151.86 per
             funded teacher, plus the same allowance for ALE students, counted
             as one teacher per 28.74 FTE (the grade 9-12 class size, State
-            Constants 536X).                           Extract AUG 2526.xlsx
+            Constants 536X).   Extract Aug 2425.xlsx / Extract AUG 2526.xlsx
 
   safetyNet
     Special education safety net applications, from OSPI's "2024-25 Safety Net
@@ -56,11 +64,12 @@ assistant's district context, all through src/lib/cost-gaps.ts.
     (132X), so the pages quote the workbook.
 
 For 2024-25 AESD built its substitutes table on the August 2025 monthly extract
-and its utilities table on the final extract, and this script followed each.
-OSPI's final 2025-26 extract is not out yet, so both come from August 2026.
+and its utilities table on the final extract, and this script follows each.
+OSPI's final 2025-26 extract is not out yet, so both 2025-26 measures come
+from August 2026.
 
-What follows is the 2024-25 check (commit 1a976b0 and before), not redone for
-2025-26: AESD has published no 2025-26 figures for these measures.
+What follows is the 2024-25 check; AESD has published no 2025-26 figures for
+these measures.
 Checked against AESD's dashboard tables (2024-25, read 2026-12-12), in whole
 dollars, for the site's entities each table lists: utilities spent 313 of 313
 equal, utilities funded 312 of 313 (one differs by $1 of rounding), substitutes
@@ -80,14 +89,16 @@ Safety net: 162 of the site's entities applied; the PDF's 7,440 HNI requests
 34975 state schools for the blind and deaf), which the site has no row for.
 
 Run: python scripts/build-cost-gaps.py
-The F-196 file and the workbooks are the ones the other build scripts keep in
-scripts/raw; run those first on a fresh checkout (the error names which).
+The F-196 files and the August workbooks are the ones the other build scripts
+keep in scripts/raw; run those first on a fresh checkout (the error names
+which). The 2024-25 final extract and the safety-net PDF are downloaded here.
 """
 import csv
 import json
 import os
 import re
 import urllib.request
+import zipfile
 from collections import defaultdict
 
 import openpyxl
@@ -95,29 +106,61 @@ import pdfplumber
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, 'scripts', 'raw')
-SCHOOL_YEAR = '2025-26'
-EXP_DETAIL = os.path.join(RAW, 'gf-exp-detail-2526.csv')
-WORKBOOK = os.path.join(RAW, 'Extract AUG 2526.xlsx')
 SAFETY_NET_YEAR = '2024-25'
 SAFETY_NET = os.path.join(RAW, 'snetapps-2425.pdf')
 SAFETY_NET_URL = 'https://ospi.k12.wa.us/sites/default/files/2025-11/snetapps-2425.pdf'
-DISTRICTS = os.path.join(ROOT, 'src', 'data', 'districts.json')
-OUT = os.path.join(ROOT, 'src', 'data', 'cost-gaps.json')
+HISTORY = os.path.join(ROOT, 'src', 'data', 'history.json')
+FINAL_2425_URL = 'https://ospi.k12.wa.us/sites/default/files/2026-01/2425_extract-final.zip'
+
+# Per school year: the F-196 file, the extract each funded figure comes from,
+# how the utilities part is read from it, and the output file.
+YEARS = {
+    '2025-26': {
+        'out': 'cost-gaps.json',
+        'expDetail': 'gf-exp-detail-2526.csv',
+        'utilitiesExtract': 'Extract AUG 2526.xlsx',
+        'utilities': 'scaled',
+        'substitutesExtract': 'Extract AUG 2526.xlsx',
+        'extracts': 'OSPI 2025-26 apportionment extract (August 2026)',
+    },
+    '2024-25': {
+        'out': 'cost-gaps-2024-25.json',
+        'expDetail': 'gf-exp-detail-2425.csv',
+        'utilitiesExtract': 'Extract Final 2024-25.xlsx',
+        'utilities': 'final',
+        'substitutesExtract': 'Extract Aug 2425.xlsx',
+        'extracts': 'OSPI 2024-25 apportionment extracts (August 2025 and final)',
+    },
+}
 
 # Inputs another script downloads; this one only checks they are there.
 FETCHED_BY = {
-    EXP_DETAIL: 'npm run fetch-spending',
-    WORKBOOK: 'python scripts/build-big3.py',
+    'gf-exp-detail-2526.csv': 'npm run fetch-spending',
+    'gf-exp-detail-2425.csv': 'save https://ospi.k12.wa.us/sites/default/files/2025-12/'
+                              '24-25-actuals-child-general-fund-expenditures.csv under this name',
+    'Extract AUG 2526.xlsx': 'python scripts/build-big3.py',
+    'Extract Aug 2425.xlsx': 'python scripts/build-big3.py',
 }
 
 
 def ensure_inputs():
-    missing = [f'  {path}  (run: {cmd})' for path, cmd in FETCHED_BY.items() if not os.path.exists(path)]
+    missing = [
+        f'  {os.path.join(RAW, name)}  (run: {cmd})'
+        for name, cmd in FETCHED_BY.items()
+        if not os.path.exists(os.path.join(RAW, name))
+    ]
     if missing:
         raise SystemExit('Missing input files:\n' + '\n'.join(missing))
+    os.makedirs(RAW, exist_ok=True)
+    if not os.path.exists(os.path.join(RAW, 'Extract Final 2024-25.xlsx')):
+        archive = os.path.join(RAW, '2425_extract_final.zip')
+        print(f'Downloading {FINAL_2425_URL}...')
+        urllib.request.urlretrieve(FINAL_2425_URL, archive)
+        with zipfile.ZipFile(archive) as zf:
+            zf.extract('Extract Final 2024-25.xlsx', RAW)
+        os.remove(archive)
     if not os.path.exists(SAFETY_NET):
         print(f'Downloading {os.path.basename(SAFETY_NET)}...')
-        os.makedirs(RAW, exist_ok=True)
         urllib.request.urlretrieve(SAFETY_NET_URL, SAFETY_NET)
 
 UTILITY_PROGRAM = '97'
@@ -143,10 +186,10 @@ def code_of(value):
     return str(value or '').strip().zfill(5)
 
 
-def spent_from_f196():
+def spent_from_f196(exp_detail):
     utilities = defaultdict(float)
     substitutes = defaultdict(float)
-    with open(EXP_DETAIL, encoding='utf-8-sig', newline='') as handle:
+    with open(os.path.join(RAW, exp_detail), encoding='utf-8-sig', newline='') as handle:
         for row in csv.DictReader(handle):
             code = code_of(row['County District Code'])
             program = row['Program Code'].strip().zfill(2)
@@ -195,16 +238,34 @@ def one_rate(rows, item):
     return found.pop()
 
 
-def funded_from_workbooks():
-    book = openpyxl.load_workbook(WORKBOOK, read_only=True, data_only=True)
-    calculated = sheet(book, 'Calculated', (REGULAR_UTILITIES, SMALL_SCHOOL_MSOC, 'M8') + CTE_UTILITIES + PART_RATES)
-    basic_ed = sheet(book, 'Basic Ed', SUB_COLS + PAID_RATES)
-    header = sheet(book, 'Header', ALE_COLS + (TK_COL,))
-    constants = next(iter(sheet(book, 'State Constants', ('116X', '132X', '536X')).values()))
-    book.close()
+def open_extract(name):
+    return openpyxl.load_workbook(os.path.join(RAW, name), read_only=True, data_only=True)
 
-    # Utilities and insurance: each part raised from its 2024-25 rate to the
-    # program's 2025-26 rate (see the docstring).
+
+def utilities_final(name):
+    """2024-25: the final extract lists each utilities part at the year's own
+    rate, and State Constants M2 is the regular utilities rate."""
+    book = open_extract(name)
+    basic_ed = sheet(book, 'Basic Ed', (REGULAR_UTILITIES,) + CTE_UTILITIES + (SMALL_SCHOOL_MSOC,))
+    header = sheet(book, 'Header', ALE_COLS + (TK_COL,))
+    rate = next(iter(sheet(book, 'State Constants', ('M2',)).values()))['M2']
+    book.close()
+    funded = {
+        code: sum(row.values()) + sum(header.get(code, {}).values()) * rate
+        for code, row in basic_ed.items()
+    }
+    print(f'  utilities rate {rate} (State Constants M2)')
+    return funded, rate
+
+
+def utilities_scaled(name):
+    """2025-26: each part raised from its 2024-25 rate to the program's
+    2025-26 rate (see the docstring)."""
+    book = open_extract(name)
+    calculated = sheet(book, 'Calculated', (REGULAR_UTILITIES, SMALL_SCHOOL_MSOC, 'M8') + CTE_UTILITIES + PART_RATES)
+    basic_ed = sheet(book, 'Basic Ed', PAID_RATES)
+    header = sheet(book, 'Header', ALE_COLS + (TK_COL,))
+    book.close()
     regular_scale = one_rate(basic_ed, 'M80T') / one_rate(calculated, 'M80')
     cte_scale = one_rate(basic_ed, 'M82T') / one_rate(calculated, 'M82')
     # One share in every district, to the rounding of cents.
@@ -212,30 +273,33 @@ def funded_from_workbooks():
     if len(shares) != 1:
         raise SystemExit(f'{REGULAR_UTILITIES} is not one share of M8: {sorted(shares)[:5]}')
     rate = round(shares.pop() * one_rate(basic_ed, 'M80T'), 2)
-    funded_util = {
+    funded = {
         code: row[REGULAR_UTILITIES] * regular_scale
         + sum(row[c] for c in CTE_UTILITIES) * cte_scale
         + row[SMALL_SCHOOL_MSOC]
         + sum(header.get(code, {}).values()) * rate
         for code, row in calculated.items()
     }
+    print(f'  utilities rate {rate}; MSOC part scales regular {regular_scale:.5f}, CTE {cte_scale:.5f}')
+    return funded, rate
 
-    # Substitutes.
-    ale = {code: sum(row[c] for c in ALE_COLS) for code, row in header.items()}
+
+UTILITIES = {'final': utilities_final, 'scaled': utilities_scaled}
+
+
+def substitutes_funded(name):
+    book = open_extract(name)
+    basic_ed = sheet(book, 'Basic Ed', SUB_COLS)
+    header = sheet(book, 'Header', ALE_COLS)
+    constants = next(iter(sheet(book, 'State Constants', ('116X', '132X', '536X')).values()))
+    book.close()
     per_ale_fte = constants['116X'] * constants['132X'] / constants['536X']
-    funded_subs = {
-        code: sum(row[c] for c in SUB_COLS) + ale.get(code, 0) * per_ale_fte
+    funded = {
+        code: sum(row.values()) + sum(header.get(code, {}).values()) * per_ale_fte
         for code, row in basic_ed.items()
     }
-
-    formula = {
-        'utilitiesPerStudent': rate,
-        'substituteDays': constants['116X'],
-        'substituteRatePerDay': constants['132X'],
-    }
-    print(f'formula constants {formula}; MSOC part scales regular {regular_scale:.5f}, CTE {cte_scale:.5f}; '
-          f'substitute allowance per ALE FTE {per_ale_fte:.4f}')
-    return funded_util, funded_subs, formula
+    print(f'  substitute constants {constants}; allowance per ALE FTE {per_ale_fte:.4f}')
+    return funded, constants
 
 
 MONEY = r'(-?\$[\d,]+)'
@@ -272,15 +336,12 @@ def safety_net():
     return out
 
 
-def main():
-    ensure_inputs()
-    with open(DISTRICTS, encoding='utf-8') as handle:
-        site = json.load(handle)
-    codes = sorted(d['code'] for d in site['districts'])
-
-    spent_util, spent_subs = spent_from_f196()
-    funded_util, funded_subs, formula = funded_from_workbooks()
-    sn = safety_net()
+def build(school_year, year, history, sn):
+    print(f'{school_year}:')
+    codes = sorted(d['code'] for d in history['byYear'][school_year]['districts'])
+    spent_util, spent_subs = spent_from_f196(year['expDetail'])
+    funded_util, utilities_rate = UTILITIES[year['utilities']](year['utilitiesExtract'])
+    funded_subs, constants = substitutes_funded(year['substitutesExtract'])
     zero_sn = {k: 0 for k in next(iter(sn.values()))}
 
     districts = {}
@@ -297,35 +358,47 @@ def main():
             'safetyNet': sn.get(code, zero_sn),
         }
 
-    unmatched = sorted(set(sn) - set(codes))
     payload = {
-        'schoolYear': SCHOOL_YEAR,
+        'schoolYear': school_year,
         'safetyNetYear': SAFETY_NET_YEAR,
         'source': (
-            'OSPI F-196 general-fund expenditure detail, OSPI 2025-26 apportionment '
-            f'extract (August 2026), OSPI {SAFETY_NET_YEAR} Safety Net Application '
+            f"OSPI F-196 general-fund expenditure detail, {year['extracts']}, "
+            f'OSPI {SAFETY_NET_YEAR} Safety Net Application '
             "Summary; on the definitions of AESD's dashboard, in scripts/build-cost-gaps.py"
         ),
         # The rates the funded figures are built from, so the pages quote the
         # workbook rather than restating a literal that goes stale.
-        'formula': formula,
+        'formula': {
+            'utilitiesPerStudent': utilities_rate,
+            'substituteDays': constants['116X'],
+            'substituteRatePerDay': constants['132X'],
+        },
         'safetyNetUrl': SAFETY_NET_URL,
         'districts': districts,
     }
-    with open(OUT, 'w', encoding='utf-8') as handle:
+    with open(os.path.join(ROOT, 'src', 'data', year['out']), 'w', encoding='utf-8') as handle:
         json.dump(payload, handle, separators=(',', ':'))
 
     applied = sum(1 for c in codes if c in sn)
-    print(f'{len(codes)} entities written; {applied} with safety-net applications')
-    print(f'safety-net applicants not in the site list: {unmatched}')
+    print(f"  {len(codes)} entities written to {year['out']}; {applied} with safety-net applications")
+    print(f'  safety-net applicants not in the list: {sorted(set(sn) - set(codes))}')
     for code, name in (('17414', 'LWSD'), ('27010', 'Tacoma'), ('39007', 'Yakima')):
         d = districts[code]
         u, s = d['utilitiesInsurance'], d['substitutes']
         print(
-            f"{name}: utilities {u['spent']/1e6:.2f}/{u['funded']/1e6:.2f}  "
+            f"  {name}: utilities {u['spent']/1e6:.2f}/{u['funded']/1e6:.2f}  "
             f"subs {s['spent']/1e6:.2f}/{s['funded']/1e6:.3f}  "
             f"safety net {d['safetyNet']['hniRequested']}"
         )
+
+
+def main():
+    ensure_inputs()
+    with open(HISTORY, encoding='utf-8') as handle:
+        history = json.load(handle)
+    sn = safety_net()
+    for school_year, year in YEARS.items():
+        build(school_year, year, history, sn)
 
 
 if __name__ == '__main__':

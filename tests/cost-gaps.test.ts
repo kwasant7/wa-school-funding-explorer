@@ -34,6 +34,7 @@ import { DISTRICT_REFS } from '@/lib/district-slug';
 import { yearData } from '@/lib/data';
 import { ANALYSIS_YEAR, LATEST } from '@/lib/years';
 import districtsJson from '@/data/districts.json';
+import costGapsPriorJson from '@/data/cost-gaps-2024-25.json';
 
 const TACOMA = '27010';
 
@@ -54,8 +55,8 @@ describe('cost-gaps data', () => {
   });
 
   it('keeps the 2025-26 figures and the 2024-25 safety net checked against the complaint', () => {
-    // Utilities and substitutes, 2025-26. The 2024-25 figures these replaced
-    // matched the complaint (Tacoma 16.07 / 11.93 and 4.70 / 0.81, $M).
+    // Utilities and substitutes, 2025-26. The 2024-25 file, below, keeps the
+    // figures that matched the complaint.
     const tacoma = costGapsFor(TACOMA)!;
     assert.equal(Math.round(tacoma.utilitiesInsurance.spent / 1e4), 1823);
     assert.equal(Math.round(tacoma.utilitiesInsurance.funded / 1e4), 1229);
@@ -66,6 +67,25 @@ describe('cost-gaps data', () => {
     assert.equal(tacoma.safetyNet.hniRequested, 180);
     assert.equal(costGapsFor('17414')!.safetyNet.hniRequested, 317);
     assert.equal(costGapsFor('39007')!.safetyNet.hniRequested, 78);
+  });
+
+  it('keeps the 2024-25 figures the District Explorer shows for that year', () => {
+    // The ones checked against AESD's dashboard and the complaint ($M):
+    // Tacoma utilities 16.07 / 11.93, substitutes 4.70 / 0.81.
+    assert.equal(costGapsPriorJson.schoolYear, '2024-25');
+    const prior = costGapsPriorJson.districts as Record<
+      string,
+      { utilitiesInsurance: { spent: number; funded: number }; substitutes: { spent: number; funded: number } }
+    >;
+    const tacoma = prior[TACOMA];
+    assert.equal(Math.round(tacoma.utilitiesInsurance.spent / 1e4), 1607);
+    assert.equal(Math.round(tacoma.utilitiesInsurance.funded / 1e4), 1193);
+    assert.equal(Math.round(tacoma.substitutes.spent / 1e4), 470);
+    assert.equal(Math.round(tacoma.substitutes.funded / 1e4), 81);
+    assert.equal(costGapsPriorJson.formula.utilitiesPerStudent, 438.43);
+    // One row for each of that year's entities.
+    const codes = yearData('2024-25').districts.map((d) => d.code).sort();
+    assert.deepEqual(Object.keys(prior).sort(), codes);
   });
 
   it('carries the workbook constants the funded figures rest on', () => {
