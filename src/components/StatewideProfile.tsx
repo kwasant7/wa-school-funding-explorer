@@ -174,8 +174,8 @@ export default function StatewideProfile({ year }: { year: string }) {
           </p>
         )}
         <p className="mt-2 text-xs text-ink-muted">
-          OSPI F-196 actuals; fund balances from fiscal.wa.gov. Bars show each
-          year&apos;s revenue minus spending. Fund balances also move with
+          OSPI F-196 actuals. Bars show each year&apos;s revenue minus
+          spending. Fund balances also move with
           money sent to other district funds and prior-year adjustments, so the
           two can differ.
         </p>

@@ -122,7 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="flex items-center gap-3 md:gap-4 flex-wrap">
                 <span
                   className="text-xs text-ink-muted"
-                  title="OSPI published 2025-26 revenue actuals in December 2026. The site stays on 2024-25 until that year's final apportionment file, ending fund balances and AESD figures are out, so every page shows the same year."
+                  title="OSPI published 2025-26 revenue actuals in December 2026. The site stays on 2024-25 until that year's final apportionment file and AESD figures are out, so every page shows the same year."
                 >
                   OSPI data · 2019-20 to 2024-25
                 </span>

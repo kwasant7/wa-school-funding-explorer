@@ -64,10 +64,10 @@ const PUBLISHED_YEARS = [
   The one year districts.json describes. It is joined by district code with
   allocation.json, spending.json, big3.json, cost-gaps.json and levy.json, so
   it has to be the year those describe - not the newest year above. For
-  2025-26 OSPI has published F-196 actuals and enrollment but not the Final
-  apportionment extract, fiscal.wa.gov has no ending fund balances, and AESD's
-  Big 3 dashboard has no actuals, so the comparisons stay on 2024-25. Move this
-  only together with those files.
+  2025-26 OSPI has published F-196 actuals, ending fund balances and
+  enrollment but not the Final apportionment extract, and AESD's Big 3
+  dashboard has no actuals, so the comparisons stay on 2024-25. Move this only
+  together with those files.
 */
 const ANALYSIS_YEAR = '2024-25';
 
@@ -426,7 +426,7 @@ async function revenuesForYear(revenueFile, revenueYear) {
 
 /**
  * Ending total fund balance by year label -> district code. Generated from
- * fiscal.wa.gov's WSFCurrent.xlsm by scripts/build-fund-balance.py (run that
+ * OSPI's F-196 item-number files by scripts/build-fund-balance.py (run that
  * first; output cached at scripts/raw/fund-balance.json).
  */
 let fundBalanceData = {};
@@ -450,8 +450,8 @@ async function loadFundBalance() {
 
 /*
   Two inputs are not always on hand: OSPI rotates the URL of the combined
-  2019-20..2021-22 expenditure file, and fund-balance.json is built by hand
-  from a fiscal.wa.gov workbook. A rebuild without them used to stop (the
+  2019-20..2021-22 expenditure file, and fund-balance.json is built by a
+  separate script, build-fund-balance.py. A rebuild without them used to stop (the
   former) or null every fund balance in every year (the latter). Each now
   keeps the figures already in history.json for the years it cannot
   recompute, and the run says which.
@@ -614,7 +614,7 @@ async function buildYear({ label, enrollmentId, revenueFile, expenditureFile, re
       // priorFundBalance for that.
       surplus: roundedTotal - roundedExp,
       // Ending total fund balance (savings carried forward) and the reserve
-      // ratio (savings ÷ annual spending) from fiscal.wa.gov's WSF workbook.
+      // ratio (savings ÷ annual spending), from OSPI's F-196 item 442.
       fundBalance,
       priorFundBalance,
       reserveRatio:

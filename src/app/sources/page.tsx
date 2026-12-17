@@ -632,16 +632,12 @@ export default function SourcesPage() {
             The <strong className="text-ink">ending fund balance</strong> (a
             district&apos;s savings on hand) and the{' '}
             <strong className="text-ink">reserve ratio</strong> (fund balance ÷
-            spending) are not in OSPI&apos;s bulk revenue/expenditure CSVs, so
-            they come from the state&apos;s own statewide school-finance workbook,{' '}
-            <Ext href="https://fiscal.wa.gov/K12/WSFCurrent.xlsm">
-              WSFCurrent.xlsm
-            </Ext>{' '}
-            (the download behind{' '}
-            <Ext href="https://fiscal.wa.gov/K12/K12FinanceDistrict">
-              fiscal.wa.gov&apos;s K-12 finance page
-            </Ext>
-            ), joined by district code.
+            spending) come from OSPI&apos;s F-196 &ldquo;Actuals - Item
+            Numbers&rdquo; CSVs on the same SAFS page: the general fund&apos;s
+            item 442, &ldquo;Total Fund Balance&rdquo; on the balance sheet.
+            Until December 2026 the site read these balances from
+            fiscal.wa.gov&apos;s school-finance workbook; the two agree to the
+            dollar for every district and year shown here.
             Script: <code className="text-ink">scripts/build-fund-balance.py</code>.
           </p>
           <p>

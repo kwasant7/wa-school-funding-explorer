@@ -27,13 +27,13 @@ both written by `fetch-data.mjs`, and today they are the same:
   one-page PDF, the Policy Simulator and the topic pages. Each names its year
   where it differs from the page's.
 
-Both stay on 2024-25 because, as of 2026-12-11, three sources have no 2025-26
-yet:
+Both stay on 2024-25 because two sources have no 2025-26 yet (as of
+2026-12-11, rechecked 2026-12-16):
 
 | Source | State on 2026-12-11 |
 |---|---|
 | OSPI apportionment "Final Extract" for 2025-26 | Not posted. `2526_Extract_Files.zip` holds the monthly extracts through August 2026 only (2024-25's final extract was posted in January 2026), and the monthly files lay out MSOC differently from the 2024-25 final extract that `build-state-allocation.py` reads. |
-| fiscal.wa.gov `WSFCurrent.xlsm` ending fund balances | Last modified 2026-02-19; ends with 2024-25. 2025-26 `fundBalance` and `reserveRatio` are `null`, and the site shows the end-of-2024-25 balance with its year. |
+| Ending fund balances | No longer a blocker. fiscal.wa.gov's `WSFCurrent.xlsm` still ends with 2024-25 (last modified 2026-02-19), but since 2026-12-16 the site reads balances from OSPI's F-196 item-number files, and the 2025-26 file was posted on 2026-12-08 (318 entities). |
 | AESD Big 3 dashboard | Lists "2025-2026" rows, but they are not actuals: MSOC is 0 for every district and special education does not match the 2025-26 F-196 (Bellevue cost $87.5M there, $78.6M in the F-196). |
 
 Move `ANALYSIS_YEAR` only together with those files. OSPI also lists a 2025-26
@@ -206,20 +206,27 @@ for the year, as those two files total them. It is not the change in fund
 balance: transfers to other funds (capital projects, debt service, buses) sit
 outside the expenditure total, and prior-year adjustments move the balance too.
 
-**Ending fund balance and reserve ratio.** OSPI's public bulk CSVs report
-revenue and expenditure *flows* but not the general fund's ending balance-sheet
-total (item 442 "Total Fund Balance" / item 431 "Unassigned Fund Balance" appear
-only in the smaller-funds extract, not the general fund). The site takes each
-district's ending total fund balance from fiscal.wa.gov's Washington School
+**Ending fund balance and reserve ratio.** The site takes each district's
+ending total fund balance from OSPI's F-196 "Actuals - Item Numbers" CSVs on
+the SAFS page (one row per district, fund and item code): fund 1, item 442,
+"Total Fund Balance" on the balance sheet, which equals item 439, "Net
+Position - Ending".
+[`scripts/build-fund-balance.py`](scripts/build-fund-balance.py) reads them
+into `scripts/raw/fund-balance.json`, downloading any file not yet in
+`scripts/raw/f196-items`, and `fetch-data.mjs` merges each year's balance and
+the prior year's into the district record. The reserve ratio is that balance ÷
+the year's expenditures; the change in savings shown on a profile is this
+year's balance minus last year's.
+
+Until 2026-12-16 the balances came from fiscal.wa.gov's Washington School
 Finance workbook (https://fiscal.wa.gov/K12/WSFCurrent.xlsm, `FundBalance`
-sheet). [`scripts/build-fund-balance.py`](scripts/build-fund-balance.py) reads
-it into `scripts/raw/fund-balance.json`, and `fetch-data.mjs` merges each
-year's balance and the prior year's into the district record. The reserve ratio
-is that balance ÷ the year's expenditures; the change in savings shown on a
-profile is this year's balance minus last year's. The workbook ends with
-2024-25. A year with no balance would carry `null`, and its page would show
-the latest balance labelled with that year (`balanceYear` in
-`src/lib/data.ts`); with the site on 2024-25 that fallback is not used.
+sheet), which adds a year about two months after OSPI posts it. Compared that
+day: all 1,874 district-year balances in `history.json` (2019-20 through
+2024-25) equal item 442 to the dollar. OSPI's files also carry balances the
+workbook did not match to a district - Innovation Schools for 2019-20 and
+2020-21, and the prior-year balance of six district-years. A year with no
+balance carries `null`, and its page shows the latest balance labelled with
+that year (`balanceYear` in `src/lib/data.ts`).
 
 **Join:** finances, Report Card headcount, and funding FTE are matched on the
 5-digit county-district code (`County District Code` ↔ `districtcode` ↔

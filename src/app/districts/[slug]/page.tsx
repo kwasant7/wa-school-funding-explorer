@@ -883,8 +883,8 @@ export default function DistrictPage({ params }: Params) {
               )}
             </p>
             <p className="mt-2 text-sm text-ink-muted">
-              The ending fund balance comes from fiscal.wa.gov&apos;s statewide
-              school-finance workbook.{' '}
+              The ending fund balance comes from the balance sheet in the
+              district&apos;s F-196 report to OSPI.{' '}
               The 60-day benchmark comes from the State Auditor&apos;s Financial
               Intelligence Tool, which adopts the Government Finance Officers
               Association&apos;s two-month guideline. It is not a legal

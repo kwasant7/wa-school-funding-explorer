@@ -600,8 +600,8 @@ function FundBalanceCard({ district: d, year }: { district: District; year: stri
         );
       })()}
       <p className="mt-2 text-xs text-ink-muted">
-        OSPI F-196 actuals; fund balance and reserve ratio from fiscal.wa.gov.
-        Bars show each year&apos;s revenue minus spending. The fund balance also
+        OSPI F-196 actuals. Bars show each year&apos;s revenue minus spending.
+        The fund balance also
         moves with money sent to other district funds and prior-year
         adjustments, so the two can differ.
       </p>
