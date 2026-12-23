@@ -7,6 +7,7 @@ const TABS = [
   { href: '/', label: 'How It Works' },
   { href: '/districts', label: 'District Explorer' },
   { href: '/simulator', label: 'Policy Simulator' },
+  { href: '/2027-bills', label: '2027 Bills' },
   { href: '/take-action', label: 'Take Action' },
   { href: '/resources', label: 'Resources' },
   { href: '/sources', label: 'Sources' },
@@ -19,7 +20,7 @@ export default function TabNav() {
     <nav aria-label="Sections" className="mt-4 md:-mb-px">
       {/*
         Two layouts, because an underline tab row only reads as a tab row when
-        it is one row. Six tabs do not fit 375px, and wrapping them left three
+        it is one row. Seven tabs do not fit 375px, and wrapping them left three
         ragged rows with the underlines of the first two floating in the middle
         of the header, attached to nothing. Scrolling them was worse: iOS hides
         overlay scrollbars, so "Take Action" and "Sources" sat off-screen with
