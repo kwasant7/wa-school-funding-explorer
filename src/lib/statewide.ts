@@ -1,6 +1,6 @@
 import districtsJson from '@/data/districts.json';
 import { BIG3_KEYS, type Big3Key } from '@/lib/big3';
-import { costGapStudents } from '@/lib/cost-gaps';
+import { costGapStudents, costGapTotals } from '@/lib/cost-gaps';
 import { YEARS, yearData, type District } from '@/lib/data';
 import { isCharter, isCompact } from '@/lib/entity';
 import { RESERVE_BENCHMARK_PCT, fundBalanceChange } from '@/lib/reserves';
@@ -189,5 +189,19 @@ export function statewideBig3(): StatewideBig3 {
     entities: programs.sped.districtsCompared,
     students,
     perStudent: students > 0 ? net / students : 0,
+  };
+}
+
+/**
+ * The costs on the last How It Works card, statewide. Never a total: utilities
+ * and insurance are already inside MSOC.
+ */
+export function statewideCosts() {
+  return {
+    sped: programGap('sped'),
+    msoc: programGap('msoc'),
+    utilitiesInsurance: costGapTotals('utilitiesInsurance'),
+    substitutes: costGapTotals('substitutes'),
+    transportation: programGap('transportation'),
   };
 }

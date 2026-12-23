@@ -578,8 +578,10 @@ shoreline nor the lake layer is joined to any funding data.
 ## 6. Enrollment forecast, births and inflation (end of the How It Works tab)
 
 Copied by hand on 2026-12-23 into `src/data/enrollment-prices.json`; state
-funding per student and the Big 3 in those charts are computed from
-`history.json` and `big3.json` in `src/lib/enrollment-prices.ts`.
+funding per student is computed from `history.json` in
+`src/lib/enrollment-prices.ts`. The cost bars come from `big3.json` (special
+education, MSOC, transportation) and `cost-gaps.json` (utilities and insurance,
+which are part of MSOC, and substitutes). They are not added up to one total.
 
 - **Enrollment**: Caseload Forecast Council, Common Schools Enrollment,
   November 2026 forecast, annual average FTE. 2026-27 onward is forecast:
@@ -592,7 +594,7 @@ funding per student and the Big 3 in those charts are computed from
   statewide row.
 - **District lines** (How It Works tab): enrollment is funding FTE and funding
   is state general-fund revenue per funding FTE, both from `history.json`; the
-  Big 3 are from `big3.json`. No line is drawn for a district with fewer than
+  costs are from `big3.json` and `cost-gaps.json`. No line is drawn for a district with fewer than
   10 students in 2019-20, or none. Births are not split by district.
 - **Births**: Department of Health, 2024 Vital Statistics Highlights, by
   calendar year. A class is matched to 2/3 of the births five calendar years

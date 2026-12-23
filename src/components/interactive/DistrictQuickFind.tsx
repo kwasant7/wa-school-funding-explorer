@@ -6,6 +6,7 @@ import { District, LATEST, yearData } from '@/lib/data';
 import { districtPath } from '@/lib/district-slug';
 import { fmtInt, fmtMoney, fmtMoneyFull } from '@/lib/format';
 import { writeSelectedDistrict } from '@/lib/selected-district';
+import { isStatewide, selectionRecord, statewideRecord } from '@/lib/statewide-selection';
 
 export default function DistrictQuickFind({
   onPick,
@@ -21,9 +22,7 @@ export default function DistrictQuickFind({
    */
   initialCode?: string;
 }) {
-  const initial = initialCode
-    ? (yearData(year).districts.find((d) => d.code === initialCode) ?? null)
-    : null;
+  const initial = initialCode ? selectionRecord(initialCode, year) : null;
   const [query, setQuery] = useState(initial?.name ?? '');
   const [picked, setPicked] = useState<District | null>(initial);
   const [open, setOpen] = useState(false);
@@ -35,12 +34,24 @@ export default function DistrictQuickFind({
   const matches = useMemo(() => {
     const q =
       picked && query === picked.name ? '' : query.trim().toLowerCase();
-    return [...data.districts]
-      .filter(
-        (d) =>
-          d.name.toLowerCase().includes(q) || d.county.toLowerCase().includes(q)
-      )
-      .sort((a, b) => a.name.localeCompare(b.name));
+    // Names that start with the search first, then names that contain it, then
+    // counties - the order DistrictCombobox uses. Sorted by name alone, "yakima"
+    // put East Valley (Yakima) first and Yakima's own district last.
+    const rank = (d: District) => {
+      const name = d.name.toLowerCase();
+      if (name.startsWith(q)) return 0;
+      if (name.includes(q)) return 1;
+      return d.county.toLowerCase().includes(q) ? 2 : 3;
+    };
+    const districts = data.districts
+      .map((d) => ({ d, score: rank(d) }))
+      .filter((x) => x.score < 3)
+      .sort((a, b) => a.score - b.score || a.d.name.localeCompare(b.d.name))
+      .map((x) => x.d);
+    // The whole state comes first, on the full list and when it is typed.
+    const state = statewideRecord(year);
+    const wantsState = [state.name.toLowerCase(), 'statewide'].some((name) => name.startsWith(q));
+    return wantsState ? [state, ...districts] : districts;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, year]);
 
@@ -51,7 +62,7 @@ export default function DistrictQuickFind({
   */
   useEffect(() => {
     if (!picked) return;
-    const next = data.districts.find((d) => d.code === picked.code) ?? null;
+    const next = selectionRecord(picked.code, year);
     setPicked(next);
     setQuery(next ? next.name : '');
     onPick?.(next);
@@ -69,12 +80,14 @@ export default function DistrictQuickFind({
   }, []);
 
   const s = data.statewide;
+  const wholeState = isStatewide(picked);
   const diff = picked ? picked.perPupil - s.avgPerPupil : 0;
   const pickDistrict = (district: District) => {
     setPicked(district);
     setQuery(district.name);
     setOpen(false);
-    writeSelectedDistrict(district.code);
+    // The whole state is a view, not the visitor's district: other tabs need a real one.
+    if (!isStatewide(district)) writeSelectedDistrict(district.code);
     onPick?.(district);
   };
 
@@ -93,7 +106,7 @@ export default function DistrictQuickFind({
           snippet, and it sits high enough in the home page's HTML to be picked
           as one. The heading above it stays snippetable. */}
       <p className="mt-1 text-sm text-ink-secondary" data-nosnippet>
-        Choose from the dropdown or type a district or county to narrow the list.
+        Choose from the dropdown or type a district or county to narrow the list. You can also choose the whole state.
       </p>
       <div ref={selectorRef} className="relative mt-3 max-w-md">
         <div className="relative">
@@ -221,11 +234,20 @@ export default function DistrictQuickFind({
                       index === activeIndex ? 'bg-accent-wash' : ''
                     }`}
                   >
-                    <span className="font-medium" data-no-translate>{district.name}</span>
-                    <span className="text-ink-muted" data-no-translate>
-                      {' '}
-                      · {district.county} County
-                    </span>
+                    {isStatewide(district) ? (
+                      <>
+                        <span className="font-medium">{district.name}</span>
+                        <span className="text-ink-muted"> · {'Statewide totals'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-medium" data-no-translate>{district.name}</span>
+                        <span className="text-ink-muted" data-no-translate>
+                          {' '}
+                          · {district.county} County
+                        </span>
+                      </>
+                    )}
                   </button>
                 </li>
               ))
@@ -237,7 +259,13 @@ export default function DistrictQuickFind({
           </ul>
         )}
       </div>
-      {picked && (
+      {/* The tiles would repeat the statewide figures at the top of the page. */}
+      {picked && wholeState && (
+        <p className="anim-rise mt-4 text-sm text-accent-deep font-medium">
+          Everything below now covers the whole state. ↓
+        </p>
+      )}
+      {picked && !wholeState && (
         <div className="anim-rise mt-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="card px-4 py-3">
             <div className="text-xs text-ink-secondary">Total funding</div>

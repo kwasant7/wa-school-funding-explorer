@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import Trans from '@/components/Trans';
 import IndexLines, { type LineSeries } from '@/components/charts/IndexLines';
-import { BIG3_DASHBOARD_URL, BIG3_YEAR, big3For, big3Gap, type Big3Key } from '@/lib/big3';
+import { BIG3_DASHBOARD_URL, BIG3_YEAR, big3For } from '@/lib/big3';
+import { COST_GAPS_FORMULA, costGapsFor, hasMeasure } from '@/lib/cost-gaps';
 import {
   BIRTHS,
   BIRTHS_URL,
@@ -18,7 +19,7 @@ import {
   STATE_PER_STUDENT,
 } from '@/lib/enrollment-prices';
 import { fmtInt, fmtMoney, fmtMoneyFull } from '@/lib/format';
-import type { StatewideBig3 } from '@/lib/statewide';
+import type { ProgramGap } from '@/lib/topic-stats';
 
 /** One meaning per color, the same in all four cards. */
 const STATE = '#1f6fe5';
@@ -32,11 +33,39 @@ const signed = (share: number) => `${share < 0 ? '−' : '+'}${Math.abs(share * 
 const dollars = (n: number) =>
   n >= 1e9 ? `$${(n / 1e9).toFixed(2)}B` : n >= 1e8 ? `$${Math.round(n / 1e6)}M` : fmtMoney(n);
 
-const PROGRAMS: { key: Big3Key; label: string }[] = [
+type CostKey = 'sped' | 'msoc' | 'utilitiesInsurance' | 'substitutes' | 'transportation';
+type Cost = { received: number; spent: number };
+
+/** `part` marks a cost already counted in the one above it, so the two are never added up. */
+const COSTS: { key: CostKey; label: string; part?: boolean }[] = [
   { key: 'sped', label: 'Special education' },
   { key: 'msoc', label: 'Operating costs (MSOC)' },
+  { key: 'utilitiesInsurance', label: 'Utilities & insurance, part of MSOC', part: true },
+  { key: 'substitutes', label: 'Substitutes and temporary staff' },
   { key: 'transportation', label: 'Transportation' },
 ];
+
+const COST_ROW = { className: 'col-span-full grid grid-cols-subgrid py-0.5' };
+const PART_ROW = {
+  className: 'col-span-full ml-1 grid grid-cols-subgrid border-l-2 border-line pl-3',
+};
+
+/** One district's costs; null where OSPI's files have nothing for it. */
+function districtCosts(code: string): Record<CostKey, Cost | null> {
+  const big3 = big3For(code);
+  const gaps = costGapsFor(code);
+  const program = (key: 'sped' | 'msoc' | 'transportation') =>
+    big3 && { received: big3[key].revenue, spent: big3[key].cost };
+  const measure = (key: 'utilitiesInsurance' | 'substitutes') =>
+    gaps && hasMeasure(gaps[key]) ? { received: gaps[key].funded, spent: gaps[key].spent } : null;
+  return {
+    sped: program('sped'),
+    msoc: program('msoc'),
+    utilitiesInsurance: measure('utilitiesInsurance'),
+    substitutes: measure('substitutes'),
+    transportation: program('transportation'),
+  };
+}
 
 function Ext({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -115,8 +144,8 @@ export function EnrollmentPriceIntro() {
   );
 }
 
-/** The statewide Big 3 totals, worked out on the server: they need every district's file. */
-type Statewide = Pick<StatewideBig3, 'programs' | 'net'>;
+/** Statewide funding and cost, added up on the server from every district's file. */
+export type StatewideCosts = Record<CostKey, Pick<ProgramGap, 'allocated' | 'spent'>>;
 type District = { code: string; name: string };
 
 /** Axis steps that keep a chart to a handful of lines, whatever the district's range. */
@@ -146,59 +175,15 @@ const endLabel = (values: (number | null)[]): LineSeries['labels'] => {
   return at < 0 ? [] : [{ at, text: change(values[at] as number), place: 'right' }];
 };
 
-/** "Down 8.7%", "up 2.0%" or "the same", as whole sentences so each can be translated. */
-function Compared({
-  index,
-  wording: [down, up, same],
-}: {
-  index: (number | null)[] | null;
-  /** Down, up and about the same. */
-  wording: [string, string, string];
-}) {
-  const latest = index?.[CPI.years.length - 1];
-  if (latest == null) return <Trans t="Too few students or no data to compare." />;
-  const percent = Math.abs(latest - 100).toFixed(1);
-  const t = percent === '0.0' ? same : latest < 100 ? down : up;
-  return <Trans t={t} values={{ percent: `${percent}%`, year: CPI.years[0] }} />;
-}
-
-/** The color a name has in the chart below it. */
-function Dot({ color }: { color: string }) {
+/** Says why a chart has no line or bars for the district. */
+function Missing({ name, reason }: { name: string; reason: ReactNode }) {
   return (
-    <span
-      aria-hidden="true"
-      className="mr-1.5 inline-block h-3 w-3 rounded-full align-[-1px]"
-      style={{ background: color }}
-    />
-  );
-}
-
-function Both({
-  name,
-  statewide,
-  district,
-}: {
-  name: string;
-  statewide: ReactNode;
-  district: ReactNode;
-}) {
-  return (
-    <>
-      <p>
-        <Dot color={STATE} />
-        <strong className="font-semibold text-ink">
-          <span>Statewide</span>:
-        </strong>{' '}
-        {statewide}
-      </p>
-      <p>
-        <Dot color={DISTRICT} />
-        <strong className="font-semibold text-ink" data-no-translate>
-          {name}:
-        </strong>{' '}
-        {district}
-      </p>
-    </>
+    <p>
+      <strong className="font-semibold text-ink" data-no-translate>
+        {name}:
+      </strong>{' '}
+      {reason}
+    </p>
   );
 }
 
@@ -206,7 +191,11 @@ function Both({
 const coverage = (share: number) =>
   share > 0.99 ? `${(Math.floor(share * 1000) / 10).toFixed(1)}%` : pct(share);
 
-/** How much of a program's cost its funding covered, for the state or one district. */
+/**
+ * How much of a program's cost its funding covered, for the state or one
+ * district. The columns are the list's own, so every bar has the same scale
+ * in every language.
+ */
 function CoverageRow({
   name,
   color,
@@ -221,25 +210,26 @@ function CoverageRow({
   const gap = spent - received;
   const share = spent > 0 ? Math.min(1, received / spent) : 0;
   return (
-    <div className="mt-1">
-      <div className="flex justify-between gap-3 text-[13px] leading-snug">
-        <span className="truncate text-ink-secondary">{name}</span>
-        <span className="whitespace-nowrap">
-          {spent <= 0 ? (
-            <Trans t="No spending" />
-          ) : gap >= 1 ? (
-            <Trans
-              t="{percent} covered, {amount} short"
-              values={{ percent: coverage(share), amount: dollars(gap) }}
-            />
-          ) : gap > -1 ? (
-            <Trans t="Fully covered" />
-          ) : (
-            <Trans t="Covered, with {amount} left" values={{ amount: dollars(-gap) }} />
-          )}
-        </span>
-      </div>
-      <div aria-hidden="true" className="mt-0.5 flex h-[10px] gap-px overflow-hidden rounded-r">
+    <div className="col-span-full mt-1 grid grid-cols-subgrid items-center text-[13px] leading-snug">
+      <span className="truncate text-ink-secondary">{name}</span>
+      <span className="whitespace-nowrap text-right lg:order-last">
+        {spent <= 0 ? (
+          <Trans t="No spending" />
+        ) : gap >= 1 ? (
+          <Trans
+            t="{percent} covered, {amount} short"
+            values={{ percent: coverage(share), amount: dollars(gap) }}
+          />
+        ) : gap > -1 ? (
+          <Trans t="Fully covered" />
+        ) : (
+          <Trans t="Covered, with {amount} left" values={{ amount: dollars(-gap) }} />
+        )}
+      </span>
+      <div
+        aria-hidden="true"
+        className="col-span-2 mt-0.5 flex h-[10px] gap-px overflow-hidden rounded-r lg:col-span-1 lg:mt-0 lg:h-3"
+      >
         {spent > 0 && <span style={{ width: `${share * 100}%`, background: color }} />}
         {spent > 0 && gap >= 1 && (
           <span style={{ width: `${(1 - share) * 100}%`, background: SHORTFALL }} />
@@ -251,6 +241,11 @@ function CoverageRow({
 
 /** Room for "+32.1%" after a line's last point. */
 const RIGHT = 64;
+const NO_FIGURES: ReturnType<typeof districtFigures> = {
+  enrollment: [],
+  kindergarten: [],
+  statePerStudent: [],
+};
 /** A table cell for a figure that can be missing. */
 const cell = (value: number | null | undefined, format: (n: number) => string) =>
   value == null ? '–' : format(value);
@@ -263,8 +258,9 @@ export default function EnrollmentPriceCharts({
   statewide,
   district,
 }: {
-  statewide: Statewide;
-  district: District;
+  statewide: StatewideCosts;
+  /** Null for the whole state, which the statewide lines and bars already show. */
+  district: District | null;
 }) {
   const lastActual = ENROLLMENT.years.indexOf(ENROLLMENT.lastActual);
   const lastYear = ENROLLMENT.years.length - 1;
@@ -272,13 +268,13 @@ export default function EnrollmentPriceCharts({
   const kindergartenIndex = indexed(KINDERGARTEN.students);
   const fundingIndex = indexed(STATE_PER_STUDENT);
   const cpiIndex = indexed(CPI.index);
-  const { programs, net } = statewide;
   const fte = ENROLLMENT.fte.map(fmtInt);
 
-  const name = district.name.replace(/ School District.*$/, '');
+  const name = district?.name.replace(/ School District.*$/, '') ?? '';
   const label = <span data-no-translate>{name}</span>;
-  const own = districtFigures(district.code);
-  const ownBig3 = big3For(district.code);
+  const own = district ? districtFigures(district.code) : NO_FIGURES;
+  const ownCosts = district && districtCosts(district.code);
+  const hasCosts = ownCosts !== null && Object.values(ownCosts).some(Boolean);
   const ownEnrollment = indexedFrom2019(own.enrollment);
   const ownKindergarten = indexedFrom2019(own.kindergarten);
   // Rebased like the others, but dollars have no "too few" first year.
@@ -391,36 +387,32 @@ export default function EnrollmentPriceCharts({
   ];
   const ownBuyingPower =
     ownFunding?.map((v, i) => (v === null ? null : (v / cpiIndex[i]) * 100)) ?? null;
-  const ownShort = ownBig3 ? PROGRAMS.filter(({ key }) => big3Gap(ownBig3[key]) > 0).length : 0;
-
-  const beside = (state: ReactNode, ofDistrict: ReactNode) => (
-    <Both name={name} statewide={state} district={ofDistrict} />
+  const missing = district && (
+    <Missing name={name} reason={<Trans t="Too few students or no data to compare." />} />
   );
   const withName = (t: string) => <Trans t={t} values={{ name: label }} />;
+  /** A table column for the district, left out for the whole state. */
+  const ownColumn = (content: ReactNode) => (district ? [content] : []);
 
   return (
     <>
       <div className="mt-6 grid auto-rows-fr gap-4 md:grid-cols-2">
         <Card
           title="Enrollment is falling again after its 2020 drop"
-          text={beside(
-            <Trans
-              t="The state expects about {count} fewer full-time-equivalent students by {end} than in {start}."
-              values={{
-                count: fmtInt(Math.round(HEADLINES.expectedLoss / 1000) * 1000),
-                end: ENROLLMENT.years[lastYear],
-                start: ENROLLMENT.lastActual,
-              }}
-            />,
-            <Compared
-              index={ownEnrollment}
-              wording={[
-                'Enrollment is down {percent} since {year}.',
-                'Enrollment is up {percent} since {year}.',
-                'Enrollment is about the same as in {year}.',
-              ]}
-            />
-          )}
+          text={
+            <>
+              <p>
+                <Trans
+                  t="The state expects about {count} fewer students by {end}."
+                  values={{
+                    count: fmtInt(Math.round(HEADLINES.expectedLoss / 1000) * 1000),
+                    end: ENROLLMENT.years[lastYear],
+                  }}
+                />
+              </p>
+              {!ownEnrollment && missing}
+            </>
+          }
           source={
             <>
               2019-20 = 100. Sources:{' '}
@@ -443,24 +435,12 @@ export default function EnrollmentPriceCharts({
 
         <Card
           title="Kindergarten fell much faster than births"
-          text={beside(
-            <Trans
-              t="Since {year}, kindergarten is down {kindergarten}. Births for those classes are down about {births}, so fewer births explain only part of it."
-              values={{
-                year: KINDERGARTEN.years[0],
-                kindergarten: pct(HEADLINES.kindergartenDrop),
-                births: pct(HEADLINES.birthsDrop),
-              }}
-            />,
-            <Compared
-              index={ownKindergarten}
-              wording={[
-                'Kindergarten is down {percent} since {year}.',
-                'Kindergarten is up {percent} since {year}.',
-                'Kindergarten is about the same as in {year}.',
-              ]}
-            />
-          )}
+          text={
+            <>
+              <p>Fewer births explain only part of the drop statewide.</p>
+              {!ownKindergarten && missing}
+            </>
+          }
           source={
             <>
               2019-20 = 100. Sources:{' '}
@@ -483,28 +463,20 @@ export default function EnrollmentPriceCharts({
 
         <Card
           title="State funding fell behind Seattle-area inflation"
-          text={beside(
-            <Trans
-              t="State funding buys {percent} less per student than in {year}. The consumer price index (CPI) rose {cpi} in the year to August 2026."
-              values={{
-                percent: pct(HEADLINES.buyingPowerLoss, 1),
-                year: CPI.years[0],
-                cpi: `${CPI_LATEST.percent}%`,
-              }}
-            />,
-            <Compared
-              index={ownBuyingPower}
-              wording={[
-                'State funding buys {percent} less per student than in {year}.',
-                'State funding buys {percent} more per student than in {year}.',
-                'State funding buys about the same per student as in {year}.',
-              ]}
-            />
-          )}
+          text={
+            <>
+              <p>
+                <Trans
+                  t="State funding buys {percent} less per student statewide than in {year}."
+                  values={{ percent: pct(HEADLINES.buyingPowerLoss, 1), year: CPI.years[0] }}
+                />
+              </p>
+              {!ownFunding && missing}
+            </>
+          }
           source={
             <>
-              2019-20 = 100. Sources: OSPI, <Ext href={CPI.url}>Revenue Forecast Council</Ext>,{' '}
-              <Ext href={CPI_LATEST.url}>BLS</Ext>
+              2019-20 = 100. Sources: OSPI, <Ext href={CPI.url}>Revenue Forecast Council</Ext>
             </>
           }
         >
@@ -519,28 +491,23 @@ export default function EnrollmentPriceCharts({
         </Card>
 
         <Card
-          title={
-            <Trans
-              t="Schools are ${amount} million short on the “Big 3”"
-              values={{ amount: String(Math.round(net / 1e6)) }}
-            />
+          title="Funding falls short of what schools actually pay"
+          text={
+            <>
+              <p>
+                <Trans
+                  t="In {year}, all 4 costs ran above their funding statewide."
+                  values={{ year: BIG3_YEAR }}
+                />
+              </p>
+              {district && !hasCosts && (
+                <Missing
+                  name={name}
+                  reason={<Trans t="OSPI has no figures for these programs." />}
+                />
+              )}
+            </>
           }
-          text={beside(
-            <Trans
-              t="In {year}, districts spent more on special education, operating costs and transportation than they received for them."
-              values={{ year: BIG3_YEAR }}
-            />,
-            !ownBig3 ? (
-              <Trans t="OSPI has no figures for these programs." />
-            ) : ownShort > 0 ? (
-              <Trans
-                t="Funding fell short on {count} of the 3 programs."
-                values={{ count: String(ownShort) }}
-              />
-            ) : (
-              <Trans t="Funding covered all 3 programs." />
-            )
-          )}
           source={
             <Trans
               t="MSOC counts state funding only. Source: {source}"
@@ -551,37 +518,35 @@ export default function EnrollmentPriceCharts({
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-secondary">
             <li className="flex items-center gap-2">
               <span aria-hidden="true" className="flex gap-0.5">
-                {(ownBig3 ? [STATE, DISTRICT] : [STATE]).map((color) => (
+                {(hasCosts ? [STATE, DISTRICT] : [STATE]).map((color) => (
                   <span key={color} className="h-[10px] w-4" style={{ background: color }} />
                 ))}
               </span>
-              <span>Funding received</span>
+              <span>Funding</span>
             </li>
             <li className="flex items-center gap-2">
               <span aria-hidden="true" className="h-[10px] w-4" style={{ background: SHORTFALL }} />
               <span>Shortfall</span>
             </li>
           </ul>
-          <ul className="flex flex-1 flex-col justify-evenly">
-            {PROGRAMS.map(({ key, label: program }) => (
-              <li key={key} className="py-0.5">
-                <p className="text-[15px] font-semibold leading-snug">{program}</p>
-                <CoverageRow
-                  name="Statewide"
-                  color={STATE}
-                  received={programs[key].allocated}
-                  spent={programs[key].spent}
-                />
-                {ownBig3 && (
+          <ul className="grid flex-1 grid-cols-[minmax(0,1fr)_auto] content-evenly gap-x-3 lg:grid-cols-[fit-content(8rem)_minmax(0,1fr)_auto]">
+            {COSTS.map(({ key, label: cost, part }) => {
+              const ownCost = ownCosts?.[key];
+              return (
+                <li key={key} {...(part ? PART_ROW : COST_ROW)}>
+                  <p className="col-span-full text-[15px] leading-snug">
+                    {part ? cost : <strong className="font-semibold">{cost}</strong>}
+                  </p>
                   <CoverageRow
-                    name={label}
-                    color={DISTRICT}
-                    received={ownBig3[key].revenue}
-                    spent={ownBig3[key].cost}
+                    name="Statewide"
+                    color={STATE}
+                    received={statewide[key].allocated}
+                    spent={statewide[key].spent}
                   />
-                )}
-              </li>
-            ))}
+                  {ownCost && <CoverageRow name={label} color={DISTRICT} {...ownCost} />}
+                </li>
+              );
+            })}
           </ul>
         </Card>
       </div>
@@ -595,98 +560,104 @@ export default function EnrollmentPriceCharts({
             head={[
               'School year',
               'Enrollment, statewide',
-              withName('Enrollment, {name}'),
+              ...ownColumn(withName('Enrollment, {name}')),
               'Births, statewide (estimated)',
               'Kindergarten, statewide',
-              withName('Kindergarten, {name}'),
+              ...ownColumn(withName('Kindergarten, {name}')),
             ]}
             rows={ENROLLMENT.years.map((year, i) => [
               i > lastActual ? <Trans key="y" t="{year} (forecast)" values={{ year }} /> : year,
               fte[i],
-              cell(own.enrollment[i], (n) => fmtInt(Math.round(n))),
+              ...ownColumn(cell(own.enrollment[i], (n) => fmtInt(Math.round(n)))),
               cell(BIRTHS[i], fmtInt),
               cell(KINDERGARTEN.students[i], fmtInt),
-              cell(own.kindergarten[i], fmtInt),
+              ...ownColumn(cell(own.kindergarten[i], fmtInt)),
             ])}
           />
           <DataTable
             head={[
               'School year',
               'State funding per student, statewide',
-              withName('State funding per student, {name}'),
+              ...ownColumn(withName('State funding per student, {name}')),
               'Buying power compared with 2019-20, statewide',
-              withName('Buying power compared with 2019-20, {name}'),
+              ...ownColumn(withName('Buying power compared with 2019-20, {name}')),
             ]}
             rows={CPI.years.map((year, i) => [
               year,
               fmtMoneyFull(STATE_PER_STUDENT[i]),
-              cell(own.statePerStudent[i], fmtMoneyFull),
+              ...ownColumn(cell(own.statePerStudent[i], fmtMoneyFull)),
               i === 0 ? '0.0%' : signed(BUYING_POWER[i]),
-              i === 0 && ownBuyingPower ? '0.0%' : cell(ownBuyingPower?.[i], change),
+              ...ownColumn(i === 0 && ownBuyingPower ? '0.0%' : cell(ownBuyingPower?.[i], change)),
             ])}
           />
           {[
             {
               id: 'state',
               who: 'Statewide',
-              of: (key: Big3Key) => ({
-                received: programs[key].allocated,
-                spent: programs[key].spent,
+              of: (key: CostKey): Cost | null => ({
+                received: statewide[key].allocated,
+                spent: statewide[key].spent,
               }),
             },
-            ...(ownBig3
-              ? [
-                  {
-                    id: 'district',
-                    who: label,
-                    of: (key: Big3Key) => ({
-                      received: ownBig3[key].revenue,
-                      spent: ownBig3[key].cost,
-                    }),
-                  },
-                ]
+            ...(hasCosts
+              ? [{ id: 'district', who: label, of: (key: CostKey) => ownCosts?.[key] ?? null }]
               : []),
           ].map(({ id, who, of }) => (
             <DataTable
               key={id}
               head={[
-                <Trans key="h" t="Big 3, {year}, {name}" values={{ year: BIG3_YEAR, name: who }} />,
-                'Funding received',
+                <Trans
+                  key="h"
+                  t="Costs and funding, {year}, {name}"
+                  values={{ year: BIG3_YEAR, name: who }}
+                />,
+                'Funding',
                 'Amount spent',
                 'Shortfall',
               ]}
-              rows={PROGRAMS.map(({ key, label: program }) => {
-                const { received, spent } = of(key);
+              rows={COSTS.map(({ key, label: cost }) => {
+                const figures = of(key);
                 return [
-                  program,
-                  fmtMoneyFull(received),
-                  fmtMoneyFull(spent),
-                  fmtMoneyFull(spent - received),
+                  cost,
+                  cell(figures?.received, fmtMoneyFull),
+                  cell(figures?.spent, fmtMoneyFull),
+                  cell(figures && figures.spent - figures.received, fmtMoneyFull),
                 ];
               })}
             />
           ))}
           <p>
-            Vertical axes do not start at zero, except for the Big 3 bars. Births are estimated for
-            each kindergarten class: two thirds of the births five calendar years earlier and one
-            third of the births six years earlier.
+            The line charts&apos; vertical axes do not start at zero. Births are estimated for each
+            kindergarten class: two thirds of the births five calendar years earlier and one third
+            of the births six years earlier.
           </p>
           <p>
             <Trans
-              t="District enrollment is funding FTE, a slightly broader count than the statewide line. By that count, statewide enrollment changed {funding} from 2019-20 to 2025-26, not {statewide}. Births are published statewide, not by school district."
+              t="Enrollment counts full-time-equivalent students. The Seattle-area CPI rose {cpi} in the year to August 2026 ({source})."
               values={{
-                funding: change(FUNDING_FTE_INDEX),
-                statewide: change(stateEnrollment[lastActual]),
+                cpi: `${CPI_LATEST.percent}%`,
+                source: <Ext href={CPI_LATEST.url}>BLS</Ext>,
               }}
             />
           </p>
+          {district && (
+            <p>
+              <Trans
+                t="District enrollment is funding FTE, a slightly broader count than the statewide line. By that count, statewide enrollment changed {funding} from 2019-20 to 2025-26, not {statewide}. Births are published statewide, not by school district."
+                values={{
+                  funding: change(FUNDING_FTE_INDEX),
+                  statewide: change(stateEnrollment[lastActual]),
+                }}
+              />
+            </p>
+          )}
           <p>
             State funding per student is state general-fund revenue divided by funding FTE.
             Inflation is the Seattle-area CPI-U averaged over each state fiscal year, July to June.
           </p>
           <p>
             <Trans
-              t="The Big 3 shortfall is what each program cost minus the funding received for it, added up for all districts, on the definitions of the {dashboard}. Districts that received more than they spent lower the total."
+              t="Each statewide shortfall is the cost minus the funding for it, added up for all districts, on the definitions of the {dashboard}. Districts that received more than they spent lower the total."
               values={{
                 dashboard: (
                   <Ext href={BIG3_DASHBOARD_URL}>
@@ -697,10 +668,20 @@ export default function EnrollmentPriceCharts({
             />
           </p>
           <p>
-            Special education funding includes some federal money. Funding for operating costs comes
-            from the August 2026 apportionment, the last month of the school year; the other figures
-            are year-end actuals. Operating costs are materials, supplies and operating costs
-            (MSOC), such as utilities, insurance and textbooks.
+            Special education funding includes some federal money. Operating costs are materials,
+            supplies and operating costs (MSOC). Utilities and insurance are already counted in
+            MSOC, so do not add the two together. Their funding is the utilities part of the
+            state&apos;s MSOC rate.
+          </p>
+          <p>
+            <Trans
+              t="Substitute funding is the state formula's allowance of {days} substitute days for each funded teacher. The spending can include temporary staff who are not substitutes."
+              values={{ days: String(COST_GAPS_FORMULA.substituteDays) }}
+            />
+          </p>
+          <p>
+            Funding for operating costs and substitutes comes from the August 2026 apportionment,
+            the last month of the school year; the other figures are year-end actuals.
           </p>
         </div>
       </details>

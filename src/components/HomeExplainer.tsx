@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ANALYSIS_YEAR, District, LATEST, districtCount, yearData } from '@/lib/data';
-import EnrollmentPriceCharts, { EnrollmentPriceIntro } from '@/components/EnrollmentPriceCharts';
+import EnrollmentPriceCharts, {
+  EnrollmentPriceIntro,
+  type StatewideCosts,
+} from '@/components/EnrollmentPriceCharts';
 import StatTile from '@/components/StatTile';
 import { districtCountNote } from '@/components/districtCountNote';
 import SourceShareBar from '@/components/charts/SourceShareBar';
@@ -14,9 +17,10 @@ import ClassSizeViz from '@/components/interactive/ClassSizeViz';
 import FundingJourney from '@/components/interactive/FundingJourney';
 import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
 import { yearData as yearDataFor } from '@/lib/data';
-import type { StatewideBig3 } from '@/lib/statewide';
+import { isStatewide, selectionRecord } from '@/lib/statewide-selection';
 import {
   DEFAULT_DISTRICT_CODE,
+  STATEWIDE_CODE,
   initialDistrictCode,
   writeSelectedDistrict,
 } from '@/lib/selected-district';
@@ -32,10 +36,10 @@ function ModelYearNote({ year }: { year: string }) {
 }
 
 export default function HomeExplainer({
-  statewideBig3,
+  statewideCosts,
 }: {
-  /** Added up on the server, so every district's cost files stay out of this bundle. */
-  statewideBig3: Pick<StatewideBig3, 'programs' | 'net'>;
+  /** Added up on the server from every district's figures. */
+  statewideCosts: StatewideCosts;
 }) {
   const [year, setYear] = useState(LATEST);
   /*
@@ -76,9 +80,10 @@ export default function HomeExplainer({
   */
   const modelRecord =
     selectedDistrict && year === LATEST && ANALYSIS_YEAR !== LATEST
-      ? yearData(ANALYSIS_YEAR).districts.find((d) => d.code === selectedDistrict.code) ?? null
+      ? selectionRecord(selectedDistrict.code, ANALYSIS_YEAR)
       : null;
   const modelYear = modelRecord ? ANALYSIS_YEAR : year;
+  const wholeState = isStatewide(selectedDistrict);
 
   /*
     Publish this page's state to the assistant. Selection here is a District
@@ -101,7 +106,7 @@ export default function HomeExplainer({
     writeSelectedDistrict(null);
   }, []);
   useAssistantYear(year, setYear);
-  useAssistantDistrict(selectedDistrict?.code ?? null, {
+  useAssistantDistrict(wholeState ? null : (selectedDistrict?.code ?? null), {
     select: selectDistrict,
     clear: clearDistrict,
   });
@@ -165,7 +170,13 @@ export default function HomeExplainer({
       <section data-assistant-section="funding-sources" className="pb-8">
         <div className="card p-5 md:p-6">
           <h2 className="text-lg md:text-xl font-bold">
-            How <span data-no-translate>{selectedDistrict.name}</span>&apos;s funding is split
+            {wholeState ? (
+              "How Washington's school funding is split"
+            ) : (
+              <>
+                How <span data-no-translate>{selectedDistrict.name}</span>&apos;s funding is split
+              </>
+            )}
           </h2>
           <p className="mt-1 text-sm text-ink-secondary">
             Actual {year} general-fund revenue by source. Tap or hover the bar for
@@ -177,7 +188,9 @@ export default function HomeExplainer({
         </div>
       </section>
 
-      {/* Model explainer -> builder */}
+      {/* Model explainer -> builder. It and the seven steps walk through one
+          district, so the whole state skips both. */}
+      {!wholeState && (
       <section data-assistant-section="prototypical-model" className="py-6">
         <h2 className="text-2xl md:text-3xl font-bold">
           How the formula funds <span data-no-translate>{selectedDistrict.name}</span>
@@ -283,8 +296,10 @@ export default function HomeExplainer({
           <ClassSizeViz />
         </div>
       </section>
+      )}
 
       {/* Steps */}
+      {!wholeState && (
       <section data-assistant-section="funding-journey" className="py-8">
         <h2 className="text-2xl md:text-3xl font-bold">
           How state money reaches <span data-no-translate>{selectedDistrict.name}</span>, in 7 steps
@@ -297,13 +312,17 @@ export default function HomeExplainer({
         {modelYear !== year && <ModelYearNote year={modelYear} />}
         <FundingJourney district={modelRecord ?? selectedDistrict} year={modelYear} />
       </section>
+      )}
 
       <section data-assistant-section="enrollment-prices" className="py-8">
         <h2 className="text-2xl md:text-3xl font-bold">Fewer students, higher prices</h2>
         <p className="mt-2 max-w-3xl text-ink-secondary">
           <EnrollmentPriceIntro />
         </p>
-        <EnrollmentPriceCharts statewide={statewideBig3} district={selectedDistrict} />
+        <EnrollmentPriceCharts
+          statewide={statewideCosts}
+          district={wholeState ? null : selectedDistrict}
+        />
       </section>
 
       {/* CTA */}
@@ -314,12 +333,12 @@ export default function HomeExplainer({
             state, which is not what this card promises.
           */}
           <Link
-            href={`/districts?d=${selectedDistrict.code}`}
+            href={`/districts?d=${wholeState ? STATEWIDE_CODE : selectedDistrict.code}`}
             className="card p-5 hover:border-accent transition-colors group"
           >
             <p className="text-xs text-ink-muted">Next up</p>
             <h3 className="mt-1 font-bold group-hover:text-accent">
-              Explore your district&apos;s numbers →
+              {wholeState ? 'Explore the statewide numbers →' : <>Explore your district&apos;s numbers →</>}
             </h3>
           </Link>
           <Link href="/simulator" className="card p-5 hover:border-accent transition-colors group">

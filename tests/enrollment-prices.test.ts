@@ -22,7 +22,7 @@ import {
   STATE_PER_STUDENT,
 } from '@/lib/enrollment-prices';
 import kindergartenByDistrict from '@/data/kindergarten-districts.json';
-import { statewideBig3 } from '@/lib/statewide';
+import { statewideCosts } from '@/lib/statewide';
 import { YEARS } from '@/lib/years';
 
 describe('enrollment, births and inflation', () => {
@@ -43,13 +43,14 @@ describe('enrollment, births and inflation', () => {
     assert.ok(HEADLINES.expectedLoss > 0);
     assert.ok(HEADLINES.kindergartenDrop > 2 * HEADLINES.birthsDrop);
     assert.ok(HEADLINES.buyingPowerLoss > 0);
-    const big3 = statewideBig3();
-    for (const program of Object.values(big3.programs)) assert.ok(program.gap > 0);
+    const costs = Object.values(statewideCosts());
+    assert.equal(costs.length, 5);
+    for (const cost of costs) assert.ok(cost.gap > 0);
   });
 
   it('names the month of the latest inflation figure in the text', () => {
     const charts = readFileSync('src/components/EnrollmentPriceCharts.tsx', 'utf8');
-    assert.ok(charts.includes(`in the year to ${CPI_LATEST.month}.`));
+    assert.ok(charts.includes(`in the year to ${CPI_LATEST.month} (`));
   });
 
   it('rounds to the figures checked against the sources in December 2026', () => {
@@ -62,7 +63,17 @@ describe('enrollment, births and inflation', () => {
       BUYING_POWER.map((v) => (v * 100).toFixed(1)),
       ['0.0', '-1.8', '-8.1', '-8.0', '-7.3', '-3.7', '-3.6']
     );
-    assert.equal(Math.round(statewideBig3().net / 1e6), 816);
+    const costs = statewideCosts();
+    assert.deepEqual(
+      [
+        costs.sped,
+        costs.msoc,
+        costs.utilitiesInsurance,
+        costs.substitutes,
+        costs.transportation,
+      ].map((c) => Math.round(c.gap / 1e6)),
+      [533, 190, 158, 190, 93]
+    );
   });
 
   it('has district kindergarten counts that add up to the statewide ones', () => {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import HomeExplainer from '@/components/HomeExplainer';
 import JsonLd from '@/components/JsonLd';
 import { datasetJsonLd, pageMetadata, websiteJsonLd } from '@/lib/site-metadata';
-import { statewideBig3 } from '@/lib/statewide';
+import { statewideCosts } from '@/lib/statewide';
 import { LATEST, YEARS } from '@/lib/years';
 
 /*
@@ -31,7 +31,6 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function HomePage() {
-  const { programs, net } = statewideBig3();
   return (
     <>
       <JsonLd
@@ -47,7 +46,7 @@ export default function HomePage() {
         ]}
       />
 
-      <HomeExplainer statewideBig3={{ programs, net }} />
+      <HomeExplainer statewideCosts={statewideCosts()} />
     </>
   );
 }

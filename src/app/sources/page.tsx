@@ -826,7 +826,7 @@ export default function SourcesPage() {
           </p>
           <p>
             <Trans
-              t="Inflation is the Seattle-area consumer price index (CPI-U), averaged over each state fiscal year by the {erfc}. The latest yearly change comes from the {bls}. State funding per student and the Big 3 come from the same files as the rest of this site."
+              t="Inflation is the Seattle-area consumer price index (CPI-U), averaged over each state fiscal year by the {erfc}. The latest yearly change comes from the {bls}. State funding per student and the program costs come from the same files as the rest of this site."
               values={{
                 erfc: <Ext href={CPI.url}><Trans t="Economic and Revenue Forecast Council" /></Ext>,
                 bls: <Ext href={CPI_LATEST.url}><Trans t="Bureau of Labor Statistics" /></Ext>,
