@@ -277,7 +277,7 @@ export default function DistrictQuickFind({
             <div className="text-2xl font-bold">{fmtMoneyFull(picked.perPupil)}</div>
             <div className={`text-xs mt-0.5 ${diff >= 0 ? 'text-good' : 'text-critical'}`}>
               {diff >= 0 ? '+' : '−'}
-              {fmtMoneyFull(Math.abs(diff)).slice(1)} vs state average
+              {fmtMoneyFull(Math.abs(diff))} vs state average
             </div>
             <div className="text-xs text-ink-muted mt-1">
               Both figures use funding FTE, the same denominator
