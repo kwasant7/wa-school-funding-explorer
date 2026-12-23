@@ -305,6 +305,13 @@ export const KNOWLEDGE: readonly Chunk[] = [
     keywords: ['msoc', 'materials', 'supplies', 'operating', 'utilities', 'insurance', 'technology', 'textbooks', 'curriculum'],
   },
   {
+    id: 'enrollment-prices',
+    title: 'Falling enrollment, births and inflation',
+    text: "Washington pays its schools mostly by the student, so a district whose enrollment falls receives less state money even when its costs do not fall with it. The state's Caseload Forecast Council forecasts further statewide enrollment declines. Fewer births explain only part of the drop: kindergarten has fallen much faster than the births that match those classes. Since 2019-20, state funding per student has risen more slowly than the Seattle-area consumer price index, so it buys less. The figures, their sources and the statewide Big 3 shortfall are in the 'Fewer students, higher prices' section near the end of the How It Works tab, where the charts set the chosen district beside the whole state. Births are matched to a kindergarten class by an estimate, and a different price index would give a different measure of buying power.",
+    sourceIds: ['site-home', 'site-sources'],
+    keywords: ['enrollment', 'falling', 'decline', 'declining', 'birth', 'births', 'birth rate', 'kindergarten', 'inflation', 'cpi', 'prices', 'buying power', 'forecast'],
+  },
+  {
     id: 'substitutes',
     title: 'Substitute teacher funding',
     text: "The prototypical school model funds substitute teachers at four days per funded teacher, at a daily rate the state budget sets each year. The allowance is part of the basic education allocation, not a separate grant, and nothing ties it to actual sick leave, training days or long-term absences. Statewide, districts' pay for substitutes and other temporary school staff runs several times the allowance; each district's own figures are in the 'Beyond the Big 3' block on its page, for the one school year the site holds. The spending figure counts all temporary pay for teachers and other school staff, so it can include temporary staff who are not substitutes.",

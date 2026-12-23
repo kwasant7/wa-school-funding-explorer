@@ -26,6 +26,11 @@ Definitions (general fund only):
   Transportation     cost     F-196 program 99.
                      funding  every revenue code ending in 99 (state 4199,
                               other agencies 4399, other districts 7199).
+                     Both fundings also carry where the money came from, by the
+                     first digit of the revenue code, as the rest of the site
+                     sorts revenue: 3/4 state (other state agencies' 4321 and
+                     4399 included), 5/6 federal; whatever is left is other,
+                     nearly all payments from other districts.
   MSOC               cost     objects 5/7/8/9 in programs
                               01/02/03/31/34/55/65/74/97, less athletics
                               (activity 28), less NCES 321/322/511/519/565/569/
@@ -41,7 +46,9 @@ Definitions (general fund only):
                               rate with no MSOC line of their own: ALE FTE x
                               the regular MSOC rate (M80), and grade 9-12 ALE
                               FTE x 8% of the lab science (grade 9-12
-                              additional) MSOC rate (M81).
+                              additional) MSOC rate (M81). All of it is
+                              state money. Districts also spend levy and other
+                              money on MSOC, but no revenue code marks it.
   Students           Header sheet: K-12 regular enrollment (Z271, 043A, 045A,
                      047A, 049A, 051A) + ALE FTE (A18-A20) + transition to
                      kindergarten (TKZ271). No Running Start, no dropout
@@ -126,6 +133,7 @@ YEARS = {
 
 SPED_PROGRAMS = {'21', '24'}
 TRANSPORTATION_PROGRAM = '99'
+GOVERNMENT = {'3': 'state', '4': 'state', '5': 'federal', '6': 'federal'}
 MSOC_PROGRAMS = {'01', '02', '03', '31', '34', '55', '65', '74', '97'}
 MSOC_OBJECTS = {'5', '7', '8', '9'}
 MSOC_EXCLUDED_ACTIVITY = '28'
@@ -180,7 +188,8 @@ def ensure_inputs(year):
 
 def f196(year):
     """Per-district F-196 sums: special education, transportation and MSOC cost,
-    the non-high payment, and special education and transportation funding."""
+    the non-high payment, and special education and transportation funding, in
+    total and from the state and federal governments ('sped state', ...)."""
     f196_year = year['f196Year']
     cost = defaultdict(lambda: defaultdict(float))
     with open(os.path.join(RAW, year['expDetail']), encoding='utf-8-sig', newline='') as handle:
@@ -216,7 +225,12 @@ def f196(year):
             ending = row['Revenue Code'].strip()[-2:]
             key = 'sped' if ending in SPED_PROGRAMS else 'transportation' if ending == TRANSPORTATION_PROGRAM else None
             if key:
-                funding[code_of(row['County District Code'])][key] += float(row['Amount'] or 0)
+                received = funding[code_of(row['County District Code'])]
+                amount = float(row['Amount'] or 0)
+                received[key] += amount
+                government = GOVERNMENT.get(row['Revenue Code'].strip()[0])
+                if government:
+                    received[f'{key} {government}'] += amount
     return cost, funding
 
 
@@ -295,10 +309,17 @@ def build(school_year, year):
             + ale_high * lab_science_rate * ALE_LAB_SCIENCE_SHARE
         )
         districts[code] = {
-            'sped': {'revenue': money(received['sped']), 'cost': money(spent['sped'])},
+            'sped': {
+                'revenue': money(received['sped']),
+                'state': money(received['sped state']),
+                'federal': money(received['sped federal']),
+                'cost': money(spent['sped']),
+            },
             'students': money(students),
             'transportation': {
                 'revenue': money(received['transportation']),
+                'state': money(received['transportation state']),
+                'federal': money(received['transportation federal']),
                 'cost': money(spent['transportation']),
             },
             'msoc': {

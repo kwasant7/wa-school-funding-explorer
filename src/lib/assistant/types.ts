@@ -52,6 +52,7 @@ export const ALLOWED_SECTIONS = [
   'funding-sources',
   'prototypical-model',
   'funding-journey',
+  'enrollment-prices',
   'district-stats',
   'fund-balance',
   'trends',

@@ -10,7 +10,15 @@
  */
 import big3Json from '@/data/big3.json';
 
-export type Big3Program = { revenue: number; cost: number };
+export type Big3Program = {
+  revenue: number;
+  /** Of `revenue`, by who paid it. MSOC has neither: all of it is state money. */
+  state?: number;
+  federal?: number;
+  cost: number;
+};
+/** Where a program's funding came from. The three add up to it. */
+export type Big3Sources = { state: number; federal: number; other: number };
 export type Big3Key = 'sped' | 'transportation' | 'msoc';
 export type Big3Record = Record<Big3Key, Big3Program> & {
   /** K-12 basic plus alternative learning students, without Running Start. */
@@ -30,6 +38,12 @@ export const BIG3_KEYS: readonly Big3Key[] = ['sped', 'transportation', 'msoc'];
 /** The district's Big 3 figures, or null where AESD's dashboard has no line for it. */
 export function big3For(code: string): Big3Record | null {
   return BIG3[code] ?? null;
+}
+
+/** The funding by who paid it; `other` is mostly payments from other districts. */
+export function big3Sources(program: Big3Program): Big3Sources {
+  const { revenue, state = revenue, federal = 0 } = program;
+  return { state, federal, other: revenue - state - federal };
 }
 
 /** What the program costs beyond its funding; negative when funding covers it. */

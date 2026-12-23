@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ANALYSIS_YEAR, District, LATEST, districtCount, yearData } from '@/lib/data';
+import EnrollmentPriceCharts, { EnrollmentPriceIntro } from '@/components/EnrollmentPriceCharts';
 import StatTile from '@/components/StatTile';
 import { districtCountNote } from '@/components/districtCountNote';
 import SourceShareBar from '@/components/charts/SourceShareBar';
@@ -13,6 +14,7 @@ import ClassSizeViz from '@/components/interactive/ClassSizeViz';
 import FundingJourney from '@/components/interactive/FundingJourney';
 import { useAssistantDistrict, useAssistantYear } from '@/lib/assistant/store';
 import { yearData as yearDataFor } from '@/lib/data';
+import type { StatewideBig3 } from '@/lib/statewide';
 import {
   DEFAULT_DISTRICT_CODE,
   initialDistrictCode,
@@ -29,7 +31,12 @@ function ModelYearNote({ year }: { year: string }) {
   );
 }
 
-export default function HomeExplainer() {
+export default function HomeExplainer({
+  statewideBig3,
+}: {
+  /** Added up on the server, so every district's cost files stay out of this bundle. */
+  statewideBig3: Pick<StatewideBig3, 'programs' | 'net'>;
+}) {
   const [year, setYear] = useState(LATEST);
   /*
     Opens on the default district rather than on none, so the page the server
@@ -291,6 +298,13 @@ export default function HomeExplainer() {
         <FundingJourney district={modelRecord ?? selectedDistrict} year={modelYear} />
       </section>
 
+      <section data-assistant-section="enrollment-prices" className="py-8">
+        <h2 className="text-2xl md:text-3xl font-bold">Fewer students, higher prices</h2>
+        <p className="mt-2 max-w-3xl text-ink-secondary">
+          <EnrollmentPriceIntro />
+        </p>
+        <EnrollmentPriceCharts statewide={statewideBig3} district={selectedDistrict} />
+      </section>
 
       {/* CTA */}
       <section className="py-8">

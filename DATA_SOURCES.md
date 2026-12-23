@@ -373,6 +373,12 @@ The definitions:
 - **Transportation** - cost is program 99; funding is every revenue code ending
   in 99 (state operations 4199, other state agencies 4399, payments from other
   districts 7199).
+- **Who paid** - `state` and `federal` in `big3.json` split the funding for
+  those two by the first digit of the revenue code, like the categories above:
+  3/4 state (4321 and 4399 are other *state* agencies), 5/6 federal; the rest,
+  nearly all 7121 and 7199, is "Other" on the How It Works card. MSOC funding is
+  the state allocation alone. Districts also spend levy and other local money on
+  MSOC, but no F-196 revenue code marks it, so no figure for it can be given.
 - **MSOC** (Materials, Supplies, and Operating Costs) - cost is the same
   expenditure scope as `build-program-spending.mjs`'s "MSOC (Big 3)", with
   contracted ALE teaching left in. Funding is the extract's general-education
@@ -575,7 +581,72 @@ shoreline nor the lake layer is joined to any funding data.
 - **HB 2049 (2025)** - local levy authority:
   https://app.leg.wa.gov/billsummary?BillNumber=2049&Year=2025
 
-## 6. Known caveats
+## 6. Enrollment forecast, births and inflation (end of the How It Works tab)
+
+Copied by hand on 2026-12-23 into `src/data/enrollment-prices.json`; state
+funding per student and the Big 3 in those charts are computed from
+`history.json` and `big3.json` in `src/lib/enrollment-prices.ts`.
+
+- **Enrollment**: Caseload Forecast Council, Common Schools Enrollment,
+  November 2026 forecast, annual average FTE. 2026-27 onward is forecast:
+  https://cfc.wa.gov/sites/default/files/Handouts/Common_Schools_Enrollment.pdf
+- **Kindergarten**: OSPI Report Card Enrollment, state rows, Kindergarten plus
+  Half-Day Kindergarten, October headcount (2025-26:
+  https://data.wa.gov/d/wvqy-yp3m; each earlier year has its own dataset). The
+  same counts by district are in `src/data/kindergarten-districts.json`
+  (`scripts/fetch-kindergarten.mjs`). They add up to about 0.1% more than the
+  statewide row.
+- **District lines** (How It Works tab): enrollment is funding FTE and funding
+  is state general-fund revenue per funding FTE, both from `history.json`; the
+  Big 3 are from `big3.json`. No line is drawn for a district with fewer than
+  10 students in 2019-20, or none. Births are not split by district.
+- **Births**: Department of Health, 2024 Vital Statistics Highlights, by
+  calendar year. A class is matched to 2/3 of the births five calendar years
+  before it starts and 1/3 of those six years before. This is an estimate:
+  https://doh.wa.gov/sites/default/files/2026-04/422-099-2024-2010-VitalStatHighlights.pdf
+- **Inflation**: Seattle-area CPI-U, state fiscal-year averages from the
+  Economic and Revenue Forecast Council. FY2020-21 are from its November 2022
+  forecast, FY2022-25 from November 2025 and FY2026 from September 2026:
+  https://erfc.wa.gov/sites/default/files/2026-10/sep26pub.pdf
+- **Latest 12-month inflation**: Bureau of Labor Statistics, Seattle area:
+  https://www.bls.gov/regions/west/news-release/consumerpriceindex_seattle.htm
+
+To update: the Council forecasts enrollment in November, February and June;
+add a school year to every list at once, and change the forecast's name in the
+chart's legend.
+
+## 7. Bills filed for the 2027 session (2027 Bills tab)
+
+The Legislature's prefiled list held 295 measures when read on December 22,
+2026 (HB 1000-1136, HJM 4000-4001, HJR 4200-4204, SB 5000-5148, SJM 8000,
+SJR 8200): https://app.leg.wa.gov/billinfo/prefiled.aspx. The texts were read at
+`https://lawfilesext.leg.wa.gov/biennium/2027-28/Htm/Bills/`. No fiscal note was
+posted, so every amount is this project's own estimate.
+
+`scripts/build-bills-2027.py` applies five bills to figures already on the site
+and writes `src/data/bills-2027.json`. Its docstring gives each formula, what is
+left out, and the checks. Statewide, in a year:
+
+| Bill | Amount | Rests on |
+| --- | --- | --- |
+| SB 5131 levies and LEA | +$318.1M state aid, +$48.5M levies | 2027 levy file, 2025-26 allocations, Department of Revenue county ratios |
+| SB 5116 insurance and utilities rate | +$300.6M | $1,964.80 instead of $1,700.97 per student in 2027-28 |
+| SB 5146 insurance and utilities at cost | up to $168.7M | 2025-26 spending above $489.78 per student, three-year student average |
+| SB 5107 transportation safety net | up to $98.7M | 2025-26 transportation cost less revenue; the bill sets no amount |
+| HB 1114 federal forest money | +$8.2M | 2025-26 deduction, a high year |
+
+- **Department of Revenue ratios** (2025 ratios for 2026 taxes):
+  https://dor.wa.gov/sites/default/files/2026-01/2025-ratios-2026-taxes.pdf
+- **OSPI 2027-29 budget request** (2.7% inflation for 2027-28, and its own price
+  for the SB 5116 rule):
+  https://ospi.k12.wa.us/sites/default/files/2026-09/2027-29-biennial-operating-budget-request-_legal-basic-ed.pdf
+
+The tab opens on the statewide amounts and, for a district the visitor picks,
+adds its amount and the steps that lead to it.
+`src/components/bills-2027-other.ts` lists the money bills with no amount. To update: re-read the prefiled list and each bill's status, then change
+the dates and "no hearing or vote yet" on the page.
+
+## 8. Known caveats
 
 - **Two enrollment measures are intentional.** “Students” is October
   headcount; per-student funding divides general-fund revenues by final

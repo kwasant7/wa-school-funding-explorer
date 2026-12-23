@@ -1,0 +1,33 @@
+{
+  "retrieved": "2026-12-23",
+  "enrollment": {
+    "source": "Washington Caseload Forecast Council, Common Schools Enrollment, November 2026 forecast (annual average FTE)",
+    "url": "https://cfc.wa.gov/sites/default/files/Handouts/Common_Schools_Enrollment.pdf",
+    "years": ["2019-20", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26", "2026-27", "2027-28", "2028-29"],
+    "fte": [1101758, 1060586, 1057179, 1063391, 1061986, 1063813, 1053149, 1037737, 1025964, 1014310],
+    "lastActual": "2025-26"
+  },
+  "kindergarten": {
+    "source": "OSPI Report Card Enrollment, statewide rows, Kindergarten plus Half-Day Kindergarten (October headcount; Transition to Kindergarten not included)",
+    "url": "https://data.wa.gov/d/wvqy-yp3m",
+    "years": ["2019-20", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"],
+    "students": [82947, 70977, 78640, 78406, 76359, 71443, 69583]
+  },
+  "births": {
+    "source": "Washington State Department of Health, 2024 Vital Statistics Highlights (DOH 422-099), births to state residents by calendar year",
+    "url": "https://doh.wa.gov/sites/default/files/2026-04/422-099-2024-2010-VitalStatHighlights.pdf",
+    "byYear": { "2013": 86566, "2014": 88561, "2015": 89000, "2016": 90489, "2017": 87508, "2018": 86046, "2019": 84918, "2020": 83101 }
+  },
+  "cpi": {
+    "source": "Economic and Revenue Forecast Council, fiscal-year average of the Seattle-area CPI-U (1982-84 = 1.0). Fiscal 2020-2021 from the November 2022 forecast, 2022-2025 from November 2025, 2026 from September 2026",
+    "url": "https://erfc.wa.gov/sites/default/files/2026-10/sep26pub.pdf",
+    "years": ["2019-20", "2020-21", "2021-22", "2022-23", "2023-24", "2024-25", "2025-26"],
+    "index": [2.803, 2.871, 3.089, 3.331, 3.483, 3.575, 3.703]
+  },
+  "cpiLatest": {
+    "source": "Bureau of Labor Statistics, Seattle area CPI-U, 12-month change",
+    "url": "https://www.bls.gov/regions/west/news-release/consumerpriceindex_seattle.htm",
+    "month": "August 2026",
+    "percent": 4.4
+  }
+}
