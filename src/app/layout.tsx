@@ -47,6 +47,7 @@ const googleSans = localFont({
 */
 const GUIDES = [
   { href: '/washington-school-funding', label: 'How Washington funds K-12 schools' },
+  { href: '/fewer-students-higher-prices', label: 'Fewer students, higher prices' },
   { href: '/prototypical-school-funding-model', label: 'The prototypical school model' },
   { href: '/special-education-funding', label: 'Special education funding' },
   { href: '/school-levies-and-lea', label: 'Levies and Local Effort Assistance' },

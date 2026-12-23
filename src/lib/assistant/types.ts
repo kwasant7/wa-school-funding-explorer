@@ -32,6 +32,7 @@ export const ALLOWED_ROUTES = [
   '/sources',
   '/lea',
   '/washington-school-funding',
+  '/fewer-students-higher-prices',
   '/prototypical-school-funding-model',
   '/msoc-funding',
   '/special-education-funding',

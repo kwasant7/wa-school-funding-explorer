@@ -142,6 +142,21 @@ export default function HomeExplainer() {
         </div>
       </section>
 
+      <section className="pb-8">
+        <Link
+          href="/fewer-students-higher-prices"
+          className="card block p-5 hover:border-accent transition-colors group"
+        >
+          <h2 className="text-lg font-bold group-hover:text-accent">
+            Fewer students, higher prices →
+          </h2>
+          <p className="mt-1 text-sm text-ink-secondary">
+            Enrollment is falling and costs are rising. See four charts on what
+            that means for school funding.
+          </p>
+        </Link>
+      </section>
+
       {/* Personalize */}
       <section data-assistant-section="district-picker" className="pb-8">
         <DistrictQuickFind

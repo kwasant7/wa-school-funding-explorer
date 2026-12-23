@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { OVERSIGHT_CHECKED_ON } from '@/data/oversight';
 import JsonLd from '@/components/JsonLd';
+import Trans from '@/components/Trans';
 import {
   breadcrumbJsonLd,
   pageMetadata,
@@ -16,6 +18,7 @@ import {
   COST_GAPS_YEAR,
   SAFETY_NET_YEAR,
 } from '@/lib/cost-gaps';
+import { BIRTHS_URL, CPI, CPI_LATEST, ENROLLMENT, KINDERGARTEN } from '@/lib/enrollment-prices';
 
 
 const LEA = levyData.assumptions;
@@ -802,8 +805,34 @@ export default function SourcesPage() {
         </div>
       </section>
 
+      <section className="mt-10">
+        <h2 className="text-2xl font-bold">6 · Enrollment forecast, births and inflation</h2>
+        <div className="mt-4 card p-5 md:p-6 space-y-3 text-ink-secondary">
+          <p>
+            <Trans
+              t="The {page} page uses the enrollment history and November 2026 forecast of the {cfc}, births by calendar year from the {doh}, and kindergarten counts from the {ospi}."
+              values={{
+                page: <Link className="text-accent hover:underline" href="/fewer-students-higher-prices"><Trans t="Fewer students, higher prices" /></Link>,
+                cfc: <Ext href={ENROLLMENT.url}><Trans t="Caseload Forecast Council" /></Ext>,
+                doh: <Ext href={BIRTHS_URL}><Trans t="Department of Health" /></Ext>,
+                ospi: <Ext href={KINDERGARTEN.url}><Trans t="OSPI Report Card" /></Ext>,
+              }}
+            />
+          </p>
+          <p>
+            <Trans
+              t="Inflation is the Seattle-area consumer price index (CPI-U), averaged over each state fiscal year by the {erfc}. The latest yearly change comes from the {bls}. State funding per student and the Big 3 come from the same files as the rest of this site."
+              values={{
+                erfc: <Ext href={CPI.url}><Trans t="Economic and Revenue Forecast Council" /></Ext>,
+                bls: <Ext href={CPI_LATEST.url}><Trans t="Bureau of Labor Statistics" /></Ext>,
+              }}
+            />
+          </p>
+        </div>
+      </section>
+
       <section className="mt-10 mb-4">
-        <h2 className="text-2xl font-bold">6 · Known caveats</h2>
+        <h2 className="text-2xl font-bold">7 · Known caveats</h2>
         <div className="mt-4 card p-5 md:p-6">
           {/* CSS columns rather than a grid: the caveats vary a lot in length,
               so letting them flow balances the two columns automatically. */}

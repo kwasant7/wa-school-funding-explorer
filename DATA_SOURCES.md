@@ -575,7 +575,34 @@ shoreline nor the lake layer is joined to any funding data.
 - **HB 2049 (2025)** - local levy authority:
   https://app.leg.wa.gov/billsummary?BillNumber=2049&Year=2025
 
-## 6. Known caveats
+## 6. Enrollment forecast, births and inflation (`/fewer-students-higher-prices`)
+
+Copied by hand on 2026-12-23 into `src/data/enrollment-prices.json`; state
+funding per student and the Big 3 on that page are computed from
+`history.json` and `big3.json` in `src/lib/enrollment-prices.ts`.
+
+- **Enrollment**: Caseload Forecast Council, Common Schools Enrollment,
+  November 2026 forecast, annual average FTE. 2026-27 onward is forecast:
+  https://cfc.wa.gov/sites/default/files/Handouts/Common_Schools_Enrollment.pdf
+- **Kindergarten**: OSPI Report Card Enrollment, state rows, Kindergarten plus
+  Half-Day Kindergarten, October headcount (2025-26:
+  https://data.wa.gov/d/wvqy-yp3m; each earlier year has its own dataset).
+- **Births**: Department of Health, 2024 Vital Statistics Highlights, by
+  calendar year. A class is matched to 2/3 of the births five calendar years
+  before it starts and 1/3 of those six years before. This is an estimate:
+  https://doh.wa.gov/sites/default/files/2026-04/422-099-2024-2010-VitalStatHighlights.pdf
+- **Inflation**: Seattle-area CPI-U, state fiscal-year averages from the
+  Economic and Revenue Forecast Council. FY2020-21 are from its November 2022
+  forecast, FY2022-25 from November 2025 and FY2026 from September 2026:
+  https://erfc.wa.gov/sites/default/files/2026-10/sep26pub.pdf
+- **Latest 12-month inflation**: Bureau of Labor Statistics, Seattle area:
+  https://www.bls.gov/regions/west/news-release/consumerpriceindex_seattle.htm
+
+To update: the Council forecasts enrollment in November, February and June;
+add a school year to every list at once, and change the forecast's name in the
+page's legend.
+
+## 7. Known caveats
 
 - **Two enrollment measures are intentional.** “Students” is October
   headcount; per-student funding divides general-fund revenues by final

@@ -34,6 +34,13 @@ export const ASSISTANT_SOURCES: readonly AssistantSource[] = [
     description: 'The full walkthrough: prototype sizes, class sizes, all eleven staff roles, the district-wide tier, and how positions become dollars.',
   },
   {
+    id: 'site-enrollment-prices',
+    label: 'Fewer students, higher prices',
+    url: '/fewer-students-higher-prices/',
+    type: 'internal',
+    description: 'Enrollment and its forecast, births and kindergarten, state funding per student against inflation, and the statewide Big 3 shortfall.',
+  },
+  {
     id: 'site-substitutes',
     label: 'Substitute teacher funding',
     url: '/substitute-teacher-funding/',
@@ -303,6 +310,13 @@ export const KNOWLEDGE: readonly Chunk[] = [
     text: 'MSOC is the state allocation for everything that is not salaries: technology, utilities, insurance, curriculum and textbooks, instructional supplies, library and office costs. It is paid as a flat per-student rate, about $1,614 per student under current law. Because heating an old building, insuring it and running its network do not scale with headcount, the flat rate fits some districts and badly misses others - small districts spend far more per student since fixed costs spread over few of them.',
     sourceIds: ['site-simulator', 'site-districts'],
     keywords: ['msoc', 'materials', 'supplies', 'operating', 'utilities', 'insurance', 'technology', 'textbooks', 'curriculum'],
+  },
+  {
+    id: 'enrollment-prices',
+    title: 'Falling enrollment, births and inflation',
+    text: "Washington pays its schools mostly by the student, so a district whose enrollment falls receives less state money even when its costs do not fall with it. The state's Caseload Forecast Council forecasts further statewide enrollment declines. Fewer births explain only part of the drop: kindergarten has fallen much faster than the births that match those classes. Since 2019-20, state funding per student has risen more slowly than the Seattle-area consumer price index, so it buys less. The figures, their sources and the statewide Big 3 shortfall are on the 'Fewer students, higher prices' page. Births are matched to a kindergarten class by an estimate, and a different price index would give a different measure of buying power.",
+    sourceIds: ['site-enrollment-prices', 'site-sources'],
+    keywords: ['enrollment', 'falling', 'decline', 'declining', 'birth', 'births', 'birth rate', 'kindergarten', 'inflation', 'cpi', 'prices', 'buying power', 'forecast'],
   },
   {
     id: 'substitutes',

@@ -18,6 +18,7 @@ export const STATIC_ROUTES = [
   { path: '/', priority: 1.0 },
   { path: '/districts/', priority: 0.9 },
   { path: '/washington-school-funding/', priority: 0.9 },
+  { path: '/fewer-students-higher-prices/', priority: 0.8 },
   { path: '/prototypical-school-funding-model/', priority: 0.8 },
   { path: '/special-education-funding/', priority: 0.8 },
   { path: '/school-levies-and-lea/', priority: 0.8 },
