@@ -373,12 +373,6 @@ The definitions:
 - **Transportation** - cost is program 99; funding is every revenue code ending
   in 99 (state operations 4199, other state agencies 4399, payments from other
   districts 7199).
-- **Who paid** - `state` and `federal` in `big3.json` split the funding for
-  those two by the first digit of the revenue code, like the categories above:
-  3/4 state (4321 and 4399 are other *state* agencies), 5/6 federal; the rest,
-  nearly all 7121 and 7199, is "Other" on the How It Works card. MSOC funding is
-  the state allocation alone. Districts also spend levy and other local money on
-  MSOC, but no F-196 revenue code marks it, so no figure for it can be given.
 - **MSOC** (Materials, Supplies, and Operating Costs) - cost is the same
   expenditure scope as `build-program-spending.mjs`'s "MSOC (Big 3)", with
   contracted ALE teaching left in. Funding is the extract's general-education

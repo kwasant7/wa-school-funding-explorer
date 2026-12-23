@@ -3,7 +3,7 @@ import allocationJson from '@/data/allocation.json';
 import spendingJson from '@/data/spending.json';
 import levyJson from '@/data/levy.json';
 import { districtPath } from '@/lib/district-slug';
-import { big3For, big3Gap, big3Sources, type Big3Sources } from '@/lib/big3';
+import { big3For, big3Gap } from '@/lib/big3';
 
 /**
  * Statewide roll-ups and per-district rankings for the topic pages.
@@ -117,11 +117,11 @@ export type ProgramGap = {
 function fundingAndCost(
   code: string,
   program: ProgramKey
-): { funding: number; sources: Big3Sources; cost: number } | null {
+): { funding: number; cost: number } | null {
   const aesd = big3For(code);
   if (aesd) {
     const p = aesd[program];
-    return { funding: p.revenue, sources: big3Sources(p), cost: p.cost };
+    return { funding: p.revenue, cost: p.cost };
   }
   const a = ALLOC[code];
   const s = SPEND[code];
@@ -134,20 +134,11 @@ function fundingAndCost(
       : program === 'transportation'
         ? s.transportationOtherRevenue
         : 0;
-  // The spending file does not say who paid `other`, so none of it is called federal.
-  return {
-    funding: a[line] + other,
-    sources: { state: a[line], federal: 0, other },
-    cost: s[spendLine],
-  };
+  return { funding: a[line] + other, cost: s[spendLine] };
 }
 
-/** `sources` is `allocated` by who paid it. */
-export type Big3ProgramGap = ProgramGap & { sources: Big3Sources };
-
-export function programGap(program: ProgramKey): Big3ProgramGap {
+export function programGap(program: ProgramKey): ProgramGap {
   let allocated = 0;
-  const sources: Big3Sources = { state: 0, federal: 0, other: 0 };
   let spent = 0;
   let districtsAbove = 0;
   let districtsCompared = 0;
@@ -157,14 +148,11 @@ export function programGap(program: ProgramKey): Big3ProgramGap {
     if (!fc) continue;
     districtsCompared += 1;
     allocated += fc.funding;
-    sources.state += fc.sources.state;
-    sources.federal += fc.sources.federal;
-    sources.other += fc.sources.other;
     spent += fc.cost;
     if (fc.cost > fc.funding) districtsAbove += 1;
   }
 
-  return { allocated, sources, spent, gap: spent - allocated, districtsAbove, districtsCompared };
+  return { allocated, spent, gap: spent - allocated, districtsAbove, districtsCompared };
 }
 
 export type RankedDistrict = {

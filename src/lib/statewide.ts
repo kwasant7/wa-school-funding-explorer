@@ -4,7 +4,7 @@ import { costGapStudents } from '@/lib/cost-gaps';
 import { YEARS, yearData, type District } from '@/lib/data';
 import { isCharter, isCompact } from '@/lib/entity';
 import { RESERVE_BENCHMARK_PCT, fundBalanceChange } from '@/lib/reserves';
-import { programGap, rankedByGap, type Big3ProgramGap } from '@/lib/topic-stats';
+import { programGap, rankedByGap, type ProgramGap } from '@/lib/topic-stats';
 
 /**
  * The whole state as one profile: every figure the District Explorer shows for
@@ -133,7 +133,7 @@ export function statewideYears(): StatewideYear[] {
 }
 
 export type StatewideBig3 = {
-  programs: Record<Big3Key, Big3ProgramGap>;
+  programs: Record<Big3Key, ProgramGap>;
   /**
    * The three programs' gaps added together, statewide cost minus statewide
    * funding. A district whose funding covered a program offsets one where it

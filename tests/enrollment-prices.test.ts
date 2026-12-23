@@ -22,8 +22,6 @@ import {
   STATE_PER_STUDENT,
 } from '@/lib/enrollment-prices';
 import kindergartenByDistrict from '@/data/kindergarten-districts.json';
-import big3Json from '@/data/big3.json';
-import { BIG3_KEYS, big3Sources, type Big3Sources } from '@/lib/big3';
 import { statewideBig3 } from '@/lib/statewide';
 import { YEARS } from '@/lib/years';
 
@@ -65,25 +63,6 @@ describe('enrollment, births and inflation', () => {
       ['0.0', '-1.8', '-8.1', '-8.0', '-7.3', '-3.7', '-3.6']
     );
     assert.equal(Math.round(statewideBig3().net / 1e6), 816);
-  });
-
-  it('splits Big 3 funding by who paid it, adding up to the whole', () => {
-    for (const [code, record] of Object.entries(big3Json.districts)) {
-      for (const key of BIG3_KEYS) {
-        const { state, federal, other } = big3Sources(record[key]);
-        assert.ok(state >= 0 && federal >= 0 && other > -0.01, `${code} ${key}`);
-      }
-      assert.equal(big3Sources(record.msoc).state, record.msoc.revenue);
-    }
-    const { sped, transportation } = statewideBig3().programs;
-    const inMillions = ({ state, federal, other }: Big3Sources) =>
-      [state, federal, other].map((n) => Math.round(n / 1e6));
-    assert.deepEqual(inMillions(sped.sources), [2882, 265, 24]);
-    assert.deepEqual(inMillions(transportation.sources), [800, 0, 8]);
-    for (const { allocated, sources } of [sped, transportation]) {
-      const sum = sources.state + sources.federal + sources.other;
-      assert.ok(Math.abs(sum - allocated) < 1);
-    }
   });
 
   it('has district kindergarten counts that add up to the statewide ones', () => {

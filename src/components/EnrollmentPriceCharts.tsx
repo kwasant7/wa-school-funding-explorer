@@ -1,15 +1,7 @@
 import type { ReactNode } from 'react';
 import Trans from '@/components/Trans';
 import IndexLines, { type LineSeries } from '@/components/charts/IndexLines';
-import {
-  BIG3_DASHBOARD_URL,
-  BIG3_YEAR,
-  big3For,
-  big3Gap,
-  big3Sources,
-  type Big3Key,
-  type Big3Sources,
-} from '@/lib/big3';
+import { BIG3_DASHBOARD_URL, BIG3_YEAR, big3For, big3Gap, type Big3Key } from '@/lib/big3';
 import {
   BIRTHS,
   BIRTHS_URL,
@@ -34,9 +26,6 @@ const DISTRICT = '#c79000';
 /** What the state and district lines are compared with: births and prices. Dashed. */
 const COMPARISON = '#52514e';
 const SHORTFALL = '#d03b3b';
-/** State, federal and other money in the Big 3 bars: one hue, so a bar still reads as its row's. */
-const STATE_SHADES = [STATE, '#86b2f3', '#c9dcfa'];
-const DISTRICT_SHADES = [DISTRICT, '#e2bf66', '#f0dfae'];
 
 const pct = (share: number, digits = 0) => `${(share * 100).toFixed(digits)}%`;
 const signed = (share: number) => `${share < 0 ? '−' : '+'}${Math.abs(share * 100).toFixed(1)}%`;
@@ -217,28 +206,20 @@ function Both({
 const coverage = (share: number) =>
   share > 0.99 ? `${(Math.floor(share * 1000) / 10).toFixed(1)}%` : pct(share);
 
-/** Who paid for how much of a program's cost, and what was left over or short. */
+/** How much of a program's cost its funding covered, for the state or one district. */
 function CoverageRow({
   name,
-  shades,
-  sources,
+  color,
+  received,
   spent,
 }: {
   name: ReactNode;
-  /** The row's color for state, federal and other money, darkest first. */
-  shades: readonly string[];
-  sources: Big3Sources;
+  color: string;
+  received: number;
   spent: number;
 }) {
-  const received = sources.state + sources.federal + sources.other;
   const gap = spent - received;
-  const parts = [
-    { label: 'State', amount: sources.state, color: shades[0] },
-    { label: 'Federal', amount: sources.federal, color: shades[1] },
-    { label: 'Other', amount: sources.other, color: shades[2] },
-    { label: 'Shortfall', amount: gap, color: SHORTFALL },
-  ].filter(({ amount }) => amount >= 1);
-  const total = Math.max(spent, received);
+  const share = spent > 0 ? Math.min(1, received / spent) : 0;
   return (
     <div className="mt-1">
       <div className="flex justify-between gap-3 text-[13px] leading-snug">
@@ -248,33 +229,22 @@ function CoverageRow({
             <Trans t="No spending" />
           ) : gap >= 1 ? (
             <Trans
-              t="{percent} of {amount} covered"
-              values={{ percent: coverage(received / spent), amount: dollars(spent) }}
+              t="{percent} covered, {amount} short"
+              values={{ percent: coverage(share), amount: dollars(gap) }}
             />
+          ) : gap > -1 ? (
+            <Trans t="Fully covered" />
           ) : (
-            <Trans t="All of {amount} covered" values={{ amount: dollars(spent) }} />
+            <Trans t="Covered, with {amount} left" values={{ amount: dollars(-gap) }} />
           )}
         </span>
       </div>
-      <div aria-hidden="true" className="my-0.5 flex h-[10px] gap-px overflow-hidden rounded-r">
-        {parts.map(({ label, amount, color }) => (
-          <span key={label} style={{ width: `${(amount / total) * 100}%`, background: color }} />
-        ))}
-      </div>
-      <ul className="flex flex-wrap gap-x-3 text-xs text-ink-secondary">
-        {parts.map(({ label, amount, color }) => (
-          <li key={label} className="flex items-center gap-1 whitespace-nowrap">
-            <span aria-hidden="true" className="h-2 w-2" style={{ background: color }} />
-            <span>{label}</span>
-            <span className="font-semibold text-ink">{dollars(amount)}</span>
-          </li>
-        ))}
-        {gap <= -1 && (
-          <li>
-            <Trans t="{amount} left over" values={{ amount: dollars(-gap) }} />
-          </li>
+      <div aria-hidden="true" className="mt-0.5 flex h-[10px] gap-px overflow-hidden rounded-r">
+        {spent > 0 && <span style={{ width: `${share * 100}%`, background: color }} />}
+        {spent > 0 && gap >= 1 && (
+          <span style={{ width: `${(1 - share) * 100}%`, background: SHORTFALL }} />
         )}
-      </ul>
+      </div>
     </div>
   );
 }
@@ -573,26 +543,40 @@ export default function EnrollmentPriceCharts({
           )}
           source={
             <Trans
-              t="For MSOC, only state funding is counted; districts also use levies and other local money. Source: {source}"
+              t="MSOC counts state funding only. Source: {source}"
               values={{ source: 'OSPI' }}
             />
           }
         >
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-secondary">
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true" className="flex gap-0.5">
+                {(ownBig3 ? [STATE, DISTRICT] : [STATE]).map((color) => (
+                  <span key={color} className="h-[10px] w-4" style={{ background: color }} />
+                ))}
+              </span>
+              <span>Funding received</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-[10px] w-4" style={{ background: SHORTFALL }} />
+              <span>Shortfall</span>
+            </li>
+          </ul>
           <ul className="flex flex-1 flex-col justify-evenly">
             {PROGRAMS.map(({ key, label: program }) => (
               <li key={key} className="py-0.5">
                 <p className="text-[15px] font-semibold leading-snug">{program}</p>
                 <CoverageRow
                   name="Statewide"
-                  shades={STATE_SHADES}
-                  sources={programs[key].sources}
+                  color={STATE}
+                  received={programs[key].allocated}
                   spent={programs[key].spent}
                 />
                 {ownBig3 && (
                   <CoverageRow
                     name={label}
-                    shades={DISTRICT_SHADES}
-                    sources={big3Sources(ownBig3[key])}
+                    color={DISTRICT}
+                    received={ownBig3[key].revenue}
                     spent={ownBig3[key].cost}
                   />
                 )}
@@ -646,7 +630,7 @@ export default function EnrollmentPriceCharts({
               id: 'state',
               who: 'Statewide',
               of: (key: Big3Key) => ({
-                sources: programs[key].sources,
+                received: programs[key].allocated,
                 spent: programs[key].spent,
               }),
             },
@@ -656,7 +640,7 @@ export default function EnrollmentPriceCharts({
                     id: 'district',
                     who: label,
                     of: (key: Big3Key) => ({
-                      sources: big3Sources(ownBig3[key]),
+                      received: ownBig3[key].revenue,
                       spent: ownBig3[key].cost,
                     }),
                   },
@@ -667,21 +651,14 @@ export default function EnrollmentPriceCharts({
               key={id}
               head={[
                 <Trans key="h" t="Big 3, {year}, {name}" values={{ year: BIG3_YEAR, name: who }} />,
-                'State',
-                'Federal',
-                'Other',
                 'Funding received',
                 'Amount spent',
                 'Shortfall',
               ]}
               rows={PROGRAMS.map(({ key, label: program }) => {
-                const { sources, spent } = of(key);
-                const received = sources.state + sources.federal + sources.other;
+                const { received, spent } = of(key);
                 return [
                   program,
-                  fmtMoneyFull(sources.state),
-                  fmtMoneyFull(sources.federal),
-                  fmtMoneyFull(sources.other),
                   fmtMoneyFull(received),
                   fmtMoneyFull(spent),
                   fmtMoneyFull(spent - received),
@@ -720,12 +697,10 @@ export default function EnrollmentPriceCharts({
             />
           </p>
           <p>
-            Federal money is mostly special education grants (IDEA) and Medicaid. Other money is
-            mostly payments from other school districts. Operating costs count state funding only:
-            districts also spend levies and other local money on them, but OSPI does not report how
-            much. That state funding comes from the August 2026 apportionment, the last month of the
-            school year; the other figures are year-end actuals. Operating costs are materials,
-            supplies and operating costs (MSOC), such as utilities, insurance and textbooks.
+            Special education funding includes some federal money. Funding for operating costs comes
+            from the August 2026 apportionment, the last month of the school year; the other figures
+            are year-end actuals. Operating costs are materials, supplies and operating costs
+            (MSOC), such as utilities, insurance and textbooks.
           </p>
         </div>
       </details>
