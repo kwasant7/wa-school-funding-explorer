@@ -615,38 +615,7 @@ To update: the Council forecasts enrollment in November, February and June;
 add a school year to every list at once, and change the forecast's name in the
 chart's legend.
 
-## 7. Bills filed for the 2027 session (2027 Bills tab)
-
-The Legislature's prefiled list held 295 measures when read on December 22,
-2026 (HB 1000-1136, HJM 4000-4001, HJR 4200-4204, SB 5000-5148, SJM 8000,
-SJR 8200): https://app.leg.wa.gov/billinfo/prefiled.aspx. The texts were read at
-`https://lawfilesext.leg.wa.gov/biennium/2027-28/Htm/Bills/`. No fiscal note was
-posted, so every amount is this project's own estimate.
-
-`scripts/build-bills-2027.py` applies five bills to figures already on the site
-and writes `src/data/bills-2027.json`. Its docstring gives each formula, what is
-left out, and the checks. Statewide, in a year:
-
-| Bill | Amount | Rests on |
-| --- | --- | --- |
-| SB 5131 levies and LEA | +$318.1M state aid, +$48.5M levies | 2027 levy file, 2025-26 allocations, Department of Revenue county ratios |
-| SB 5116 insurance and utilities rate | +$300.6M | $1,964.80 instead of $1,700.97 per student in 2027-28 |
-| SB 5146 insurance and utilities at cost | up to $168.7M | 2025-26 spending above $489.78 per student, three-year student average |
-| SB 5107 transportation safety net | up to $98.7M | 2025-26 transportation cost less revenue; the bill sets no amount |
-| HB 1114 federal forest money | +$8.2M | 2025-26 deduction, a high year |
-
-- **Department of Revenue ratios** (2025 ratios for 2026 taxes):
-  https://dor.wa.gov/sites/default/files/2026-01/2025-ratios-2026-taxes.pdf
-- **OSPI 2027-29 budget request** (2.7% inflation for 2027-28, and its own price
-  for the SB 5116 rule):
-  https://ospi.k12.wa.us/sites/default/files/2026-09/2027-29-biennial-operating-budget-request-_legal-basic-ed.pdf
-
-The tab opens on the statewide amounts and, for a district the visitor picks,
-adds its amount and the steps that lead to it.
-`src/components/bills-2027-other.ts` lists the money bills with no amount. To update: re-read the prefiled list and each bill's status, then change
-the dates and "no hearing or vote yet" on the page.
-
-## 8. Known caveats
+## 7. Known caveats
 
 - **Two enrollment measures are intentional.** “Students” is October
   headcount; per-student funding divides general-fund revenues by final

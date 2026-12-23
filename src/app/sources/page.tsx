@@ -11,7 +11,6 @@ import {
 import levyData from '@/data/levy.json';
 import districtsJson from '@/data/districts.json';
 import { RESERVE_BENCHMARK_PCT } from '@/lib/reserves';
-import { BILLS_RATIO_URL } from '@/lib/bills-2027';
 import { BIG3_DASHBOARD_URL } from '@/lib/big3';
 import {
   COST_GAPS_FORMULA,
@@ -23,9 +22,6 @@ import { BIRTHS_URL, CPI, CPI_LATEST, ENROLLMENT, KINDERGARTEN } from '@/lib/enr
 
 
 const LEA = levyData.assumptions;
-
-const OSPI_REQUEST_URL =
-  'https://ospi.k12.wa.us/sites/default/files/2026-09/2027-29-biennial-operating-budget-request-_legal-basic-ed.pdf';
 
 /** How many districts clear the State Auditor's 60-day reserve benchmark. */
 const RESERVE_RATIOS = districtsJson.districts
@@ -840,40 +836,8 @@ export default function SourcesPage() {
         </div>
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-2xl font-bold">7 · Bills filed for the 2027 session</h2>
-        <div className="mt-4 card p-5 md:p-6 space-y-3 text-ink-secondary">
-          <p>
-            <Trans
-              t="The {tab} tab covers school funding bills on the Legislature's {list}, read December 22, 2026. Its amounts apply each bill's own text to figures already on this site. They are our estimates, not official fiscal notes, which had not been published."
-              values={{
-                tab: (
-                  <Link className="text-accent hover:underline" href="/2027-bills">
-                    <Trans t="2027 Bills" />
-                  </Link>
-                ),
-                list: (
-                  <Ext href="https://app.leg.wa.gov/billinfo/prefiled.aspx">
-                    <Trans t="list of prefiled bills" />
-                  </Ext>
-                ),
-              }}
-            />
-          </p>
-          <p>
-            <Trans
-              t="The levy bill also needs property at full market value, from the Department of Revenue's {ratios}. The inflation estimate for 2027-28 and the check on SB 5116 come from {ospi}."
-              values={{
-                ratios: <Ext href={BILLS_RATIO_URL}><Trans t="2025 county ratios" /></Ext>,
-                ospi: <Ext href={OSPI_REQUEST_URL}><Trans t="OSPI's 2027-29 budget request" /></Ext>,
-              }}
-            />
-          </p>
-        </div>
-      </section>
-
       <section className="mt-10 mb-4">
-        <h2 className="text-2xl font-bold">8 · Known caveats</h2>
+        <h2 className="text-2xl font-bold">7 · Known caveats</h2>
         <div className="mt-4 card p-5 md:p-6">
           {/* CSS columns rather than a grid: the caveats vary a lot in length,
               so letting them flow balances the two columns automatically. */}
